@@ -1,0 +1,126 @@
+/* Dezenflasyon carry sitesine özgü ekler (styles.css günlük siteyle aynı) */
+.subtitle { max-width: 90ch; margin: 0 0 4px; color: var(--ink-2); }
+.tabs a { cursor: pointer; }
+.tab-panel { padding: 8px 0 12px; }
+.section-title { margin: 26px 0 10px; font-size: 1.2rem; }
+.tab-panel > .section-title:first-of-type { margin-top: 12px; }
+select { font: inherit; font-size: .92rem; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 7px; background: var(--panel); color: var(--ink); min-height: 36px; max-width: 22em; }
+input[type=date], input[type=number] { font: inherit; font-size: .92rem; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 7px; min-height: 36px; }
+.seg button { font: inherit; font-size: .9rem; padding: 7px 12px; background: var(--panel); color: var(--ink-2); border: 0; border-right: 1px solid var(--rule); cursor: pointer; }
+.range-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.range-row input[type=date] { width: 9.5em; }
+.range-reset { font: inherit; font-size: .85rem; color: var(--accent); background: none; border: 1px solid var(--rule); border-radius: 7px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
+.range-reset:hover { border-color: var(--accent); }
+.adv { align-self: flex-end; }
+.adv summary { cursor: pointer; font-size: .85rem; color: var(--accent); padding: 8px 4px; list-style: none; }
+.adv summary::-webkit-details-marker { display: none; }
+.adv summary::before { content: "⚙ "; }
+.adv-body { display: flex; flex-direction: column; gap: 8px; padding: 8px 0 2px; max-width: 34em; }
+.chk { font-size: .85rem; color: var(--ink-2); display: flex; gap: 6px; align-items: flex-start; }
+.ctl-inline { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+.chart-half { height: 360px; }
+.calc-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.card { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; background: var(--panel); }
+.prog-note { margin: 12px 0 0; padding: 10px 14px; background: var(--chart-bg); border-left: 3px solid var(--accent); border-radius: 4px; font-size: .92rem; color: var(--ink-2); max-width: 110ch; }
+.prog-note:empty { display: none; }
+.prog-note .warn { color: #b26a00; }
+.table-wrap { overflow-x: auto; }
+table.data td.l, table.data th.l { text-align: left; white-space: normal; }
+.prog-table tbody tr { cursor: pointer; }
+.prog-table tbody tr:hover { background: var(--highlight); }
+.prog-table tr.sel { background: #eef4fa; }
+.prog-table td.l small { color: var(--muted); }
+.tag { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: .78rem; border: 1px solid currentColor; }
+.tag.crisis { color: var(--loss); } .tag.ok { color: var(--gain); } .tag.on { color: var(--accent); }
+.dim { color: var(--muted); }
+.prose h2 { margin-top: 24px; }
+.prose pre { font: .86rem/1.55 ui-monospace, Menlo, Consolas, monospace; background: #f3f5f7; padding: 10px 14px; border-radius: var(--radius); overflow-x: auto; }
+.prose code { font-size: .86em; background: #f3f5f7; padding: 0 4px; border-radius: 3px; }
+.stats { margin-top: 12px; }
+.kpis.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpis.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#tailKpis .kpi-v { font-size: 1.35rem; font-weight: 600; }
+#tailKpis .kpi-v.neg { color: var(--loss); } #tailKpis .kpi-v.pos { color: var(--gain); }
+@media (max-width: 700px) { .kpis.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* CVR ısı haritası (günlük sitenin risk sayfasıyla aynı düzen) */
+.heat-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-bottom: 6px; }
+.heat-head .chart-note { margin: 0; }
+.chart-heat { height: 380px; }
+.heat-slider { display: flex; align-items: center; gap: 12px; margin: 6px 0 0; }
+.heat-slider input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; cursor: grab; }
+.heat-slider b { font-variant-numeric: tabular-nums; min-width: 6.5em; text-align: right; }
+input[type=month] { font: inherit; font-size: .92rem; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 7px; min-height: 36px; }
+
+/* Bayraklı para birimi seçimi (günlük sitenin risk sayfasıyla aynı) */
+.ctl-curs { flex-basis: 100%; }
+.cur-checks { display: flex; flex-wrap: wrap; gap: 4px 14px; min-height: 36px; align-items: center; font-size: .92rem; }
+.cur-checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.cur-checks label.tgt { font-weight: 600; }
+.swatch { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.flag { display: inline-block; width: 18px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.3); vertical-align: -1px; margin-right: 4px; flex: none; }
+.mini { font: inherit; font-size: .75rem; color: var(--accent); background: none; border: 1px solid var(--rule); border-radius: 6px; padding: 1px 7px; margin-left: 6px; cursor: pointer; }
+.mini:hover { border-color: var(--accent); }
+
+/* CDI ayarları */
+.cdi-cfg { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; padding: 12px 14px; margin: 4px 0 8px; background: var(--chart-bg); border: 1px solid var(--rule-soft); border-radius: var(--radius); }
+.w-row { display: flex; gap: 6px; }
+.w-row input, input.sm { width: 5.2em; }
+
+/* Pivot sekmesi */
+.pv-rows { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 6px; }
+.pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: var(--chart-bg); border: 1px solid var(--rule-soft); border-radius: var(--radius); }
+.pv-row select { max-width: 26em; }
+.pv-row .mini { font-size: .85rem; padding: 3px 9px; }
+.pv-tools { align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.pv-al { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-left: 6px; border-left: 1px solid var(--rule-soft); }
+.pv-al-l { font-size: .85rem; color: var(--muted); }
+.pv-al input[type=month] { width: 9.5em; }
+.pv-al select { max-width: 13em; }
+.pv-sh { font-size: .82rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.pv-ev { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+.pv-ev input { width: 5em; }
+/* Pivot: TradingView tarzı */
+.pv-wrap { position: relative; }
+.pv-wrap .chart-main { cursor: crosshair; }
+.pv-leg { position: absolute; inset: 0; pointer-events: none; }
+.pv-leg-p { position: absolute; font-size: 12px; line-height: 1.45; background: rgba(255,255,255,0.72); padding: 2px 6px; border-radius: 4px; max-width: 70%; }
+.pv-leg-h { font-weight: 600; color: var(--ink); }
+.pv-leg-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+.pv-leg-d { color: var(--muted); font-size: 11px; }
+.pv-scales { display: inline-flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pv-sc { display: inline-flex; align-items: center; gap: 5px; }
+.pv-range button[aria-checked] { }
+.pv-vline { position: absolute; width: 0; border-left: 1px dashed var(--muted); }
+.pv-xlab { position: absolute; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+.pv-wrap.pv-active .chart-main { box-shadow: 0 0 0 2px var(--accent); }
+/* Programlar tablosu: sade ilk görünüm, açılan ayrıntı */
+.prog-table .caret { color: var(--muted); display: inline-block; width: 1em; }
+.prog-table tr.prog-detail { background: #fafbfc; cursor: default; }
+.prog-table tr.prog-detail:hover { background: #fafbfc; }
+.prog-table tr.prog-detail > td { padding: 10px 14px 16px; text-align: left; }
+.q { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: .8rem; font-weight: 600; }
+.q-good { background: #e3f2e8; color: #1b6b3a; } .q-fair { background: #fff3dc; color: #8a5a00; } .q-weak { background: #fde4e4; color: #a12626; }
+.pd-wrap { display: flex; flex-direction: column; gap: 10px; }
+.pd-txt { font-size: .92rem; }
+.pd-tbl { width: auto; font-size: .88rem; }
+.pd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 16px; }
+.pd { display: flex; flex-direction: column; font-size: .9rem; }
+.pd-l { color: var(--muted); font-size: .8rem; }
+.scope { background: #f3f7fb; border-left: 3px solid var(--accent); padding: 6px 10px; margin-bottom: 10px; font-size: .92rem; }
+.scope .mini { margin-left: 6px; }
+.prog-table td.l { max-width: 30em; white-space: normal; }
+.prog-table small.warn { color: var(--loss); font-weight: 600; }
+.prog-table { table-layout: fixed; width: 100%; }
+.prog-table th:nth-child(1) { width: 30%; } .prog-table th:nth-child(2) { width: 38%; } .prog-table th:nth-child(3) { width: 12%; } .prog-table th:nth-child(4) { width: 13%; } .prog-table th:nth-child(5) { width: 7%; }
+.prog-table td { white-space: normal; overflow-wrap: anywhere; }
+.prog-table tr.prog-detail > td { overflow-x: auto; }
+.prog-table .pd-tbl td, .prog-table .pd-tbl th { white-space: nowrap; }
+@media (max-width: 700px) { .prog-table { table-layout: auto; } }
+.prog-table th:nth-child(2) { width: 34%; } .prog-table th:nth-child(5) { width: 11%; }
+.prog-table .prog-pick { white-space: nowrap; overflow-wrap: normal; }
+.evdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.mk-table td { white-space: nowrap; }

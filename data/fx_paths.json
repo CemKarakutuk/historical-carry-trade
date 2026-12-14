@@ -1,0 +1,256 @@
+{
+ "note": "İlan edilen kur patikaları, USD başına yerel para. knots: parça parça doğrusal. Kapsam dışı (henüz derlenmedi): sepete bağlı rejimler (HUF, PLN, ILS, TRY 2000), BRL mini bantları, ARS/UYU tablitaları, UYU 1990–2002 bandı.",
+ "paths": [
+  {
+   "prog": "MXN-1987",
+   "cur": "MXN",
+   "tr": "Önceden ilan edilen günlük kayma (1989: 1 peso/gün, 1990: 80 centavo, 1991: 40 centavo); 1989 başındaki kurdan",
+   "en": "Pre-announced daily crawl (1989: 1 peso/day, 1990: 80 centavos, 1991: 40 centavos), from the rate at the start of 1989",
+   "lines": [
+    {
+     "role": "mid",
+     "knots": [
+      [
+       "1989-01-03",
+       2.302
+      ],
+      [
+       "1990-01-01",
+       2.665
+      ],
+      [
+       "1991-01-01",
+       2.957
+      ],
+      [
+       "1991-11-10",
+       3.0822
+      ]
+     ]
+    }
+   ],
+   "src": [
+    {
+     "label": "Brookings, Dornbusch & Werner",
+     "url": "https://www.brookings.edu/wp-content/uploads/2016/06/bdp114.pdf"
+    }
+   ]
+  },
+  {
+   "prog": "MXN-1987",
+   "cur": "MXN",
+   "tr": "Bant: taban 3,0512 sabit; tavan günde 0,0002 (20 Ekim 1992'den 0,0004) artar. Tavan, 19 Aralık 1994'teki ≈3,47 düzeyinden geriye hesaplandı",
+   "en": "Band: floor fixed at 3.0512; ceiling rises 0.0002 a day (0.0004 from 20 October 1992). The ceiling is computed back from ≈3.47 on 19 December 1994",
+   "lines": [
+    {
+     "role": "lo",
+     "knots": [
+      [
+       "1991-11-11",
+       3.0512
+      ],
+      [
+       "1994-12-21",
+       3.0512
+      ]
+     ]
+    },
+    {
+     "role": "hi",
+     "knots": [
+      [
+       "1991-11-11",
+       3.0852
+      ],
+      [
+       "1992-10-20",
+       3.154
+      ],
+      [
+       "1994-12-19",
+       3.47
+      ]
+     ]
+    },
+    {
+     "role": "hi",
+     "knots": [
+      [
+       "1994-12-20",
+       4.0
+      ],
+      [
+       "1994-12-21",
+       4.0004
+      ]
+     ]
+    }
+   ],
+   "src": [
+    {
+     "label": "Brookings, Dornbusch & Werner",
+     "url": "https://www.brookings.edu/wp-content/uploads/2016/06/bdp114.pdf"
+    },
+    {
+     "label": "Dallas Fed (1995)",
+     "url": "https://www.dallasfed.org/~/media/documents/research/swe/1995/swe9501d.pdf"
+    },
+    {
+     "label": "EBC, Tequila crisis (3,47 → 4,00)",
+     "url": "https://www.ebc.com/forex/tequila-crisis-1994-mexican-peso-collapse"
+    }
+   ]
+  },
+  {
+   "prog": "RUB-1995",
+   "cur": "RUB",
+   "tr": "Kayan koridor: 1 Temmuz 1996'da 5,0–5,6, 31 Aralık 1996'da 5,5–6,1 RUB/USD",
+   "en": "Sliding corridor: 5.0–5.6 RUB/USD on 1 July 1996, 5.5–6.1 on 31 December 1996",
+   "lines": [
+    {
+     "role": "lo",
+     "knots": [
+      [
+       "1996-07-01",
+       5.0
+      ],
+      [
+       "1996-12-31",
+       5.5
+      ]
+     ]
+    },
+    {
+     "role": "hi",
+     "knots": [
+      [
+       "1996-07-01",
+       5.6
+      ],
+      [
+       "1996-12-31",
+       6.1
+      ]
+     ]
+    }
+   ],
+   "src": [
+    {
+     "label": "Jamestown Foundation",
+     "url": "https://jamestown.org/?p=50227"
+    }
+   ]
+  },
+  {
+   "prog": "RUB-1995",
+   "cur": "RUB",
+   "tr": "Merkez kur 6,2 RUB/USD, ±%15 (5,25–7,15), 1 Ocak – 16 Ağustos 1998",
+   "en": "Central rate 6.2 RUB/USD, ±15% (5.25–7.15), 1 January – 16 August 1998",
+   "lines": [
+    {
+     "role": "lo",
+     "knots": [
+      [
+       "1998-01-01",
+       5.25
+      ],
+      [
+       "1998-08-16",
+       5.25
+      ]
+     ]
+    },
+    {
+     "role": "mid",
+     "knots": [
+      [
+       "1998-01-01",
+       6.2
+      ],
+      [
+       "1998-08-16",
+       6.2
+      ]
+     ]
+    },
+    {
+     "role": "hi",
+     "knots": [
+      [
+       "1998-01-01",
+       7.15
+      ],
+      [
+       "1998-08-16",
+       7.15
+      ]
+     ]
+    }
+   ],
+   "src": [
+    {
+     "label": "Kharas et al., BPEA 2001",
+     "url": "https://www.brookings.edu/wp-content/uploads/2001/01/2001a_bpea_kharas.pdf"
+    },
+    {
+     "label": "Yale New Bagehot",
+     "url": "https://newbagehot.yale.edu/node/311"
+    }
+   ]
+  },
+  {
+   "prog": "CLP-1978",
+   "cur": "CLP",
+   "tr": "Sabit kur: 39 peso/USD (Haziran 1979 – Haziran 1982)",
+   "en": "Fixed rate: 39 pesos/USD (June 1979 – June 1982)",
+   "lines": [
+    {
+     "role": "mid",
+     "knots": [
+      [
+       "1979-06-30",
+       39.0
+      ],
+      [
+       "1982-06-13",
+       39.0
+      ]
+     ]
+    }
+   ],
+   "src": [
+    {
+     "label": "NBER WP 1702",
+     "url": "https://www.nber.org/papers/w1702.pdf"
+    }
+   ]
+  },
+  {
+   "prog": "ARS-1991",
+   "cur": "ARS",
+   "tr": "Konvertibilite: 1 peso = 1 USD (Nisan 1991 – 5 Ocak 2002)",
+   "en": "Convertibility: 1 peso = 1 USD (April 1991 – 5 January 2002)",
+   "lines": [
+    {
+     "role": "mid",
+     "knots": [
+      [
+       "1991-04-01",
+       1.0
+      ],
+      [
+       "2002-01-05",
+       1.0
+      ]
+     ]
+    }
+   ],
+   "src": [
+    {
+     "label": "Cato",
+     "url": "https://www.cato.org/commentary/argentinas-fall-grace"
+    }
+   ]
+  }
+ ]
+}
