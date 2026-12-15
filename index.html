@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=1">
-<link rel="stylesheet" href="assets/css/site.css?v=15">
+<link rel="stylesheet" href="assets/css/site.css?v=17">
 </head>
 <body>
 
@@ -108,21 +108,23 @@
   <section class="block" id="bulgu">
     <h2><span class="num">1</span><span id="mainTitle">Carry trade getirisi</span></h2>
     <div class="chart-box">
+      <div class="chart-ctl-row">
       <div class="seg seg-sm chart-mode" role="radiogroup" id="annSeg" aria-label="Getiri gösterimi / Return display">
         <button type="button" role="radio" data-v="per" aria-checked="true"><span data-lang="tr">Dönem getirisi</span><span data-lang="en">Period return</span></button>
         <button type="button" role="radio" data-v="ann" aria-checked="false"><span data-lang="tr">Yıllıklandırılmış</span><span data-lang="en">Annualised</span></button>
       </div>
-      <div class="seg seg-sm" role="radiogroup" id="dateSeg" aria-label="Tarih ekseni / Date axis" style="margin:0 0 6px">
+      <div class="seg seg-sm" role="radiogroup" id="dateSeg" aria-label="Tarih ekseni / Date axis">
         <button type="button" role="radio" data-v="open" aria-checked="true" title="Bu tarihte başlatılan işlemin getirisi / Return of the trade started on this date"><span data-lang="tr">Açılış tarihine göre</span><span data-lang="en">By opening date</span></button>
         <button type="button" role="radio" data-v="close" aria-checked="false" title="Vade önce başlatılıp bu tarihte kapanan işlemin getirisi / Return of the trade closing on this date"><span data-lang="tr">Kapanış tarihine göre (gerçekleşen)</span><span data-lang="en">By closing date (realised)</span></button>
+      </div>
       </div>
       <div id="mainChart" class="chart chart-main" role="img" aria-label="Carry trade getirisi"></div>
     </div>
     <div class="stats" id="stats" aria-live="polite"></div>
     <p class="figcap below" id="mainCaption"></p>
     <p class="chart-note">
-      <span data-lang="tr">Her nokta, yatay eksendeki tarihte açılan pozisyonun vade sonundaki getirisidir. Gölgeli alanlar program dönemlerini, dikey çizgiler çıkış tarihlerini gösterir. Bir noktaya tıklayarak pozisyon hesabını açabilirsiniz.</span>
-      <span data-lang="en">Each point shows the holding-period return for a trade opened on the date shown. Shading marks program windows and vertical lines mark exits. Click a point to open the trade calculation.</span>
+      <span data-lang="tr">Her nokta, yatay eksendeki tarihte açılan pozisyonun vade sonundaki getirisidir. Seçili programın dönemi gölgeli, çıkış tarihi kesikli çizgiyle, program olayları ▼ ile gösterilir; program Programlar sekmesinde “Seç” ile ya da Program menüsünden seçilir. Bir noktaya tıklayarak pozisyon hesabını açabilirsiniz.</span>
+      <span data-lang="en">Each point shows the holding-period return for a trade opened on the date shown. The selected program's window is shaded, its exit marked by a dashed line and its events by ▼; pick a program with “Select” in the Programs tab or from the Program menu. Click a point to open the trade calculation.</span>
     </p>
     <div class="toolbar">
       <button type="button" class="btn" id="dlMain"><span data-lang="tr">Grafik verisini indir (CSV)</span><span data-lang="en">Download chart data (CSV)</span></button>
@@ -303,17 +305,28 @@
     <div id="mkTrBox" hidden>
       <div class="chart chart-half" id="mkTr" style="margin-top:12px"></div>
       <div id="mkTrRatioBox" hidden><div class="chart chart-half" id="mkTrRatio" style="margin-top:12px"></div></div>
-      <p class="chart-note"><span data-lang="tr">TCMB brüt rezervleri, Stand-By tanımına göre net uluslararası rezervler ve swap hariç net rezerv tahmini ay sonu itibarıyla gösterilir. Swap hariç seri, analitik bilançodaki net dış varlıklardan yurt içi ve yurt dışı swap stoklarının düşülmesiyle hesaplanır. TCMB vade verisi bulunduğunda rezervlerin, gelecek 12 ayda vadesi dolacak dış borca oranı ayrıca gösterilir.</span><span data-lang="en">The charts show month-end CBRT gross reserves, net international reserves on the Stand-By definition and estimated net reserves excluding swaps. The swap-adjusted estimate deducts domestic and foreign swaps from net foreign assets in the analytical balance sheet. Where CBRT maturity data are available, an additional chart shows reserves relative to external debt falling due within 12 months.</span></p>
+      <p class="chart-note"><span data-lang="tr">TCMB brüt rezervleri, Stand-By tanımına göre net uluslararası rezervler ve swap hariç net rezerv tahmini ay sonu itibarıyla gösterilir. Swap hariç seri, analitik bilançodaki net dış varlıklardan yurt içi ve yurt dışı swap stoklarının düşülmesiyle hesaplanır ve 2021’de başlar. 2019 öncesi değerler TCMB EVDS’den alınır: brüt rezervler 1987 sonundan, net uluslararası rezervler 2002’den başlar. TL cinsinden net rezerv, bilanço günündeki USD/TRY kuruyla dolara çevrilir. TCMB vade verisi bulunduğunda rezervlerin, gelecek 12 ayda vadesi dolacak dış borca oranı ayrıca gösterilir.</span><span data-lang="en">The charts show month-end CBRT gross reserves, net international reserves on the Stand-By definition and estimated net reserves excluding swaps. The swap-adjusted estimate deducts domestic and foreign swaps from net foreign assets in the analytical balance sheet and starts in 2021. Values before 2019 come from CBRT EVDS: gross reserves start at the end of 1987 and net international reserves in 2002. Net reserves, published in lira, are converted at the USD/TRY rate on the balance-sheet date. Where CBRT maturity data are available, an additional chart shows reserves relative to external debt falling due within 12 months.</span></p>
+      <details class="rolls" id="mkGoldBox">
+        <summary><span data-lang="tr">Rezerv bileşimi: altın ve döviz</span><span data-lang="en">Reserve composition: gold and foreign currency</span></summary>
+        <div class="chart chart-half" id="mkGold" style="margin-top:8px"></div>
+        <p class="chart-note"><span data-lang="tr">Çubuklar TCMB brüt rezervlerinin altın ve döviz kısmını ay sonu itibarıyla gösterir; ikisinin toplamı brüt rezervdir. Çizgi altının brüt rezerv içindeki payıdır. Kaynak TCMB EVDS (TP.AB.C1, TP.AB.C2), 1987 sonundan itibaren.</span><span data-lang="en">The bars split month-end CBRT gross reserves into gold and foreign currency; together they make up gross reserves. The line is gold’s share of gross reserves. Source: CBRT EVDS (TP.AB.C1, TP.AB.C2), from the end of 1987.</span></p>
+      </details>
     </div>
   </section>
   <section class="block">
     <h2><span class="num">3</span><span data-lang="tr">Cari denge ve finansmanı</span><span data-lang="en">Current account and its financing</span></h2>
-    <div class="seg seg-sm" role="radiogroup" id="mkFreq" aria-label="Sıklık / Frequency" style="margin-bottom:8px">
-      <button type="button" role="radio" data-v="q" aria-checked="true"><span data-lang="tr">Son 12 ay (çeyreklik)</span><span data-lang="en">Last 12 months (quarterly)</span></button>
-      <button type="button" role="radio" data-v="ann" aria-checked="false"><span data-lang="tr">Yıllık</span><span data-lang="en">Annual</span></button>
+    <div class="chart-ctl-row">
+      <div class="seg seg-sm" role="radiogroup" id="mkCaUnit" aria-label="Birim / Unit">
+        <button type="button" role="radio" data-v="pct" aria-checked="true"><span data-lang="tr">% GSYH</span><span data-lang="en">% of GDP</span></button>
+        <button type="button" role="radio" data-v="usd" aria-checked="false"><span data-lang="tr">Değer (milyar $)</span><span data-lang="en">Value (USD bn)</span></button>
+      </div>
+      <div class="seg seg-sm" role="radiogroup" id="mkFreq" aria-label="Sıklık / Frequency">
+        <button type="button" role="radio" data-v="q" aria-checked="true"><span data-lang="tr">Son 12 ay (çeyreklik)</span><span data-lang="en">Last 12 months (quarterly)</span></button>
+        <button type="button" role="radio" data-v="ann" aria-checked="false"><span data-lang="tr">Yıllık</span><span data-lang="en">Annual</span></button>
+      </div>
     </div>
     <div class="chart chart-half" id="mkCa"></div>
-    <p class="chart-note"><span data-lang="tr">Çubuklar doğrudan yatırım, portföy, diğer yatırım, rezerv kullanımı ve denkleştirme kalemlerinin net katkısını gösterir. Çizgide pozitif değer cari açık, rezerv çubuğunda pozitif değer finansman için rezerv kullanımıdır. Çeyreklik görünüm, IMF ödemeler dengesinin son dört çeyreğini takvim yılı GSYH’sine oranlar. Cari yıl GSYH’si eksikse önceki yıl kullanılır. Bu görünümde türevler diğer yatırıma, sermaye hesabı net hata ve noksana eklenir.</span><span data-lang="en">The bars show net contributions from direct investment, portfolio investment, other investment, reserve use and balancing items. A positive line value denotes a current-account deficit. A positive reserve bar denotes reserve use. The quarterly view divides four quarters of IMF balance-of-payments data by calendar-year GDP, using the previous year if current-year GDP is unavailable. It groups derivatives with other investment and the capital account with errors and omissions.</span></p>
+    <p class="chart-note"><span data-lang="tr">Çubuklar doğrudan yatırım, portföy, diğer yatırım, rezerv kullanımı ve denkleştirme kalemlerinin net katkısını gösterir. Çizgide pozitif değer cari açık, rezerv çubuğunda pozitif değer finansman için rezerv kullanımıdır. Çeyreklik görünüm, IMF ödemeler dengesinin son dört çeyreğini aynı dört çeyreğin dolar cinsinden nominal GSYH’sine oranlar. Dört çeyreğin GSYH’si tam değilse oran gösterilmez. “Değer” seçeneği aynı kalemleri milyar dolar olarak gösterir; yıllık görünümde kaynak Dünya Bankası’dır. Bu görünümde türevler diğer yatırıma, sermaye hesabı net hata ve noksana eklenir.</span><span data-lang="en">The bars show net contributions from direct investment, portfolio investment, other investment, reserve use and balancing items. A positive line value denotes a current-account deficit. A positive reserve bar denotes reserve use. The quarterly view divides four quarters of IMF balance-of-payments data by nominal GDP in dollars over the same four quarters. If GDP is missing for any of those quarters, no ratio is shown. The “Value” option shows the same items in USD billions; the annual view uses World Bank data. It groups derivatives with other investment and the capital account with errors and omissions.</span></p>
   </section>
   <section class="block">
     <h2><span class="num">4</span><span data-lang="tr">Büyüme ve ticaret hacmi</span><span data-lang="en">Growth and trade volumes</span></h2>
@@ -490,6 +503,6 @@
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=53"></script>
+<script src="assets/js/app.js?v=57"></script>
 </body>
 </html>

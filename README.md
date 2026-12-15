@@ -2,7 +2,7 @@
 
 Tarihsel kur çıpası programlarının kur riski, faiz farkı ve çıkış sonrası makroekonomik sonuçları. Türkiye’nin 2023 sonrası programı karşılaştırma için yer alır.
 
-[Canlı uygulama](https://cemkarakutuk.github.io/historical-unhedged-carry-trade/) ve [veri ve yöntem](https://cemkarakutuk.github.io/historical-unhedged-carry-trade/#yontem).
+[Canlı uygulama](https://cemkarakutuk.github.io/historical-carry-trade/) ve [veri ve yöntem](https://cemkarakutuk.github.io/historical-carry-trade/#yontem).
 
 | Bölüm | İçerik |
 | --- | --- |

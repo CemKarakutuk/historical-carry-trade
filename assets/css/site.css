@@ -124,3 +124,9 @@ input[type=month] { font: inherit; font-size: .92rem; padding: 6px 8px; border: 
 .prog-table .prog-pick { white-space: nowrap; overflow-wrap: normal; }
 .evdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 .mk-table td { white-space: nowrap; }
+
+/* Getiri grafiği: gösterim ve tarih ekseni düğmeleri grafiğin üstünde yan yana (üst üste binmesin) */
+.chart-ctl-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 6px; }
+.chart-ctl-row .chart-mode { position: static; }
+/* Programlar tablosu: sütunlar sabit genişlikte, uzun (İngilizce) başlıklar yan sütuna taşmasın, alt satıra geçsin */
+.prog-table thead th { white-space: normal; overflow-wrap: normal; vertical-align: bottom; line-height: 1.3; }

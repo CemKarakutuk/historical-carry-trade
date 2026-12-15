@@ -228,3 +228,11 @@ Sağlama: TRY yerel para cinsi tahvilde yabancı payı 2013-Q2'de %24,5, 2023-Q2
 1. Türkiye, Şubat 2001 çıkışı öncesi GSYH: önceden 2001Ç1 (çıkıştan sonra biten çeyrek, ileriye bakma). Şimdi 2000Ç3: 22.02.2001'de yayımlanmış son çeyrek (90 gün varsayımı). Yayın gecikmesi yok sayılırsa 2000Ç4.
 2. Güncel Türkiye rezerv grafiği: önceden aylık eksende Kasım 2026'da bitiyordu. Şimdi brüt ve net rezerv 04.12.2026 (son haftalık), swap hariç tahmin 10.12.2026; grafiğin altında son gözlem dönemleri yazıyor.
 3. Tamamlanmamış 12 aylık sonuç: önceden getiri grafiği vadesi dolan son açılışta sessizce bitiyordu. Şimdi açılış ekseninde son açılıştan veri sonuna kadar "henüz gözlenmedi: vade 30.11.2026 sonrasına düşüyor" gölgesi var; kapanış eksenine geçince başlık "12 ay önce başlatılan işlemin getirisi (son 12 ayda gerçekleşen)" olur ve grafik veri sonuna kadar uzanır. Çıkış tablosunda ve CDI ileri kur tablosunda veri sonunu aşan ufuklar "henüz gözlenmedi" yazar.
+
+## TCMB rezervleri, 2019 öncesi (2026-12-15)
+
+- Kaynak: kullanıcının EVDS'den elle indirdiği haftalık seriler (`TP.AB.TOPLAM`, `TP.AB.C1`, `TP.AB.C2`, `TP.AB.N06`, `TP.DK.USD.A.YTL`); `scripts/parse_evds_reserves.py` → `data/raw/tr_reserves_evds.csv`.
+- Kapsam: brüt rezerv 1987-12-25'ten, net uluslararası rezerv (Stand-By tanımı) 2002-01-04'ten. 2019 ve sonrası günlük siteden gelmeye devam eder; EVDS yalnızca günlük sitenin ilk haftasından önceki haftaları doldurur.
+- Çakışma kontrolü (2019-01-04 → 2026-12-04, 414 hafta): brüt rezerv ve `TP.AB.N06` günlük siteyle birebir aynı.
+- Kur: net rezerv (bin TL) bu sitenin günlük USD/TRY serisiyle bilanço gününde dolara çevrilir. Günlük sitenin kendi çevrimine (TCMB alış kuru) göre çakışma döneminde medyan fark %0,27, %95'lik dilim %0,77. EVDS dosyasındaki haftalık kur %2,3 sapma verdiği için kullanılmadı.
+- Swap hariç tahmin geriye uzatılmadı (2021-03'te başlar).

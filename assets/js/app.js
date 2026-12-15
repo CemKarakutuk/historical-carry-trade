@@ -327,14 +327,14 @@
   function progShapes(c, selId) {
     const shapes = [], ann = [];
     for (const p of S.P) {
-      if (p.cur !== c) continue;
-      const sel = p.id === selId, a = p.start, b = iso(pEnd(p));
+      if (p.cur !== c || p.id !== selId) continue;   // yalnız seçili program (Programlar tablosunda "Seç" ya da Program menüsü): gölge, ad ve olay ▼ işaretleri; diğerleri çizilmez (kullanıcı, 2026-12-15)
+      const sel = true, a = p.start, b = iso(pEnd(p));
       shapes.push({ type: "rect", xref: "x", yref: "paper", x0: a, x1: b, y0: 0, y1: 1, layer: "below", line: { width: 0 },
         fillcolor: sel ? "rgba(36,116,176,0.13)" : "rgba(36,116,176,0.06)" });
       if (p.end) shapes.push({ type: "line", xref: "x", yref: "paper", x0: b, x1: b, y0: 0, y1: 1,
         line: { color: p.crisis ? css("--loss") : css("--muted"), width: 1.2, dash: "dash" } });
-      ann.push({ x: a, y: 1, xref: "x", yref: "paper", xanchor: "left", yanchor: "top", showarrow: false, xshift: 4, name: "prog|" + b,
-        text: esc(pLabel(p)), font: { size: 11, color: css("--muted") } });
+      ann.push({ x: a, y: 1, xref: "x", yref: "paper", xanchor: "left", yanchor: "top", showarrow: false, xshift: 4, yshift: -15, name: "prog|" + b,   // olay ▼ işaretleri en üst satırda, program adı bir alt satırda
+        text: esc(pLabel(p)), font: { size: 11, color: css("--muted") }, bgcolor: "rgba(255,255,255,.8)" });
       for (const e of p.events || []) {                // program olayları: renkli ince dikey çizgi, üstte ▼ (açıklama üzerine gelince)
         const x = e.d.length === 7 ? e.d + "-15" : e.d, col = EVT[e.type][2];
         shapes.push({ type: "line", xref: "x", yref: "paper", x0: x, x1: x, y0: 0, y1: 1, layer: "below", line: { color: col, width: 1, dash: "dot" } });
@@ -1678,6 +1678,16 @@
         ...(hasKv ? [Object.assign(line({ x: xs, y: sr }, L("Kısa vadeli dış borç, kalan vadeye göre (TCMB)", "Short-term external debt, remaining maturity (CBRT)"), "#6a3fb5", { mode: "lines" }), { line: { color: "#6a3fb5", width: 2 } }),
           Object.assign(line({ x: xs, y: so }, L("Kısa vadeli dış borç, orijinal vadeye göre (TCMB)", "Short-term external debt, original maturity (CBRT)"), "#6a3fb5", { mode: "lines" }), { line: { color: "#6a3fb5", width: 1.3, dash: "dash" } })] : [])],
         L("Milyar USD (ay sonu)", "USD billion (month-end)"));
+      // rezerv bileşimi (açılır panel): altın ve döviz yığılmış çubuk (ay sonu, milyar USD), altın payı sağ eksende çizgi
+      if (T.gold) {
+        const gx = [], gg = [], gf = [], gs = [];
+        for (let m = m0; m <= m1; m++) { const q = mIdx(m), a = T.gold[q], b = T.fx[q]; gx.push(S.mIso[m]); gg.push(a); gf.push(b); gs.push(a != null && b != null && a + b > 0 ? (100 * a) / (a + b) : null); }
+        const bn = L(" mlr $", " bn $"), mb = (y, name, col) => Object.assign(bar({ x: gx, y, f: "M" }, name, col, bn), { width: 25 * 864e5 });
+        draw("mkGold", [mb(gg, L("Altın", "Gold"), "#c9a227"), mb(gf, L("Döviz", "Foreign currency"), css("--accent")),
+          Object.assign(line({ x: gx, y: gs, f: "M" }, L("Altının payı (sağ eksen)", "Gold share (right axis)"), css("--ink"), { mode: "lines" }),
+            { yaxis: "y2", hovertemplate: `${L("Altının payı", "Gold share")}: %{y:.1f}%<extra></extra>` })],
+          L("Milyar USD (ay sonu)", "USD billion (month-end)"), { y2: L("Altının payı, %", "Gold share, %"), y2x: { ticksuffix: "%", rangemode: "tozero" } });
+      }
       $("mkTrRatioBox").hidden = !hasKv;
       if (hasKv) draw("mkTrRatio", [line({ x: xs, y: rg }, L("Brüt rezerv / kalan vadeye göre KVDB", "Gross reserves / ST debt by remaining maturity"), css("--accent"), { mode: "lines" }),
         Object.assign(line({ x: xs, y: re }, L("Swap hariç net rezerv / kalan vadeye göre KVDB", "Net reserves ex swaps / ST debt by remaining maturity"), css("--loss"), { mode: "lines" }), { line: { color: css("--loss"), width: 2, dash: "dot" } })],
@@ -1686,18 +1696,22 @@
     // 2) cari denge ve finansmanı (% GSYH): çubuklar net girişler, çizgi cari açık
     const fin = [["fdi", L("Doğrudan yatırım", "FDI"), "#1b9e4b"], ["pf", L("Portföy", "Portfolio"), "#2474b0"], ["oi", L("Diğer yatırım (kredi, mevduat)", "Other investment (loans, deposits)"), "#ef8a00"],
       ["resUse", L("Rezerv kullanımı", "Reserve use"), "#d62728"], ["eo", L("Net hata ve noksan", "Errors and omissions"), "#9aa3ad"]];
+    // birim: % GSYH (varsayılan) ya da değer, milyar USD (grafiğin sol üstündeki seçim; veri anahtarlarının sonunda "U")
+    const usd = S.mkCaUnit === "usd", U = usd ? "U" : "", uTxt = usd ? L(" mlr $", " bn $") : L(" % GSYH", " % of GDP");
+    setSeg("mkCaUnit", usd ? "usd" : "pct");
     const q12 = Object.keys(QQ(c, "ca12")).length > 0, use12 = S.mkFreq !== "ann" && q12;
     setSeg("mkFreq", use12 ? "q" : "ann");
+    const lineU = (s, name) => line(s, name, css("--ink"), { mode: use12 ? "lines" : "lines+markers", line: { color: css("--ink"), width: 2 }, hovertemplate: `${name}: %{y:,.2f}${uTxt}<extra></extra>` });
     if (use12) {
-      const ca12 = clip(qS(c, "ca12"));
-      draw("mkCa", [...fin.map(([kk, name, col]) => Object.assign(bar(clip(qS(c, (kk === "resUse" ? "res" : kk) + "12")), name, col, "% GSYH"), { width: 80 * 864e5 })),
-        line({ x: ca12.x, y: ca12.y.map((v) => (v == null ? null : -v)), f: "Q" }, L("Cari açık, son dört çeyrek", "Current-account deficit, latest four quarters"), css("--ink"), { mode: "lines", line: { color: css("--ink"), width: 2 } })],
-        L("Son 12 ay, % GSYH (pozitif = net giriş)", "Last 12 months, % of GDP (positive = net inflow)"));
+      const ca12 = clip(qS(c, "ca12" + U));
+      draw("mkCa", [...fin.map(([kk, name, col]) => Object.assign(bar(clip(qS(c, (kk === "resUse" ? "res" : kk) + "12" + U)), name, col, uTxt), { width: 80 * 864e5 })),
+        lineU({ x: ca12.x, y: ca12.y.map((v) => (v == null ? null : -v)), f: "Q" }, L("Cari açık, son dört çeyrek", "Current-account deficit, latest four quarters"))],
+        usd ? L("Son 12 ay, milyar USD (pozitif = net giriş)", "Last 12 months, USD bn (positive = net inflow)") : L("Son 12 ay, % GSYH (pozitif = net giriş)", "Last 12 months, % of GDP (positive = net inflow)"));
     }
-    const caS = clip(annS(c, "fdi")), caLine = (() => { const o = {}; for (const [kk] of fin) { const s = ANN(c, kk); for (const y in s) o[y] = (o[y] || 0) + s[y]; } const ys = Object.keys(o).sort().filter((y) => yMid(y) >= A0 && yMid(y) <= B0); return { x: ys.map(yMid), y: ys.map((y) => o[y]), f: "A" }; })();
-    if (!use12) draw("mkCa", [...fin.map(([kk, name, col]) => bar(clip(annS(c, kk)), name, col, "% GSYH")),
-      line(caLine, L("Yıllık cari açık", "Annual current-account deficit"), css("--ink"), { mode: "lines+markers", line: { color: css("--ink"), width: 2 } })],
-      L("% GSYH (pozitif = net giriş)", "% of GDP (positive = net inflow)"), { suffix: "" });
+    const caLine = (() => { const o = {}; for (const [kk] of fin) { const s = ANN(c, kk + U); for (const y in s) o[y] = (o[y] || 0) + s[y]; } const ys = Object.keys(o).sort().filter((y) => yMid(y) >= A0 && yMid(y) <= B0); return { x: ys.map(yMid), y: ys.map((y) => o[y]), f: "A" }; })();
+    if (!use12) draw("mkCa", [...fin.map(([kk, name, col]) => bar(clip(annS(c, kk + U)), name, col, uTxt)),
+      lineU(caLine, L("Yıllık cari açık", "Annual current-account deficit"))],
+      usd ? L("Milyar USD (pozitif = net giriş)", "USD bn (positive = net inflow)") : L("% GSYH (pozitif = net giriş)", "% of GDP (positive = net inflow)"), { suffix: "" });
     // 3) büyüme ve harcama bileşenlerinin katkısı
     const gc = [["cCons", L("Hane tüketimi", "Household consumption"), "#2474b0"], ["cGov", L("Kamu tüketimi", "Government consumption"), "#6a3fb5"], ["cInv", L("Yatırım", "Investment"), "#ef8a00"], ["cNx", L("Net ihracat", "Net exports"), "#1b9e4b"]];
     draw("mkGrowth", [...gc.map(([kk, name, col]) => bar(clip(annS(c, kk)), name, col, L(" puan", " pp"))), line(clip(annS(c, "gdpG")), L("Reel GSYH büyümesi", "Real GDP growth"), css("--ink"))],
@@ -2161,7 +2175,7 @@
       seen.add(key);
       const mv = (x) => (ev ? evMonths(x, d.an) : shiftIso(x, d.sh)), sh = progShapes(d.row.c, k.prog);
       for (const s of sh.shapes) shapes.push(Object.assign({}, s, { x0: mv(s.x0), x1: mv(s.x1) }));
-      for (const t of sh.ann) ann.push(Object.assign({}, t, { x: mv(t.x), y: 0, yanchor: "bottom", yshift: 2, name: ev ? undefined : t.name && t.name.split("|")[0] + "|" + mv(t.name.split("|")[1]),
+      for (const t of sh.ann) ann.push(Object.assign({}, t, { x: mv(t.x), y: 0, yanchor: "bottom", yshift: String(t.name).startsWith("prog|") ? 17 : 2, name: ev ? undefined : t.name && t.name.split("|")[0] + "|" + mv(t.name.split("|")[1]),
         text: d.sh && !ev ? `${t.text} (${L("kaydırılmış", "shifted")})` : t.text }));
     }
     for (let j = 1; j < n; j++) { const y = layout[axKey(axId(panes[j]))].domain[1] + GAP / tot / 2; shapes.push({ type: "line", xref: "paper", yref: "paper", x0: 0, x1: 1, y0: y, y1: y, line: { color: css("--rule"), width: 1 } }); }
@@ -2564,6 +2578,8 @@
     $("dlCdi").addEventListener("click", dlCdi);
     bindPivot();
     $("mkFreq").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.mkFreq = b.dataset.v; renderAll(); });
+    $("mkGoldBox").addEventListener("toggle", () => { if ($("mkGoldBox").open && $("mkGold").data) Plotly.Plots.resize($("mkGold")); });   // kapalıyken çizilen grafik açılınca genişliğe otursun
+    $("mkCaUnit").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.mkCaUnit = b.dataset.v; renderAll(); });
     $("lagSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.lagMul = +b.dataset.v; safeSet("dzc-lagmul", String(S.lagMul)); renderAll(); });
     $("dateSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.dateMode = b.dataset.v; renderAll(); });
     for (const id of ["cdiWin", "cdiPool"]) $(id).addEventListener("change", renderAll);

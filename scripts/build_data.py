@@ -260,6 +260,9 @@ def build_group_a(mk, cpi, ifs):
       resStdQ  altın hariç rezerv / kısa vadeli dış borç (Dünya Bankası QEDS, orijinal vade)
       resDue   altın hariç rezerv / önümüzdeki 12 ayda vadesi gelen dış borç anaparası (QEDS ödeme takvimi; kalan vadeye
                göre kısa vadeli borcun karşılığı; kapsam parçalı)
+      trres / trresW (TRY)  TCMB brüt ve net uluslararası rezervleri: 2019'dan itibaren günlük siteden, öncesi elle indirilen EVDS
+               dosyasından (tr_reserves_evds.csv; brüt 1987-12'den, net 2002-01'den)
+      ca12U … eo12U, fdiU … eoU   aynı kalemler milyar USD (son 4 çeyrek toplamı / yıllık)
       ca12, fdi12, pf12, oi12, res12, eo12   son 4 çeyrek toplamı bölü aynı 4 çeyreğin nominal GSYH'si (IMF QNEA, çeyrek
                ortalaması kurla USD; 2026-12-14'ten önce yıllık GSYH ve yoksa bir önceki yılın GSYH'si kullanılıyordu), %: cari denge ve net girişler (diğer
                yatırım türevleri içerir; eo12 = net hata ve noksan + sermaye hesabı); fdi12 + pf12 + oi12 + res12 + eo12 = −ca12
@@ -280,6 +283,10 @@ def build_group_a(mk, cpi, ifs):
         out["fdi"], out["pf"], out["resUse"] = pc(-fdi), pc(-pf), pc(-res)
         out["oi"] = pc(-(fin - fdi.fillna(0) - pf.fillna(0) - res.fillna(0)))
         out["eo"] = pc(fin - ca)
+        bn = lambda x: x / 1e9                                   # aynı kalemler milyar USD (Makro grafiğinde "Değer" seçimi)
+        out["fdiU"], out["pfU"], out["resUseU"] = bn(-fdi), bn(-pf), bn(-res)
+        out["oiU"] = bn(-(fin - fdi.fillna(0) - pf.fillna(0) - res.fillna(0)))
+        out["eoU"] = bn(fin - ca)
         out["gdpG"] = S("NY.GDP.MKTP.KD.ZG")
         y0 = S("NY.GDP.MKTP.KN").shift(1)
         con = lambda k: S(k).diff() / y0 * 100 if k in s else pd.Series(dtype=float)
@@ -372,6 +379,8 @@ def build_group_a(mk, cpi, ifs):
                  "res12": -(W.FAB - W.D_F - W.P_F - W.O_F - W.F_F7), "eo12": W.EO + W.KAB}
         for k, s in items.items():
             q.setdefault(c, {})[k] = {kk: sig(v, 5) for kk, v in pc(s).items() if pd.notna(v) and math.isfinite(v)}
+            # aynı son 4 çeyrek toplamı, milyar USD (GSYH'ye bölünmeden; 4 çeyreğin hepsi gerekir)
+            q[c][k + "U"] = {kk: sig(v, 5) for kk, v in (s.rolling(4).sum() / 1e9).items() if pd.notna(v) and math.isfinite(v)}
     # yabancıların elindeki kamu borcu (IMF yatırımcı tabanı, Arslanalp–Tsuda; scripts/parse_investor_base.py ile elle)
     ibp = RAW / "investor_base.csv"
     if ibp.exists():
@@ -395,8 +404,25 @@ def build_group_a(mk, cpi, ifs):
     for c, g in qn.groupby("cur"):
         s = g.set_index("quarter").value.sort_index()
         q.setdefault(c, {})["rgdpQ"] = {k: sig(v, 5) for k, v in ((s / s.shift(4) - 1) * 100).items() if pd.notna(v) and math.isfinite(v)}
-    tr = pd.read_csv(RAW / "tr_reserves.csv", index_col=0).reindex(mk)
+    tr = pd.read_csv(RAW / "tr_reserves.csv", index_col=0)
+    wk = pd.read_csv(RAW / "tr_reserves_weekly.csv") if (RAW / "tr_reserves_weekly.csv").exists() else None
+    # 2019 öncesi TCMB rezervleri: elle indirilen EVDS dosyası (scripts/parse_evds_reserves.py), günlük sitenin ilk gününden önceki haftalar
+    evp = RAW / "tr_reserves_evds.csv"
+    if evp.exists() and wk is not None:
+        ev = pd.read_csv(evp)
+        pre = ev[ev.date < wk.date.min()][["date", "gross_busd", "nir_busd"]]
+        wk = pd.concat([pre, wk], ignore_index=True)
+        pm = pre.assign(date=pd.to_datetime(pre.date)).set_index("date").resample("ME").last()   # ay sonu: o ayın son haftası (günlük siteyle aynı kural)
+        pm.index = pm.index.strftime("%Y-%m")
+        tr = pd.concat([pm[~pm.index.isin(tr.index)], tr]).sort_index()
+    tr = tr.reindex(mk)
     trres = {k: [sig(v, 5) if pd.notna(v) else None for v in tr[col].tolist()] for k, col in (("gross", "gross_busd"), ("nir", "nir_busd"), ("exSwap", "net_ex_swap_est_busd"))}
+    if evp.exists():                                          # rezerv bileşimi: altın ve döviz, ay sonu (EVDS TP.AB.C1 / C2, 1987'den bugüne)
+        gm = pd.read_csv(evp, parse_dates=["date"]).set_index("date")[["gold_busd", "fx_busd"]].resample("ME").last()
+        gm.index = gm.index.strftime("%Y-%m")
+        gm = gm.reindex(mk)
+        trres["gold"] = [sig(v, 5) if pd.notna(v) else None for v in gm.gold_busd.tolist()]
+        trres["fx"] = [sig(v, 5) if pd.notna(v) else None for v in gm.fx_busd.tolist()]
     kvp = RAW / "tr_kvdb.csv"                                 # TCMB kısa vadeli dış borç (günlük siteden), milyar USD
     if kvp.exists():
         kv = pd.read_csv(kvp, index_col=0).reindex(mk)
@@ -405,8 +431,7 @@ def build_group_a(mk, cpi, ifs):
                 trres[k] = [sig(v, 5) if pd.notna(v) else None for v in kv[col].tolist()]
     # TCMB rezervleri kendi sıklığında, son gözleme kadar (aylık eksen rates.json'un son ayında biter)
     trw = {}
-    if (RAW / "tr_reserves_weekly.csv").exists():
-        wk = pd.read_csv(RAW / "tr_reserves_weekly.csv")
+    if wk is not None:
         trw = {"dates": wk.date.tolist(), "gross": [sig(v, 5) if pd.notna(v) else None for v in wk.gross_busd], "nir": [sig(v, 5) if pd.notna(v) else None for v in wk.nir_busd]}
         if (RAW / "tr_reserves_exswap_daily.csv").exists():
             dx = pd.read_csv(RAW / "tr_reserves_exswap_daily.csv")
