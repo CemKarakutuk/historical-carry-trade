@@ -327,12 +327,13 @@
   function progShapes(c, selId) {
     const shapes = [], ann = [];
     for (const p of S.P) {
-      if (p.cur !== c || p.id !== selId) continue;   // yalnız seçili program (Programlar tablosunda "Seç" ya da Program menüsü): gölge, ad ve olay ▼ işaretleri; diğerleri çizilmez (kullanıcı, 2026-12-15)
-      const sel = true, a = p.start, b = iso(pEnd(p));
+      if (p.cur !== c) continue;
+      const sel = p.id === selId, a = p.start, b = iso(pEnd(p));   // gölge ve çıkış çizgisi her programda; ad etiketi ve olay ▼ işaretleri yalnız seçili programda (kullanıcı, 2026-12-15)
       shapes.push({ type: "rect", xref: "x", yref: "paper", x0: a, x1: b, y0: 0, y1: 1, layer: "below", line: { width: 0 },
         fillcolor: sel ? "rgba(36,116,176,0.13)" : "rgba(36,116,176,0.06)" });
       if (p.end) shapes.push({ type: "line", xref: "x", yref: "paper", x0: b, x1: b, y0: 0, y1: 1,
         line: { color: p.crisis ? css("--loss") : css("--muted"), width: 1.2, dash: "dash" } });
+      if (!sel) continue;
       ann.push({ x: a, y: 1, xref: "x", yref: "paper", xanchor: "left", yanchor: "top", showarrow: false, xshift: 4, yshift: -15, name: "prog|" + b,   // olay ▼ işaretleri en üst satırda, program adı bir alt satırda
         text: esc(pLabel(p)), font: { size: 11, color: css("--muted") }, bgcolor: "rgba(255,255,255,.8)" });
       for (const e of p.events || []) {                // program olayları: renkli ince dikey çizgi, üstte ▼ (açıklama üzerine gelince)
