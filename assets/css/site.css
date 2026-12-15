@@ -138,3 +138,11 @@ input[type=month] { font: inherit; font-size: .92rem; padding: 6px 8px; border: 
 .pv-prog-list { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .pv-prog { display: inline-flex; align-items: center; gap: 5px; font-size: .9rem; cursor: pointer; white-space: nowrap; }
 .pv-rowsbox > summary { cursor: pointer; font-weight: 500; padding: 6px 2px; }
+/* Pivot: satırda yalnız gösterge ve ülke; panel ve hizalama "Ayarlar" altında; panel birimi lejantta */
+.pv-adv { display: inline-block; }
+.pv-adv > summary { cursor: pointer; font-size: .85rem; color: var(--accent); list-style: none; padding: 3px 8px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
+.pv-adv > summary::-webkit-details-marker { display: none; }
+.pv-adv[open] > summary { background: var(--chart-bg); }
+.pv-adv-b { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: 8px; }
+.pv-leg-u { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.seg button:disabled { opacity: .4; cursor: not-allowed; }

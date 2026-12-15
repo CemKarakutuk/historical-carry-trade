@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=1">
-<link rel="stylesheet" href="assets/css/site.css?v=19">
+<link rel="stylesheet" href="assets/css/site.css?v=21">
 </head>
 <body>
 
@@ -389,6 +389,9 @@
       <input type="number" id="pvEvFrom" value="" step="1" aria-label="Pencere başı (ay) / Window start (months)"> …
       <input type="number" id="pvEvTo" value="" step="1" aria-label="Pencere sonu (ay) / Window end (months)"> <span data-lang="tr">ay</span><span data-lang="en">months</span></span>
     <span id="pvScales" class="pv-scales"></span>
+    <span id="pvBaseBox" class="pv-ev" hidden><span data-lang="tr">% ölçeğinde baz ayı</span><span data-lang="en">Base month for % scale</span>
+      <input type="month" id="pvBase" aria-label="Baz ayı / Base month"><input type="number" id="pvBaseEv" step="1" placeholder="0" aria-label="Baz ayı, olay zamanı / Base month, event time" style="width:5em">
+      <button type="button" class="mini" id="pvBaseX"><span data-lang="tr">ilk değer</span><span data-lang="en">first value</span></button></span>
     <span class="seg seg-sm pv-range" id="pvRange" aria-label="Aralık / Range">
       <button type="button" data-y="1">1Y</button><button type="button" data-y="5">5Y</button><button type="button" data-y="10">10Y</button><button type="button" data-y="20">20Y</button><button type="button" data-y="0"><span data-lang="tr">Tümü</span><span data-lang="en">All</span></button>
     </span>
@@ -400,14 +403,18 @@
 
 <!-- ── Programlar ─────────────────────────────────────────────────────── -->
 <section class="tab-panel" id="tab-programlar" hidden>
-  <h2 class="section-title" id="progTitle"></h2>
-  <div class="table-wrap"><table class="data prog-table" id="progTable"></table></div>
-  <p class="chart-note" id="progTableNote"></p>
   <h2 class="section-title" id="cumTitle"></h2>
   <div class="pv-prog-ctl">
     <label class="pv-al-l"><span data-lang="tr">Gösterge</span><span data-lang="en">Metric</span> <select id="pcM"></select></label>
     <button type="button" class="mini" id="pcAll"><span data-lang="tr">Hepsi</span><span data-lang="en">All</span></button>
     <button type="button" class="mini" id="pcNone"><span data-lang="tr">Hiçbiri</span><span data-lang="en">None</span></button>
+    <span class="pv-al-l"><span data-lang="tr">Gösterim</span><span data-lang="en">Display</span></span>
+    <div class="seg seg-sm" role="radiogroup" id="pcTr" aria-label="Gösterim / Display">
+      <button type="button" role="radio" data-v="raw" aria-checked="true"><span data-lang="tr">Değer</span><span data-lang="en">Value</span></button>
+      <button type="button" role="radio" data-v="idx" aria-checked="false"><span data-lang="tr">t0 = 100</span><span data-lang="en">t0 = 100</span></button>
+      <button type="button" role="radio" data-v="pct" aria-checked="false"><span data-lang="tr">t0'a göre %</span><span data-lang="en">% vs t0</span></button>
+      <button type="button" role="radio" data-v="diff" aria-checked="false"><span data-lang="tr">t0'a göre fark</span><span data-lang="en">Change vs t0</span></button>
+    </div>
     <span class="pv-al-l"><span data-lang="tr">Bitiş</span><span data-lang="en">End</span></span>
     <div class="seg seg-sm" role="radiogroup" id="pcAfter" aria-label="Çizginin bitişi / Line end">
       <button type="button" role="radio" data-v="0" aria-checked="true"><span data-lang="tr">Çıkışta</span><span data-lang="en">At exit</span></button>
@@ -424,6 +431,9 @@
   <div id="pcList" class="pv-prog-list" style="margin-bottom:8px"></div>
   <div class="chart chart-main" id="cumChart"></div>
   <p class="chart-note" id="cumNote"></p>
+  <h2 class="section-title" id="progTitle"></h2>
+  <div class="table-wrap"><table class="data prog-table" id="progTable"></table></div>
+  <p class="chart-note" id="progTableNote"></p>
 </section>
 
 <!-- ── Veri ve yöntem ─────────────────────────────────────────────────── -->
@@ -521,6 +531,6 @@
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=69"></script>
+<script src="assets/js/app.js?v=72"></script>
 </body>
 </html>
