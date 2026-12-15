@@ -1630,7 +1630,7 @@
       if (!S.range) for (const t of traces) for (let i = t.x.length - 1; i >= 0; i--) if (t.y[i] != null) { if (String(t.x[i]) > xEnd) xEnd = String(t.x[i]); break; }
       layout.xaxis.range = [iso(lo), xEnd];
       layout.yaxis.autorange = true; layout.barmode = "relative"; layout.bargap = 0.1;
-      layout.legend = { orientation: "h", x: 0, y: -0.12, yanchor: "top", font: { size: 12 } }; layout.margin.b = 78; layout.margin.t = 18;   // lejant altta: üstteki olay işaretleri ve program etiketleri açık kalsın
+      layout.legend = { orientation: "h", x: 0, xref: "paper", yref: "container", y: 0, yanchor: "bottom", font: { size: 12 } }; layout.margin.b = 82; layout.margin.t = 18;   // lejant kutunun en altında: yıl etiketlerine binmez   // lejant altta: üstteki olay işaretleri ve program etiketleri açık kalsın
       layout.shapes = [...sh.shapes, ...(opts.shapes || [])]; layout.annotations = sh.ann;
       if (opts.y2) layout.yaxis2 = Object.assign({ overlaying: "y", side: "right", showgrid: false, zeroline: false, fixedrange: true, title: { text: opts.y2, font: { color: css("--muted"), size: 12 } } }, opts.y2x || {});
       if (opts.suffix) layout.yaxis.ticksuffix = opts.suffix;
@@ -1714,7 +1714,7 @@
       lineU(caLine, L("Yıllık cari açık", "Annual current-account deficit"))],
       usd ? L("Milyar USD (pozitif = net giriş)", "USD bn (positive = net inflow)") : L("% GSYH (pozitif = net giriş)", "% of GDP (positive = net inflow)"), { suffix: "" });
     // 3) büyüme ve harcama bileşenlerinin katkısı
-    const gc = [["cCons", L("Hane tüketimi", "Household consumption"), "#2474b0"], ["cGov", L("Kamu tüketimi", "Government consumption"), "#6a3fb5"], ["cInv", L("Yatırım", "Investment"), "#ef8a00"], ["cNx", L("Net ihracat", "Net exports"), "#1b9e4b"]];
+    const gc = [["cTot", L("Toplam tüketim (hane + kamu; ayrım yok)", "Total consumption (household + government; no split)"), "#7fb2dc"], ["cCons", L("Hane tüketimi", "Household consumption"), "#2474b0"], ["cGov", L("Kamu tüketimi", "Government consumption"), "#6a3fb5"], ["cInv", L("Yatırım", "Investment"), "#ef8a00"], ["cNx", L("Net ihracat", "Net exports"), "#1b9e4b"]];
     draw("mkGrowth", [...gc.map(([kk, name, col]) => bar(clip(annS(c, kk)), name, col, L(" puan", " pp"))), line(clip(annS(c, "gdpG")), L("Reel GSYH büyümesi", "Real GDP growth"), css("--ink"))],
       L("% / katkı, puan", "% / contribution, pp"));
     // 4) ihracat ve ithalat hacmi
@@ -2017,7 +2017,11 @@
     }
     return { x: [], y: [] };
   }
+  const pvProg = (row) => (row.p ? S.P.find((p) => p.id === row.p) || null : null);   // program karşılaştırması satırı (t = 0 program başı)
+  const pvCol = (row, i) => { const p = pvProg(row); return PCOL[(p ? S.P.indexOf(p) : i) % PCOL.length]; };   // program satırı: kümülatif carry grafiğiyle aynı renk
   const pvName = (row, k) => {
+    const pp = pvProg(row);
+    if (pp) return `${pLabel(pp)} · ${isEN() ? pvMeta(row.m)[2] : pvMeta(row.m)[1]}`;
     const mt = pvMeta(row.m), fund = ["carry", "cum", "fx", "fx12", "vol", "cvr", "comp", "cdi"].includes(row.m) ? ` / ${k.f}` : "";
     return `${row.c}${fund} · ${isEN() ? mt[2] : mt[1]}`;
   };
@@ -2037,15 +2041,30 @@
   S.pvMode = safeGet("dzc-pivot-mode") === "ev" ? "ev" : "cal";
   S.pvEv = null;
   const PV_EV_DEF = [-36, 60];
+  /* Program karşılaştırması paneli: gösterge + program seçimi; "Çiz" seçilen programları t = 0 = program başı satırları olarak koyar */
+  S.pvProgM = safeGet("dzc-pivot-progm") || "cum";
+  function renderPvProgBox() {
+    const ps = S.pv.filter((r) => r.p).map((r) => r.p);
+    if (!S.pvProgSel) S.pvProgSel = new Set(ps.length ? ps : S.P.map((p) => p.id));
+    $("pvProgM").innerHTML = PV_METRICS.map((m) => `<option value="${m[0]}"${m[0] === S.pvProgM ? " selected" : ""}>${esc(isEN() ? m[2] : m[1])}</option>`).join("");
+    $("pvProgList").innerHTML = S.P.map((p, q) => `<label class="pv-prog"><input type="checkbox" value="${p.id}"${S.pvProgSel.has(p.id) ? " checked" : ""}>` +
+      `<span class="swatch" style="background:${PCOL[q % PCOL.length]};width:12px;height:3px"></span>${esc(pLabel(p))}</label>`).join("");
+  }
   function renderPivotRows(k) {
+    renderPvProgBox();
     const opt = (list, v, lab) => list.map((x) => `<option value="${x}"${x === v ? " selected" : ""}>${lab ? lab(x) : x}</option>`).join("");
     const ref = pvRef();
-    $("pvRows").innerHTML = S.pv.map((r, i) => {
+    const rowsHtml = S.pv.map((r, i) => {
       const mt = pvMeta(r.m), curs = mt[4] === "a" ? [...TARGETS, ...FUND.filter((f) => !TARGETS.includes(f))] : TARGETS;
       if (!curs.includes(r.c)) r.c = curs[0];
       const sh = pvShift(r, ref), shTxt = !r.an ? "" : r.an === ref && sh === 0 && S.pv.find((q) => q.an) === r ? L("referans", "reference")
         : sh === 0 ? L("kaydırma yok", "no shift") : `${sh > 0 ? "+" : "−"}${Math.abs(sh) >= 12 ? nf(Math.abs(sh) / 12, Math.abs(sh) % 12 ? 1 : 0) + L(" yıl", " yr") : Math.abs(sh) + L(" ay", " mo")}`;
-      const progs = S.P.filter((p) => p.cur === r.c);
+      const progs = S.P.filter((p) => p.cur === r.c), pp = pvProg(r);
+      if (pp) return `<div class="pv-row" data-i="${i}"><span class="swatch" style="background:${pvCol(r, i)};width:18px;height:4px"></span>` +
+        `<select data-f="m" aria-label="${L("Gösterge", "Metric")}">${PV_METRICS.map((m) => `<option value="${m[0]}"${m[0] === r.m ? " selected" : ""}>${esc(isEN() ? m[2] : m[1])}</option>`).join("")}</select>` +
+        `<b>${esc(pLabel(pp))}</b> <span class="pv-al-l">${pp.cur} · t = 0: ${fmonth(pp.start.slice(0, 7) + "-01")}</span>` +
+        `<select data-f="pn" aria-label="${L("Panel", "Pane")}">${PV_PANES.map((p) => `<option value="${p}"${paneOf(r) === p ? " selected" : ""}>${p === "1L" ? L("Panel 1 · sol ölçek", "Pane 1 · left scale") : L(`Panel ${p}`, `Pane ${p}`)}</option>`).join("")}</select>` +
+        `<button type="button" class="mini" data-f="rm" title="${L("Kaldır", "Remove")}">✕</button></div>`;
       return `<div class="pv-row" data-i="${i}"><span class="swatch" style="background:${PCOL[i % PCOL.length]};width:18px;height:4px"></span>` +
         `<select data-f="m" aria-label="${L("Gösterge", "Metric")}">${PV_METRICS.map((m) => `<option value="${m[0]}"${m[0] === r.m ? " selected" : ""}>${esc(isEN() ? m[2] : m[1])}</option>`).join("")}</select>` +
         `<select data-f="c" aria-label="${L("Para birimi", "Currency")}">${opt(curs, r.c, (x) => `${x} · ${esc(nm(x))}`)}</select>` +
@@ -2059,6 +2078,9 @@
         (shTxt ? `<span class="pv-sh">${shTxt}</span>` : "") + `</span>` +
         `<button type="button" class="mini" data-f="rm" title="${L("Kaldır", "Remove")}">✕</button></div>`;
     }).join("");
+    // 4'ten fazla seri varsa satırlar kapalı bir panelde (program karşılaştırmasında 13 satır grafiği aşağı itmesin)
+    $("pvRows").innerHTML = S.pv.length > 4 ? `<details class="pv-rowsbox"${S.pvRowsOpen ? " open" : ""}><summary>${L(`Seriler (${S.pv.length}) · düzenle`, `Series (${S.pv.length}) · edit`)}</summary><div class="pv-rows">${rowsHtml}</div></details>` : rowsHtml;
+    const rb = $("pvRows").querySelector(".pv-rowsbox"); if (rb) rb.addEventListener("toggle", () => { S.pvRowsOpen = rb.open; });
   }
   /* ── TradingView tarzı çizim: paneller (1–4, panel 1'de isteğe bağlı sol ölçek), panel başına ölçek (oto / % / log),
      sürükle-kaydır + tekerlek-yakınlaştır, artı imleç, sol üstte imleçteki değerler, sağ eksende son değer etiketleri ── */
@@ -2074,7 +2096,7 @@
       const sr = pvSeries(r, k, an && r.m === "cum" ? dnum(an + "-01") : ev ? 0 : lo - sh * 30.44, hi);
       const x = ev ? sr.x.map((d) => evMonths(d, an)) : sh ? sr.x.map((d) => shiftIso(d, sh)) : sr.x;
       return { row: r, i, x, orig: sr.x, raw: sr.y.slice(), y: sr.y.slice(), sh, an, pane: paneOf(r), noBase: false, f: sr.f,
-        name: pvName(r, k) + (ev && an ? ` · 0 = ${an}` : sh ? ` · ${r.an} → ${ref}` : ""), unit: pvMeta(r.m)[3] };
+        name: pvName(r, k) + (r.p ? "" : ev && an ? ` · 0 = ${an}` : sh ? ` · ${r.an} → ${ref}` : ""), unit: pvMeta(r.m)[3], col: pvCol(r, i), prog: pvProg(r) };
     });
   }
   const bsearch = (xs, X) => { let a = 0, b = xs.length - 1, r = -1; while (a <= b) { const m = (a + b) >> 1; if (xs[m] <= X) { r = m; a = m + 1; } else b = m - 1; } return r; };
@@ -2093,7 +2115,10 @@
     for (const d of has) d.x.forEach((x, q) => { if (d.y[q] != null) { const v = ev ? x : dnum(x); if (v < dLo) dLo = v; if (v > dHi) dHi = v; } });
     S.pvEnd = dHi;
     if (ev) {
-      [lo, hi] = S.pvEv || (isFinite(dLo) ? [dLo, dHi] : PV_EV_DEF);
+      const allProg = has.length && has.every((d) => d.prog);
+      // yalnız program satırları: 0'dan, en uzun programın çıkışından 24 ay sonrasına kadar (süren program: son verisine kadar)
+      const progEnd = allProg ? Math.max(...has.map((d) => (d.prog.end ? evMonths(d.prog.end, d.an) : Math.max(...d.x.filter((x, q) => d.y[q] != null))))) + 24 : null;
+      [lo, hi] = S.pvEv || (isFinite(dLo) ? (allProg ? [0, Math.min(dHi, progEnd)] : [dLo, dHi]) : PV_EV_DEF);
       if (hi - lo < 1) hi = lo + 1;
       $("pvEvFrom").value = Math.round(lo); $("pvEvTo").value = Math.round(hi);
     } else {
@@ -2129,7 +2154,7 @@
     }
     const shown = has.filter((d) => d.y.some((v) => v != null));
     const traces = shown.map((d) => ({ type: "scatter", mode: "lines", name: d.name, x: d.x, y: d.y, yaxis: axId(d.pane), connectgaps: false, hoverinfo: "none",
-      line: { color: PCOL[d.i % PCOL.length], width: 1.7 } }));
+      line: { color: d.col, width: d.prog && d.prog.id === k.prog ? 2.6 : 1.7 } }));
     const ink = css("--ink"), grid = css("--grid"), muted = css("--muted");
     const n = panes.length, GAP = 0.03, wts = panes.map((p, j) => (j === 0 && n > 1 ? 2 : 1)), tot = wts.reduce((a, b) => a + b, 0) + GAP * (n - 1);
     let top = 1;
@@ -2155,7 +2180,7 @@
     const bottom = axId(panes[n - 1]);
     layout.xaxis = Object.assign(layout.xaxis, { anchor: bottom, domain: [0, 1], showspikes: false });   // dikey imleç çizgisi HTML katmanında, bütün panellerden geçer
     if (ev) Object.assign(layout.xaxis, { type: "linear", range: [lo, hi], dtick: hi - lo > 300 ? 60 : hi - lo > 150 ? 24 : hi - lo > 60 ? 12 : hi - lo > 24 ? 6 : 3,
-      title: { text: L("Hizalama ayından bu yana ay", "Months since alignment month"), font: { color: muted, size: 12 } } });
+      title: { text: shown.every((d) => d.prog) ? L("Program başından bu yana ay", "Months since program start") : L("Hizalama ayından bu yana ay", "Months since alignment month"), font: { color: muted, size: 12 } } });
     else layout.xaxis.range = [A, B];
     // son değer etiketleri (sağ ölçekte, seri renginde)
     const tags = [];
@@ -2171,6 +2196,7 @@
     // program gölgeleri (tüm panellerde) ve etiketleri altta
     const shapes = [], ann = [], seen = new Set();
     for (const d of shown) {
+      if (d.prog) continue;
       const key = `${d.row.c}|${ev ? d.an : d.sh}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -2185,6 +2211,15 @@
       shapes.push({ type: "line", xref: "x", yref: "paper", x0, x1: x0, y0: 0, y1: 1, line: { color: ink, width: 1.2 } });
     }
     layout.shapes = shapes; layout.annotations = [...ann, ...tags];
+    // program satırlarında çıkış: ✖ krizle, ● düzenli (kümülatif carry grafiğindeki gibi); değer çıkış ayındaki son gözlem
+    for (const d of shown) {
+      const p = d.prog; if (!p || !p.end) continue;
+      const xe = ev ? evMonths(p.end, d.an) : d.sh ? shiftIso(p.end, d.sh) : p.end;
+      let q = bsearch(d.x, xe); while (q >= 0 && d.y[q] == null) q--;
+      if (q < 0 || (ev ? xe - d.x[q] > 2 : dnum(xe) - dnum(d.x[q]) > 62)) continue;
+      traces.push({ type: "scatter", mode: "markers", x: [d.x[q]], y: [d.y[q]], yaxis: axId(d.pane), showlegend: false, hoverinfo: "skip",
+        marker: { symbol: p.crisis ? "x" : "circle", size: 11, color: d.col, line: { width: 2, color: d.col } } });
+    }
     const H = n === 1 ? "" : `${Math.round(Math.max(520, Math.min(window.innerHeight - 200, 900)) + 120 * (n - 2))}px`;
     if (gd.style.height !== H) { gd.style.height = H; if (gd.data) Plotly.Plots.resize(gd); }
     S.syncing = true;
@@ -2202,8 +2237,8 @@
     const shifted = shown.filter((d) => d.sh), nb = data.filter((d) => d.noBase);
     const nbTr = nb.length ? ` ${nb.map((d) => `${d.row.c} (${isEN() ? pvMeta(d.row.m)[2] : pvMeta(d.row.m)[1]})`).join(", ")}: ${L("% ölçeğinde taban değer yok (hizalama ayında ya da görünen aralığın başında veri yok).", "no base value for the % scale (no data in the alignment month or at the start of the visible range).")}` : "";
     $("pvNote").textContent = L(
-      `${ev ? "Yatay eksen her serinin hizalama ayını sıfır kabul eder. " : shifted.length ? `Hizalanan seriler ${ref} ayına taşınır. Lejantta özgün tarihler gösterilir. ` : ""}Yüzde görünümü kur ve rezerv gibi seviye serilerini tabana göre yüzde değişimle, faiz ve enflasyon gibi oranları yüzde puan farkıyla gösterir. Taban, hizalama ayı veya görünümdeki ilk geçerli değerdir. Fonlama, vade ve kur sıklığı üstteki seçimlerden gelir.${nbTr}`,
-      `${ev ? "The horizontal axis sets each series' alignment month to zero. " : shifted.length ? `Aligned series are shifted to ${ref}. The legend shows the original dates. ` : ""}The percentage view shows changes from the base as percentages for levels such as FX and reserves, and as percentage points for rates and inflation. The base is the alignment month or the first valid observation in the current view. Funding, holding period and FX frequency follow the controls above.${nbTr}`);
+      `${shown.some((d) => d.prog) ? "Program satırlarında 0, programın başladığı aydır; ✖ krizle, ● düzenli çıkış. " : ""}${ev ? "Yatay eksen her serinin hizalama ayını sıfır kabul eder. " : shifted.length ? `Hizalanan seriler ${ref} ayına taşınır. Lejantta özgün tarihler gösterilir. ` : ""}Yüzde görünümü kur ve rezerv gibi seviye serilerini tabana göre yüzde değişimle, faiz ve enflasyon gibi oranları yüzde puan farkıyla gösterir. Taban, hizalama ayı veya görünümdeki ilk geçerli değerdir. Fonlama, vade ve kur sıklığı üstteki seçimlerden gelir.${nbTr}`,
+      `${shown.some((d) => d.prog) ? "For program rows, 0 is the month the program started; ✖ marks a crisis exit, ● an orderly one. " : ""}${ev ? "The horizontal axis sets each series' alignment month to zero. " : shifted.length ? `Aligned series are shifted to ${ref}. The legend shows the original dates. ` : ""}The percentage view shows changes from the base as percentages for levels such as FX and reserves, and as percentage points for rates and inflation. The base is the alignment month or the first valid observation in the current view. Funding, holding period and FX frequency follow the controls above.${nbTr}`);
   }
   /* Sol üst lejant: imleçteki (yoksa görünen son) değerler, panel başına */
   function pvLegend(X) {
@@ -2221,9 +2256,9 @@
       const ya = fl[V.axKey(V.axId(p))];
       if (!ya) return "";
       const rows = S.pvData.filter((d) => d.pane === p || (p === "1" && d.pane === "1L")).map((d) => {
-        const [v, o] = at(d), col = PCOL[d.i % PCOL.length];
+        const [v, o] = at(d), col = d.col;
         const real = v == null || !o ? "" : d.f === "A" || d.f === "Q" ? ` <span class="pv-leg-d">${perLab(d.f, o)}</span>` : V.ev || d.sh ? ` <span class="pv-leg-d">${fdate(o)}</span>` : "";   // yıllık: 2024, çeyreklik: 2024 Q2
-        return `<div><span class="pv-leg-dot" style="background:${col}"></span>${esc(d.name.split(" · ").slice(0, 2).join(" · "))}${d.pane === "1L" ? ` <span class="pv-leg-d">(${L("sol", "left")})</span>` : ""} <b style="color:${col}">${pvFmt(v, d.unit)}</b>${real}</div>`;
+        return `<div><span class="pv-leg-dot" style="background:${col}"></span>${esc(d.prog ? pLabel(d.prog) : d.name.split(" · ").slice(0, 2).join(" · "))}${d.pane === "1L" ? ` <span class="pv-leg-d">(${L("sol", "left")})</span>` : ""} <b style="color:${col}">${pvFmt(v, d.unit)}</b>${real}</div>`;
       }).join("");
       return `<div class="pv-leg-p" style="top:${Math.round(ya._offset + 4)}px;left:${Math.round(fl._size.l + 6)}px">${j === 0 && head ? `<div class="pv-leg-h">${head}</div>` : ""}${rows}</div>`;
     }).join("");
@@ -2277,6 +2312,17 @@
       if (S.pv.length >= 10) return;
       const used = new Set(S.pv.map(paneOf)), pn = ["2", "3", "4"].find((p) => !used.has(p)) || "1";   // yeni seri boş bir panele
       S.pv.push({ m: "rate", c: $("target").value || "TRY", pn }); pvSave(); renderAll();
+    });
+    $("pvProgM").addEventListener("change", (e) => { S.pvProgM = e.target.value; safeSet("dzc-pivot-progm", S.pvProgM); });
+    $("pvProgList").addEventListener("change", (e) => { const v = e.target.value; if (e.target.checked) S.pvProgSel.add(v); else S.pvProgSel.delete(v); });
+    $("pvProgAll").addEventListener("click", () => { S.pvProgSel = new Set(S.P.map((p) => p.id)); renderPvProgBox(); });
+    $("pvProgNone").addEventListener("click", () => { S.pvProgSel = new Set(); renderPvProgBox(); });
+    $("pvProgGo").addEventListener("click", () => {        // seçilen programlar, aynı gösterge, t = 0 program başı; olay zamanı ekseni
+      const sel = S.P.filter((p) => S.pvProgSel.has(p.id));
+      if (!sel.length) return;
+      const mt = pvMeta(S.pvProgM);
+      S.pv = sel.map((p) => ({ m: mt[0], c: p.cur, pn: "1", an: p.start.slice(0, 7), p: p.id }));
+      S.pvMode = "ev"; safeSet("dzc-pivot-mode", "ev"); S.pvEv = null; S.range = null; pvSave(); renderAll();
     });
     $("pvReset").addEventListener("click", () => { S.pv = PV_DEFAULT.map((r) => ({ ...r })); pvSave(); S.range = null; S.pvEv = null; renderAll(); });
     $("pvScales").addEventListener("click", (e) => {

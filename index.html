@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=1">
-<link rel="stylesheet" href="assets/css/site.css?v=17">
+<link rel="stylesheet" href="assets/css/site.css?v=19">
 </head>
 <body>
 
@@ -331,7 +331,7 @@
   <section class="block">
     <h2><span class="num">4</span><span data-lang="tr">Büyüme ve ticaret hacmi</span><span data-lang="en">Growth and trade volumes</span></h2>
     <div class="chart chart-half" id="mkGrowth"></div>
-    <p class="chart-note"><span data-lang="tr">Çubuklar, harcama bileşenlerinin reel GSYH büyümesine katkısını yüzde puan olarak gösterir. Katkı, sabit fiyatlı bileşendeki yıllık değişimin önceki yılın reel GSYH’sine oranıdır. Stok değişimi, istatistiksel fark ve zincirleme hacim serilerindeki toplamsallık farkı, çubukların toplamıyla büyüme çizgisi arasındaki farkı açıklayabilir.</span><span data-lang="en">The bars show expenditure contributions to real GDP growth in percentage points. Each contribution is the annual change in the constant-price component divided by the previous year's real GDP. Inventory changes, the statistical discrepancy and non-additivity of chain-linked volumes can explain differences between the bars and the growth line.</span></p>
+    <p class="chart-note"><span data-lang="tr">Çubuklar, harcama bileşenlerinin reel GSYH büyümesine katkısını yüzde puan olarak gösterir. Katkı, sabit fiyatlı bileşendeki yıllık değişimin önceki yılın reel GSYH’sine oranıdır. Stok değişimi, istatistiksel fark ve zincirleme hacim serilerindeki toplamsallık farkı, çubukların toplamıyla büyüme çizgisi arasındaki farkı açıklayabilir. Dünya Bankası hane tüketimini vermediği yıllarda (Uruguay 2016 ve öncesi, Arjantin 1993 ve öncesi) hane ve kamu tüketimi tek bir “toplam tüketim” çubuğunda gösterilir. Uruguay’da 2017’den itibaren hane tüketimi, toplam tüketimden kamu tüketimi düşülerek bulunur.</span><span data-lang="en">The bars show expenditure contributions to real GDP growth in percentage points. Each contribution is the annual change in the constant-price component divided by the previous year's real GDP. Inventory changes, the statistical discrepancy and non-additivity of chain-linked volumes can explain differences between the bars and the growth line. Where the World Bank gives no household consumption (Uruguay to 2016, Argentina to 1993), household and government consumption are shown as a single “total consumption” bar. For Uruguay from 2017, household consumption is total consumption less government consumption.</span></p>
     <div class="chart chart-half" id="mkTrade" style="margin-top:12px"></div>
     <p class="chart-note"><span data-lang="tr">İhracat ve ithalat hacmi, milli gelir hesaplarındaki sabit fiyatlı mal ve hizmet serilerinin yıllık değişimidir.</span><span data-lang="en">Export and import volumes are annual changes in constant-price exports and imports of goods and services from the national accounts.</span></p>
   </section>
@@ -377,6 +377,16 @@
     <span data-lang="tr">Sitedeki her göstergeyi istediğin para birimi için aynı grafikte üst üste koy: örneğin TRY carry getirisi ile Şili'nin reel efektif kuru, ya da Arjantin enflasyonu ile faizi. En fazla 10 seri, en fazla dört panelde, TradingView gibi: sürükleyerek kaydır, grafiğe tıklayıp tekerlekle yakınlaştır; imleçteki değerler her panelin sol üstünde. Serileri zamanda kaydırmak için satıra bir <b>hizalama ayı</b> gir: ilk hizalı satır referanstır, diğerleri onun üstüne taşınır (ör. TRY 2001-02 ve ILS 1973-10 → İsrail'in 1973'ü Türkiye'nin 2001'inin üstünde). ±1 ay/yıl düğmeleri kaydırmayı ince ayarlar; <b>Olay zamanı</b> ekseni her seriyi kendi hizalama ayından bu yana geçen ayla gösterir.</span>
     <span data-lang="en">Put any indicator on the site, for any currency, on one chart: for example TRY carry return against Chile's real effective exchange rate, or Argentina's inflation against its interest rate. Up to 10 series in up to four panes, TradingView-style: drag to pan, click and scroll to zoom, and the values under the cursor show at each pane's top left. To slide series in time, give a row an <b>alignment month</b>: the first aligned row is the reference and the others are moved onto it (e.g. TRY 2001-02 and ILS 1973-10 → Israel's 1973 on top of Türkiye's 2001). The ±1 month/year buttons fine-tune the shift; the <b>Event time</b> axis shows each series in months since its own alignment month.</span>
   </p>
+  <details class="rolls pv-progs" id="pvProgBox" open>
+    <summary><span data-lang="tr">Program karşılaştırması: her program kendi başlangıcından (t = 0) itibaren</span><span data-lang="en">Program comparison: each program from its own start (t = 0)</span></summary>
+    <div class="pv-prog-ctl">
+      <label class="pv-al-l"><span data-lang="tr">Gösterge</span><span data-lang="en">Metric</span> <select id="pvProgM"></select></label>
+      <button type="button" class="mini" id="pvProgAll"><span data-lang="tr">Hepsi</span><span data-lang="en">All</span></button>
+      <button type="button" class="mini" id="pvProgNone"><span data-lang="tr">Hiçbiri</span><span data-lang="en">None</span></button>
+      <button type="button" class="btn" id="pvProgGo"><span data-lang="tr">Seçili programları çiz</span><span data-lang="en">Plot selected programs</span></button>
+    </div>
+    <div id="pvProgList" class="pv-prog-list"></div>
+  </details>
   <div id="pvRows" class="pv-rows"></div>
   <div class="toolbar pv-tools">
     <button type="button" class="btn" id="pvAdd"><span data-lang="tr">+ Seri ekle</span><span data-lang="en">+ Add series</span></button>
@@ -503,6 +513,6 @@
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=58"></script>
+<script src="assets/js/app.js?v=65"></script>
 </body>
 </html>

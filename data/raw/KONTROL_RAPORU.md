@@ -236,3 +236,11 @@ Sağlama: TRY yerel para cinsi tahvilde yabancı payı 2013-Q2'de %24,5, 2023-Q2
 - Çakışma kontrolü (2019-01-04 → 2026-12-04, 414 hafta): brüt rezerv ve `TP.AB.N06` günlük siteyle birebir aynı.
 - Kur: net rezerv (bin TL) bu sitenin günlük USD/TRY serisiyle bilanço gününde dolara çevrilir. Günlük sitenin kendi çevrimine (TCMB alış kuru) göre çakışma döneminde medyan fark %0,27, %95'lik dilim %0,77. EVDS dosyasındaki haftalık kur %2,3 sapma verdiği için kullanılmadı.
 - Swap hariç tahmin geriye uzatılmadı (2021-03'te başlar).
+
+## Büyüme katkıları: toplam tüketim (2026-12-15)
+
+- Dünya Bankası WDI'de Uruguay'ın hane tüketimi (`NE.CON.PRVT.KN`) hiç yok, kamu tüketimi 2016'dan başlıyor; Arjantin'de ikisi de 1993'ten başlıyor.
+- Eklenen seri: toplam nihai tüketim, sabit fiyatlı yerel para (`NE.CON.TOTL.KN`), UYU ve ARS, 1960–2025 (elle `wdi_macro.csv`'ye eklendi; `fetch_macro.py` WDI listesine de eklendi).
+- Kontrol: Arjantin 1993–2025'te hane + kamu, toplamı en fazla %0,18 farkla tutuyor.
+- Uruguay 2017'den itibaren hane tüketimi = toplam − kamu. Hane katkısı hesaplanamayan yıllarda (UYU 1961–2016, ARS 1961–1993) `cTot` tek çubuk; o yıllarda kamu çubuğu çizilmez.
+- Diğer ülkelerin değerleri değişmedi.

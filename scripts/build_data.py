@@ -291,7 +291,18 @@ def build_group_a(mk, cpi, ifs):
         y0 = S("NY.GDP.MKTP.KN").shift(1)
         con = lambda k: S(k).diff() / y0 * 100 if k in s else pd.Series(dtype=float)
         inv = S("NE.GDI.TOTL.KN") if "NE.GDI.TOTL.KN" in s else S("NE.GDI.FTOT.KN")
-        out["cCons"], out["cGov"] = con("NE.CON.PRVT.KN"), con("NE.CON.GOVT.KN")
+        # hane tüketimi: WDI'de yoksa toplam − kamu (Uruguay 2016'dan; ikisi de sabit fiyatlı yerel para)
+        hh = S("NE.CON.PRVT.KN")
+        if "NE.CON.TOTL.KN" in s and "NE.CON.GOVT.KN" in s:
+            hh = hh.combine_first(S("NE.CON.TOTL.KN") - S("NE.CON.GOVT.KN"))
+        out["cCons"], out["cGov"] = (hh.diff() / y0 * 100) if len(hh) else pd.Series(dtype=float), con("NE.CON.GOVT.KN")
+        # hane tüketimi katkısı hesaplanamayan yıllarda (Uruguay 2016 öncesi, Arjantin 1993 öncesi) toplam tüketim (hane + kamu) tek çubuk;
+        # o yıl kamu çubuğu çizilmez (çift sayım olmasın)
+        tot = con("NE.CON.TOTL.KN")
+        if len(tot):
+            have = out["cCons"].dropna().index
+            out["cTot"] = tot[~tot.index.isin(have)].dropna()
+            out["cGov"] = out["cGov"][~out["cGov"].index.isin(out["cTot"].index)]
         out["cInv"] = inv.diff() / y0 * 100
         out["cNx"] = (S("NE.EXP.GNFS.KN") - S("NE.IMP.GNFS.KN")).diff() / y0 * 100
         out["xVol"], out["mVol"] = S("NE.EXP.GNFS.KN").pct_change(fill_method=None) * 100, S("NE.IMP.GNFS.KN").pct_change(fill_method=None) * 100
