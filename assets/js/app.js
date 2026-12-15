@@ -2274,8 +2274,8 @@
     const shifted = shown.filter((d) => d.sh), nb = data.filter((d) => d.noBase);
     const nbTr = nb.length ? ` ${nb.map((d) => `${d.row.c} (${isEN() ? pvMeta(d.row.m)[2] : pvMeta(d.row.m)[1]})`).join(", ")}: ${L("% ölçeğinde taban değer yok (hizalama ayında ya da görünen aralığın başında veri yok).", "no base value for the % scale (no data in the alignment month or at the start of the visible range).")}` : "";
     $("pvNote").textContent = L(
-      `${shown.some((d) => d.prog) ? "Program satırlarında 0, programın başladığı aydır; ✖ krizle, ● düzenli çıkış. " : ""}${ev ? "Yatay eksen her serinin hizalama ayını sıfır kabul eder. " : shifted.length ? `Hizalanan seriler ${ref} ayına taşınır. Lejantta özgün tarihler gösterilir. ` : ""}Yüzde görünümü kur ve rezerv gibi seviye serilerini tabana göre yüzde değişimle, faiz ve enflasyon gibi oranları yüzde puan farkıyla gösterir. Taban, hizalama ayı veya görünümdeki ilk geçerli değerdir. Fonlama, vade ve kur sıklığı üstteki seçimlerden gelir.${nbTr}`,
-      `${shown.some((d) => d.prog) ? "For program rows, 0 is the month the program started; ✖ marks a crisis exit, ● an orderly one. " : ""}${ev ? "The horizontal axis sets each series' alignment month to zero. " : shifted.length ? `Aligned series are shifted to ${ref}. The legend shows the original dates. ` : ""}The percentage view shows changes from the base as percentages for levels such as FX and reserves, and as percentage points for rates and inflation. The base is the alignment month or the first valid observation in the current view. Funding, holding period and FX frequency follow the controls above.${nbTr}`);
+      `${shown.some((d) => d.prog) ? "Program satırlarında 0, programın başladığı aydır; ✖ krizle, ● düzenli çıkış. " : ""}${ev ? "Yatay eksen her serinin hizalama ayını sıfır kabul eder. " : shifted.length ? `Hizalanan seriler ${ref} ayına taşınır. Lejantta özgün tarihler gösterilir. ` : ""}Yüzde görünümü kur ve rezerv gibi seviye serilerini tabana göre yüzde değişimle, faiz ve enflasyon gibi oranları yüzde puan farkıyla gösterir. Baz, seçilen baz ayıdır; seçilmemişse hizalama ayı ya da serinin ilk değeridir. Grafiği kaydırmak bazı değiştirmez. Fonlama, vade ve kur sıklığı üstteki seçimlerden gelir.${nbTr}`,
+      `${shown.some((d) => d.prog) ? "For program rows, 0 is the month the program started; ✖ marks a crisis exit, ● an orderly one. " : ""}${ev ? "The horizontal axis sets each series' alignment month to zero. " : shifted.length ? `Aligned series are shifted to ${ref}. The legend shows the original dates. ` : ""}The percentage view shows changes from the base as percentages for levels such as FX and reserves, and as percentage points for rates and inflation. The base is the chosen base month; otherwise the alignment month or the series' first value. Panning does not move the base. Funding, holding period and FX frequency follow the controls above.${nbTr}`);
   }
   /* Sol üst lejant: imleçteki (yoksa görünen son) değerler, panel başına */
   function pvLegend(X) {
@@ -2734,6 +2734,17 @@
     $("dlCalc").addEventListener("click", dlCalc);
     $("dlCdi").addEventListener("click", dlCdi);
     bindPivot();
+    // ayar çubuğu yapışınca (geniş ekran) tek satıra iner: etiketler, para birimi bayrakları ve faiz varsayımları gizlenir.
+    // Altındaki içerik zıplamasın diye kaybolan yükseklik alt boşluk olarak korunur.
+    {
+      const ctl = document.querySelector(".controls"), sen = $("ctlSentinel");
+      if (ctl && sen && "IntersectionObserver" in window) new IntersectionObserver(([e]) => {
+        const stuck = !e.isIntersecting && e.boundingClientRect.top < 0 && matchMedia("(min-width: 900px)").matches;
+        if (stuck === ctl.classList.contains("stuck")) return;
+        if (stuck) { const full = ctl.offsetHeight; ctl.classList.add("stuck"); ctl.style.marginBottom = Math.max(0, full - ctl.offsetHeight) + "px"; }
+        else { ctl.classList.remove("stuck"); ctl.style.marginBottom = ""; }
+      }).observe(sen);
+    }
     bindProgCmp();
     $("mkFreq").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.mkFreq = b.dataset.v; renderAll(); });
     $("mkGoldBox").addEventListener("toggle", () => { if ($("mkGoldBox").open && $("mkGold").data) Plotly.Plots.resize($("mkGold")); });   // kapalıyken çizilen grafik açılınca genişliğe otursun

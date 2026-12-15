@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=1">
-<link rel="stylesheet" href="assets/css/site.css?v=21">
+<link rel="stylesheet" href="assets/css/site.css?v=23">
 </head>
 <body>
 
@@ -34,6 +34,7 @@
   </div>
 </header>
 
+<div id="ctlSentinel" aria-hidden="true" style="height:1px"></div>
 <section class="controls" aria-label="Analiz ayarları">
   <div class="wrap controls-inner">
     <label class="ctl">
@@ -50,11 +51,11 @@
     </label>
     <label class="ctl">
       <span class="ctl-label"><span data-lang="tr">Vade (gün)</span><span data-lang="en">Holding period (days)</span></span>
-      <input id="days" class="days" type="number" min="1" max="3650" step="1" value="365">
+      <input id="days" class="days" type="number" min="1" max="3650" step="1" value="365" title="Vade (gün) / Holding period (days)">
     </label>
     <label class="ctl">
       <span class="ctl-label"><span data-lang="tr">Borçlanma marjı</span><span data-lang="en">Borrowing margin</span></span>
-      <select id="margin">
+      <select id="margin" title="Borçlanma marjı / Borrowing margin">
         <option value="0" selected>0</option>
         <option value="50">+50 bps</option>
         <option value="100">+100 bps</option>
@@ -531,6 +532,6 @@
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=72"></script>
+<script src="assets/js/app.js?v=73"></script>
 </body>
 </html>

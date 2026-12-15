@@ -146,3 +146,12 @@ input[type=month] { font: inherit; font-size: .92rem; padding: 6px 8px; border: 
 .pv-adv-b { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: 8px; }
 .pv-leg-u { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
 .seg button:disabled { opacity: .4; cursor: not-allowed; }
+/* Yapışkan ayar çubuğu aşağıda tek satır (app.js .stuck) */
+.controls.stuck { padding: 5px 0; }
+.controls.stuck .controls-inner { flex-wrap: nowrap; align-items: center; gap: 8px 10px; overflow-x: auto; scrollbar-width: thin; }
+.controls.stuck .ctl { gap: 0; flex: 0 0 auto; }
+.controls.stuck .ctl-label, .controls.stuck .ctl-curs, .controls.stuck .adv, .controls.stuck .range-reset { display: none !important; }
+.controls.stuck select, .controls.stuck input[type=number], .controls.stuck input[type=date] { font-size: .85rem; padding-top: 4px; padding-bottom: 4px; }
+.controls.stuck .seg button, .controls.stuck .range-reset { font-size: .82rem; padding-top: 4px; padding-bottom: 4px; }
+.controls.stuck #prog { max-width: 16em; }
+.controls.stuck #target, .controls.stuck #fund { max-width: 12em; }
