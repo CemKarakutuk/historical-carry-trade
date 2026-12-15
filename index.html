@@ -377,16 +377,6 @@
     <span data-lang="tr">Sitedeki her göstergeyi istediğin para birimi için aynı grafikte üst üste koy: örneğin TRY carry getirisi ile Şili'nin reel efektif kuru, ya da Arjantin enflasyonu ile faizi. En fazla 10 seri, en fazla dört panelde, TradingView gibi: sürükleyerek kaydır, grafiğe tıklayıp tekerlekle yakınlaştır; imleçteki değerler her panelin sol üstünde. Serileri zamanda kaydırmak için satıra bir <b>hizalama ayı</b> gir: ilk hizalı satır referanstır, diğerleri onun üstüne taşınır (ör. TRY 2001-02 ve ILS 1973-10 → İsrail'in 1973'ü Türkiye'nin 2001'inin üstünde). ±1 ay/yıl düğmeleri kaydırmayı ince ayarlar; <b>Olay zamanı</b> ekseni her seriyi kendi hizalama ayından bu yana geçen ayla gösterir.</span>
     <span data-lang="en">Put any indicator on the site, for any currency, on one chart: for example TRY carry return against Chile's real effective exchange rate, or Argentina's inflation against its interest rate. Up to 10 series in up to four panes, TradingView-style: drag to pan, click and scroll to zoom, and the values under the cursor show at each pane's top left. To slide series in time, give a row an <b>alignment month</b>: the first aligned row is the reference and the others are moved onto it (e.g. TRY 2001-02 and ILS 1973-10 → Israel's 1973 on top of Türkiye's 2001). The ±1 month/year buttons fine-tune the shift; the <b>Event time</b> axis shows each series in months since its own alignment month.</span>
   </p>
-  <details class="rolls pv-progs" id="pvProgBox" open>
-    <summary><span data-lang="tr">Program karşılaştırması: her program kendi başlangıcından (t = 0) itibaren</span><span data-lang="en">Program comparison: each program from its own start (t = 0)</span></summary>
-    <div class="pv-prog-ctl">
-      <label class="pv-al-l"><span data-lang="tr">Gösterge</span><span data-lang="en">Metric</span> <select id="pvProgM"></select></label>
-      <button type="button" class="mini" id="pvProgAll"><span data-lang="tr">Hepsi</span><span data-lang="en">All</span></button>
-      <button type="button" class="mini" id="pvProgNone"><span data-lang="tr">Hiçbiri</span><span data-lang="en">None</span></button>
-      <button type="button" class="btn" id="pvProgGo"><span data-lang="tr">Seçili programları çiz</span><span data-lang="en">Plot selected programs</span></button>
-    </div>
-    <div id="pvProgList" class="pv-prog-list"></div>
-  </details>
   <div id="pvRows" class="pv-rows"></div>
   <div class="toolbar pv-tools">
     <button type="button" class="btn" id="pvAdd"><span data-lang="tr">+ Seri ekle</span><span data-lang="en">+ Add series</span></button>
@@ -414,6 +404,24 @@
   <div class="table-wrap"><table class="data prog-table" id="progTable"></table></div>
   <p class="chart-note" id="progTableNote"></p>
   <h2 class="section-title" id="cumTitle"></h2>
+  <div class="pv-prog-ctl">
+    <label class="pv-al-l"><span data-lang="tr">Gösterge</span><span data-lang="en">Metric</span> <select id="pcM"></select></label>
+    <button type="button" class="mini" id="pcAll"><span data-lang="tr">Hepsi</span><span data-lang="en">All</span></button>
+    <button type="button" class="mini" id="pcNone"><span data-lang="tr">Hiçbiri</span><span data-lang="en">None</span></button>
+    <span class="pv-al-l"><span data-lang="tr">Bitiş</span><span data-lang="en">End</span></span>
+    <div class="seg seg-sm" role="radiogroup" id="pcAfter" aria-label="Çizginin bitişi / Line end">
+      <button type="button" role="radio" data-v="0" aria-checked="true"><span data-lang="tr">Çıkışta</span><span data-lang="en">At exit</span></button>
+      <button type="button" role="radio" data-v="12" aria-checked="false"><span data-lang="tr">Çıkış +12 ay</span><span data-lang="en">Exit +12 m</span></button>
+      <button type="button" role="radio" data-v="24" aria-checked="false"><span data-lang="tr">Çıkış +24 ay</span><span data-lang="en">Exit +24 m</span></button>
+    </div>
+    <span class="pv-al-l"><span data-lang="tr">Ölçek</span><span data-lang="en">Scale</span></span>
+    <div class="seg seg-sm" role="radiogroup" id="pcScale" aria-label="Ölçek / Scale">
+      <button type="button" role="radio" data-v="auto" aria-checked="true"><span data-lang="tr">Oto</span><span data-lang="en">Auto</span></button>
+      <button type="button" role="radio" data-v="lin" aria-checked="false"><span data-lang="tr">Doğrusal</span><span data-lang="en">Linear</span></button>
+      <button type="button" role="radio" data-v="log" aria-checked="false">Log</button>
+    </div>
+  </div>
+  <div id="pcList" class="pv-prog-list" style="margin-bottom:8px"></div>
   <div class="chart chart-main" id="cumChart"></div>
   <p class="chart-note" id="cumNote"></p>
 </section>
@@ -513,6 +521,6 @@
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=65"></script>
+<script src="assets/js/app.js?v=69"></script>
 </body>
 </html>
