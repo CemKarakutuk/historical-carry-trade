@@ -90,6 +90,9 @@
   };
   const flag = (c) => FLAG_SVG[c] ? `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FLAG_SVG[c]}</svg>` : "";
   const PCOL = ["#2474b0", "#d62728", "#1b9e4b", "#ef8a00", "#6a3fb5", "#8c5a2b", "#c2185b", "#00a0a0", "#7a8b00", "#7f7f7f", "#e377c2", "#17becf", "#bcbd22", "#1d2733"];
+  /* Program renkleri: sıraya göre; güncel Türkiye programı kırmızı (kullanıcı, 2026-12-18), Şili 1978 karışmasın diye onun eski rengini alır */
+  const PROG_COL = { "TRY-2023": "#e30a17", "CLP-1978": "#bcbd22" };
+  const progCol = (p, q) => PROG_COL[p.id] || PCOL[q % PCOL.length];
 
   const S = { cache: {}, range: null, tab: "getiri", syncing: false };
   /* CDI şimdilik kapalı (kullanıcı, 2026-12-14: yeni metodoloji gelecek). Kod duruyor; açmak için true yapın:
@@ -2037,7 +2040,7 @@
     return { x: [], y: [] };
   }
   const pvProg = (row) => (row.p ? S.P.find((p) => p.id === row.p) || null : null);   // program karşılaştırması satırı (t = 0 program başı)
-  const pvCol = (row, i) => { const p = pvProg(row); return PCOL[(p ? S.P.indexOf(p) : i) % PCOL.length]; };   // program satırı: kümülatif carry grafiğiyle aynı renk
+  const pvCol = (row, i) => { const p = pvProg(row); return p ? progCol(p, S.P.indexOf(p)) : PCOL[i % PCOL.length]; };   // program satırı: kümülatif carry grafiğiyle aynı renk
   const pvName = (row, k) => {
     const pp = pvProg(row);
     if (pp) return `${pLabel(pp)} · ${isEN() ? pvMeta(row.m)[2] : pvMeta(row.m)[1]}`;
@@ -2525,7 +2528,7 @@
     if (!S.pcSel) S.pcSel = (() => { try { const v = JSON.parse(safeGet("dzc-progcmp-sel") || "null"); return new Set(Array.isArray(v) ? v : S.P.map((p) => p.id)); } catch (_) { return new Set(S.P.map((p) => p.id)); } })();
     $("pcM").innerHTML = PV_METRICS.map((m) => `<option value="${m[0]}"${m[0] === S.pcM ? " selected" : ""}>${esc(isEN() ? m[2] : m[1])}</option>`).join("");
     $("pcList").innerHTML = S.P.map((p, q) => `<label class="pv-prog"><input type="checkbox" value="${p.id}"${S.pcSel.has(p.id) ? " checked" : ""}>` +
-      `<span class="swatch" style="background:${PCOL[q % PCOL.length]};width:12px;height:3px"></span>${esc(pLabel(p))}</label>`).join("");
+      `<span class="swatch" style="background:${progCol(p, q)};width:12px;height:3px"></span>${esc(pLabel(p))}</label>`).join("");
     setSeg("pcScale", S.pcScale);
     setSeg("pcAfter", String(S.pcAfter));
     setSeg("pcTr", S.pcTr);
@@ -2545,7 +2548,7 @@
       : L(`${mt[1]}, programın başlangıcından ${toTr}`, `${mt[2]}, from each program's start to ${toEn}`);
     S.P.forEach((p, q) => {
       if (!S.pcSel.has(p.id)) return;
-      const sel = p.id === k.prog, b = pEnd(p), col = PCOL[q % PCOL.length], an = p.start.slice(0, 7);
+      const sel = p.id === k.prog, b = pEnd(p), col = progCol(p, q), an = p.start.slice(0, 7);
       const base = { type: "scatter", mode: "lines", name: pLabel(p), line: { color: col, width: sel ? 3 : 1.5 }, opacity: sel || !k.prog ? 1 : 0.8 };
       let xs, ys, endPt = null;
       if (cum) {
