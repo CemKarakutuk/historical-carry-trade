@@ -8,15 +8,15 @@
    "end": "1981-04-02",
    "tr": {
     "country": "Arjantin",
-    "regime": "Crawling peg (tablita)",
+    "regime": "Sürünen parite (tablita)",
     "outcome": "Kur krizi",
-    "controls": "1977 finans reformuyla sermaye hareketlerindeki engeller büyük ölçüde kaldırıldı; dış borç hızla arttı."
+    "controls": "1977 reformu sermaye hareketlerinin önündeki engelleri büyük ölçüde kaldırdı. Dış borç hızla arttı."
    },
    "en": {
     "country": "Argentina",
     "regime": "Crawling peg (tablita)",
     "outcome": "Currency crisis",
-    "controls": "The 1977 financial reform largely lifted barriers to capital mobility; external debt rose fast."
+    "controls": "The 1977 reform removed most capital controls. External debt rose rapidly."
    },
    "crisis": true,
    "controlsSrc": [
@@ -29,8 +29,8 @@
     {
      "d": "1980-03",
      "type": "bank",
-     "tr": "Banco de Intercambio Regional'in iflası; bankacılık krizi başlar",
-     "en": "Banco de Intercambio Regional fails; banking crisis begins",
+     "tr": "Banco de Intercambio Regional’in iflasıyla bankacılık krizi başladı",
+     "en": "Banco de Intercambio Regional fails. Banking crisis begins",
      "src": {
       "label": "Banco de la República (Kolombiya)",
       "url": "https://publicaciones.banrepcultural.org/index.php/banrep/article/download/15143/15536/30560"
@@ -39,8 +39,8 @@
     {
      "d": "1981-04-02",
      "type": "deval",
-     "tr": "Tablita sona erer; Sigaut devalüasyonları",
-     "en": "End of the tablita; Sigaut devaluations",
+     "tr": "Tablita sona erdi. Sigaut döneminde devalüasyonlar başladı",
+     "en": "End of the tablita. Sigaut devaluations",
      "src": {
       "label": "Diario de Cuyo",
       "url": "https://diariodecuyo.com.ar/sanjuan/El-periodo-de-la-tablita-cambiaria--20130317-0082.html"
@@ -49,7 +49,7 @@
     {
      "d": "1981-06",
      "type": "float",
-     "tr": "Çoklu kur: finansal kur serbest, kontroller",
+     "tr": "Çoklu kur sisteminde finansal kur serbest bırakıldı, kontroller uygulandı",
      "en": "Multiple exchange rates: financial rate freed, controls",
      "src": {
       "label": "CIA FOIA reading room",
@@ -65,15 +65,15 @@
    "end": "1982-06-14",
    "tr": {
     "country": "Şili",
-    "regime": "Crawling peg → sabit kur",
+    "regime": "Sürünen parite → sabit kur",
     "outcome": "Bankacılık ve kur krizi",
-    "controls": "Dış borçlanmada en az 2 yıl vade şartı (1976–82) ve bankaların dış yükümlülüklerine aylık artış sınırı; 1979–81'de orta ve uzun vadeli girişler gevşetildi, büyük giriş yaşandı."
+    "controls": "1976–1982’de dış borçlanmada asgari vade iki yıldı. Bankaların dış yükümlülüklerine aylık artış sınırı uygulandı. 1979–1981’de orta ve uzun vadeli girişler kolaylaştı ve girişler arttı."
    },
    "en": {
     "country": "Chile",
     "regime": "Crawling peg → fixed rate",
     "outcome": "Banking and currency crisis",
-    "controls": "Minimum 2-year maturity on foreign borrowing (1976–82) and a monthly cap on banks' foreign-liability growth; medium- and long-term inflows were eased in 1979–81, followed by large inflows."
+    "controls": "Foreign borrowing required a minimum two-year term in 1976–82. Banks faced monthly limits on foreign liabilities. Restrictions on medium- and long-term inflows eased in 1979–81 and inflows rose."
    },
    "crisis": true,
    "controlsSrc": [
@@ -90,8 +90,8 @@
     {
      "d": "1979-06",
      "type": "band",
-     "tr": "Tablita biter; kur 39 peso/USD'ye sabitlenir",
-     "en": "Tablita ends; rate fixed at 39 pesos/USD",
+     "tr": "Tablita sona erdi. Dolar kuru 39 pesoya sabitlendi",
+     "en": "Tablita ends. Rate fixed at 39 pesos/USD",
      "src": {
       "label": "NBER WP 1702",
       "url": "https://www.nber.org/papers/w1702.pdf"
@@ -100,8 +100,8 @@
     {
      "d": "1982-06",
      "type": "deval",
-     "tr": "Sabit kur terk edilir; ardışık devalüasyonlar",
-     "en": "Fixed rate abandoned; successive devaluations",
+     "tr": "Sabit kurun ardından art arda devalüasyonlar yapıldı",
+     "en": "Fixed rate abandoned. Successive devaluations",
      "src": {
       "label": "BFI, The Case of Chile",
       "url": "https://bfi.uchicago.edu/wp-content/uploads/The-Case-of-Chile.pdf"
@@ -110,7 +110,7 @@
     {
      "d": "1983-01-13",
      "type": "bank",
-     "tr": "Bankalara el konur: 5 banka kurtarılır, 3'ü tasfiye",
+     "tr": "Beş banka kurtarıldı, üç banka tasfiye edildi",
      "en": "Bank intervention: 5 banks rescued, 3 liquidated",
      "src": {
       "label": "Wikipedia, Crisis of 1982",
@@ -126,15 +126,15 @@
    "end": "1982-11-26",
    "tr": {
     "country": "Uruguay",
-    "regime": "Crawling peg (tablita)",
+    "regime": "Sürünen parite (tablita)",
     "outcome": "Kur krizi",
-    "controls": "Cari ve sermaye hesabı 1974'te serbestleştirildi."
+    "controls": "Cari işlemler ve sermaye hareketleri 1974’te serbestleştirildi."
    },
    "en": {
     "country": "Uruguay",
     "regime": "Crawling peg (tablita)",
     "outcome": "Currency crisis",
-    "controls": "Current and capital accounts were liberalised in 1974."
+    "controls": "Uruguay liberalised current and capital transactions in 1974."
    },
    "crisis": true,
    "controlsSrc": [
@@ -147,7 +147,7 @@
     {
      "d": "1978-10-17",
      "type": "band",
-     "tr": "Tablita (önceden ilan edilen kur patikası) yürürlüğe girer",
+     "tr": "Önceden ilan edilen kur takvimi (tablita) yürürlüğe girdi",
      "en": "Tablita (pre-announced FX path) takes effect",
      "src": {
       "label": "El Observador",
@@ -157,8 +157,8 @@
     {
      "d": "1982-11",
      "type": "float",
-     "tr": "Tablita çöker; peso serbest bırakılır; bankacılık krizi",
-     "en": "Tablita collapses; peso floated; banking crisis",
+     "tr": "Tablita sona erdi. Peso dalgalanmaya bırakıldı ve bankacılık krizi başladı",
+     "en": "Tablita collapses. Peso floated. Banking crisis",
      "src": {
       "label": "IMF WP, Liberalization and Financial Crisis in Uruguay",
       "url": "https://www.imf.org/en/publications/wp/issues/2016/12/30/liberalization-and-financial-crisis-in-uruguay-1974-1987-908"
@@ -173,15 +173,15 @@
    "end": "1997-06-01",
    "tr": {
     "country": "İsrail",
-    "regime": "Sabit kur → crawling band",
-    "outcome": "Başarılı normalleşme",
-    "controls": "Döviz ve sermaye kontrolleri vardı; 1980'lerin sonundan itibaren kademeli gevşetildi, yerleşik olmayanlara kısıtlar Nisan–Mayıs 1998'de kaldırıldı."
+    "regime": "Sabit kur → sürünen bant",
+    "outcome": "Düzenli çıkış",
+    "controls": "Döviz ve sermaye kontrolleri 1980’lerin sonunda gevşemeye başladı. Yerleşik olmayanlara yönelik kısıtlar Nisan–Mayıs 1998’de kaldırıldı."
    },
    "en": {
     "country": "Israel",
     "regime": "Fixed rate → crawling band",
-    "outcome": "Successful normalisation",
-    "controls": "Exchange and capital controls were in place; they were eased gradually from the late 1980s, and restrictions on non-residents were lifted in April–May 1998."
+    "outcome": "Orderly exit",
+    "controls": "Israel began easing exchange and capital controls in the late 1980s. Restrictions on non-residents ended in April–May 1998."
    },
    "crisis": false,
    "controlsSrc": [
@@ -198,7 +198,7 @@
     {
      "d": "1989-01",
      "type": "band",
-     "tr": "Sabit kur yerine ±%3 bant",
+     "tr": "Sabit kurdan ±%3’lük banda geçildi",
      "en": "Peg replaced by a ±3% band",
      "src": {
       "label": "Bank of Israel",
@@ -208,7 +208,7 @@
     {
      "d": "1991-12-17",
      "type": "band",
-     "tr": "Kayan (eğimli) bant: merkezi parite her gün ilerler",
+     "tr": "Merkez paritenin her gün değiştiği sürünen banda geçildi",
      "en": "Crawling (sloping) band: central parity moves daily",
      "src": {
       "label": "Tel Aviv FSWP 205",
@@ -218,8 +218,8 @@
     {
      "d": "1997-06",
      "type": "band",
-     "tr": "Bandın üst sınırı belirgin genişletilir; müdahale biter",
-     "en": "Upper band limit widened sharply; intervention ends",
+     "tr": "Bandın üst sınırı yükseltildi ve müdahale sona erdi",
+     "en": "Upper band limit widened sharply. Intervention ends",
      "src": {
       "label": "Bank of Israel, The long road…",
       "url": "https://boi.org.il/en/economic-roles/research-and-publications/all-research/discussion-paper-series-research-department/the-long-road-from-adjustable-peg-to-flexible-exchange-rate-regimes-the-case-of-israel"
@@ -234,15 +234,15 @@
    "end": "1994-12-20",
    "tr": {
     "country": "Meksika",
-    "regime": "Sabit kur → crawling band",
+    "regime": "Sabit kur → sürünen bant",
     "outcome": "1994 kur krizi",
-    "controls": "Program başında portföy girişleri kısıtlı; yerleşik olmayanlara devlet tahvili ve para piyasası araçları 1990 sonunda açıldı."
+    "controls": "Başlangıçta portföy girişleri sınırlıydı. Yabancı yatırımcılar 1990 sonunda devlet tahvili ve para piyasası araçlarına erişim kazandı."
    },
    "en": {
     "country": "Mexico",
     "regime": "Fixed rate → crawling band",
     "outcome": "1994 currency crisis",
-    "controls": "Portfolio inflows were restricted at the start; government bonds and money-market instruments were opened to non-residents in late 1990."
+    "controls": "Portfolio inflows were initially restricted. Non-residents gained access to government bonds and money market instruments in late 1990."
    },
    "crisis": true,
    "controlsSrc": [
@@ -255,7 +255,7 @@
     {
      "d": "1994-12-20",
      "type": "band",
-     "tr": "Bandın üst sınırı genişletilir",
+     "tr": "Kur bandının üst sınırı yükseltildi",
      "en": "Upper band limit raised",
      "src": {
       "label": "Dallas Fed (1995)",
@@ -265,7 +265,7 @@
     {
      "d": "1994-12-22",
      "type": "float",
-     "tr": "Peso serbest bırakılır",
+     "tr": "Peso dalgalanmaya bırakıldı",
      "en": "Peso floated",
      "src": {
       "label": "BIS Papers 24",
@@ -281,15 +281,15 @@
    "end": "2000-04-12",
    "tr": {
     "country": "Polonya",
-    "regime": "Sabit kur → crawling peg → kur bandı",
-    "outcome": "Başarılı normalleşme",
-    "controls": "Zloti 1 Ocak 1990'dan cari işlemlerde konvertibl; döviz kredisi almak ve vermek NBP iznine bağlı; yeni döviz kanunu 1999."
+    "regime": "Sabit kur → sürünen parite → kur bandı",
+    "outcome": "Düzenli çıkış",
+    "controls": "Zloti 1 Ocak 1990’da cari işlemlerde konvertibl oldu. Döviz kredileri için merkez bankasının izni gerekiyordu. Döviz mevzuatı 1999’da değişti."
    },
    "en": {
     "country": "Poland",
     "regime": "Fixed rate → crawling peg → band",
-    "outcome": "Successful normalisation",
-    "controls": "Zloty convertible for current transactions from 1 January 1990; foreign-exchange credits required an NBP licence; new foreign-exchange law in 1999."
+    "outcome": "Orderly exit",
+    "controls": "The zloty became convertible for current transactions on 1 January 1990. Foreign currency loans required central bank approval. Exchange rules changed in 1999."
    },
    "crisis": false,
    "controlsSrc": [
@@ -306,8 +306,8 @@
     {
      "d": "1991-05",
      "type": "deval",
-     "tr": "%16,8 devalüasyon; dolar yerine beş paralık sepet",
-     "en": "16.8% devaluation; dollar peg replaced by a five-currency basket",
+     "tr": "%16,8 devalüasyon yapıldı. Doların yerini beş para biriminden oluşan sepet aldı",
+     "en": "16.8% devaluation. Dollar peg replaced by a five-currency basket",
      "src": {
       "label": "IMF seminar, Kokoszczyński",
       "url": "https://www.imf.org/external/pubs/ft/seminar/2001/err/eng/kokos.pdf"
@@ -316,7 +316,7 @@
     {
      "d": "1991-10",
      "type": "band",
-     "tr": "Önceden ilan edilen kayan kur (crawling peg)",
+     "tr": "Önceden ilan edilen sürünen pariteye geçildi",
      "en": "Pre-announced crawling peg",
      "src": {
       "label": "IMF seminar, Kokoszczyński",
@@ -326,7 +326,7 @@
     {
      "d": "1995-05",
      "type": "band",
-     "tr": "Bant ±%2'den ±%7'ye genişletilir",
+     "tr": "Kur bandı ±%2’den ±%7’ye genişletildi",
      "en": "Band widened from ±2% to ±7%",
      "src": {
       "label": "BIS Policy Papers 8",
@@ -336,7 +336,7 @@
     {
      "d": "2000-04-12",
      "type": "float",
-     "tr": "Zloti serbest dalgalanmaya geçer",
+     "tr": "Zloti dalgalanmaya bırakıldı",
      "en": "Zloty moves to a free float",
      "src": {
       "label": "Obserwator Finansowy",
@@ -352,15 +352,15 @@
    "end": "2002-06-20",
    "tr": {
     "country": "Uruguay",
-    "regime": "Crawling band",
+    "regime": "Sürünen bant",
     "outcome": "2002 krizi",
-    "controls": "1974'te serbestleştirilen sermaye hesabı açık kaldı; 1990'lar için ayrı bir kaynakla doğrulanmadı."
+    "controls": "Sermaye hareketleri 1974’te serbestleştirildi. 1990’lardaki uygulamalar ayrıca doğrulanmadı."
    },
    "en": {
     "country": "Uruguay",
     "regime": "Crawling band",
     "outcome": "2002 crisis",
-    "controls": "The capital account liberalised in 1974 stayed open; not separately confirmed for the 1990s."
+    "controls": "Uruguay liberalised capital flows in 1974. Restrictions in the 1990s have not been independently verified."
    },
    "crisis": true,
    "controlsSrc": [
@@ -373,7 +373,7 @@
     {
      "d": "2002-06",
      "type": "band",
-     "tr": "Bant %3'ten %6'ya genişler, kayma hızı ikiye katlanır",
+     "tr": "Kur bandı %3’ten %6’ya, paritenin değişim hızı iki katına çıkarıldı",
      "en": "Band widened from 3% to 6%, crawl doubled",
      "src": {
       "label": "IMF, Uruguay LOI 2002",
@@ -383,7 +383,7 @@
     {
      "d": "2002-06-20",
      "type": "float",
-     "tr": "Peso serbest bırakılır",
+     "tr": "Peso dalgalanmaya bırakıldı",
      "en": "Peso floated",
      "src": {
       "label": "Euromoney",
@@ -393,7 +393,7 @@
     {
      "d": "2002-07-30",
      "type": "bank",
-     "tr": "Banka tatili ilan edilir",
+     "tr": "Bankalar geçici olarak kapatıldı",
      "en": "Bank holiday declared",
      "src": {
       "label": "IMF, Uruguay LOI 2002",
@@ -403,7 +403,7 @@
     {
      "d": "2003-05-29",
      "type": "default",
-     "tr": "Dış borç değişimi tamamlanır (%93 katılım)",
+     "tr": "Borç takası %93 katılımla tamamlandı",
      "en": "Debt exchange completed (93% participation)",
      "src": {
       "label": "IMF press release 03/xx",
@@ -421,13 +421,13 @@
     "country": "Arjantin",
     "regime": "Para kurulu",
     "outcome": "Kur ve borç krizi",
-    "controls": "Konvertibilite planının parçası olarak sermaye hesabı serbestleştirildi; Aralık 2001'de mevduat çekimi kısıtlandı (corralito)."
+    "controls": "Konvertibilite Planı sermaye hareketlerini serbestleştirdi. Aralık 2001’de mevduat çekimlerine sınır getirildi (corralito)."
    },
    "en": {
     "country": "Argentina",
     "regime": "Currency board",
     "outcome": "Currency and debt crisis",
-    "controls": "The capital account was liberalised as part of the Convertibility Plan; bank withdrawals were restricted in December 2001 (corralito)."
+    "controls": "The Convertibility Plan liberalised capital flows. Withdrawal limits followed in December 2001 (corralito)."
    },
    "crisis": true,
    "controlsSrc": [
@@ -444,7 +444,7 @@
     {
      "d": "2001-12",
      "type": "bank",
-     "tr": "Mevduat kısıtlamaları (corralito), banka kaçışları",
+     "tr": "Mevduat çekimlerine sınır getirildi (corralito). Bankalardan para çekme talebi arttı",
      "en": "Deposit restrictions (corralito), bank runs",
      "src": {
       "label": "NBER WP 11353",
@@ -454,7 +454,7 @@
     {
      "d": "2001-12",
      "type": "default",
-     "tr": "Kamu borcunda temerrüt",
+     "tr": "Devlet borç ödemelerinde temerrüde düştü",
      "en": "Sovereign default",
      "src": {
       "label": "IMF IEO (2004)",
@@ -464,7 +464,7 @@
     {
      "d": "2002-01-06",
      "type": "deval",
-     "tr": "Kamu Acil Durum Yasası: konvertibilite biter, devalüasyon",
+     "tr": "Kamu Acil Durum Yasası ile konvertibilite sona erdi ve peso devalüe edildi",
      "en": "Public Emergency Law: end of convertibility, devaluation",
      "src": {
       "label": "Cato",
@@ -480,15 +480,15 @@
    "end": "1999-01-13",
    "tr": {
     "country": "Brezilya",
-    "regime": "Yönetilen kur → crawling band",
+    "regime": "Yönetilen kur → sürünen bant",
     "outcome": "1999 kur krizi",
-    "controls": "Girişlere vergi ve kısıtlamalar (IOF vb.) uygulandı; yatırımcılar bunları dolaşabildi, etkileri birkaç ay sürdü."
+    "controls": "Sermaye girişlerine IOF vergisi ve başka kısıtlar uygulandı. Yatırımcılar alternatif yollar bulunca önlemlerin etkisi birkaç ayla sınırlı kaldı."
    },
    "en": {
     "country": "Brazil",
     "regime": "Managed rate → crawling band",
     "outcome": "1999 currency crisis",
-    "controls": "Inflows faced taxes and restrictions (IOF and others); investors found ways around them and the effects lasted a few months."
+    "controls": "Brazil taxed and restricted inflows, including through the IOF. The measures lost effectiveness within months as investors found alternatives."
    },
    "crisis": true,
    "controlsSrc": [
@@ -501,7 +501,7 @@
     {
      "d": "1995-03",
      "type": "band",
-     "tr": "Geniş referans bant ve dar müdahale bandı",
+     "tr": "Geniş referans bandı içinde dar müdahale bandı uygulanmaya başladı",
      "en": "Wide reference band with a narrow intervention band",
      "src": {
       "label": "BCB WP 25",
@@ -511,7 +511,7 @@
     {
      "d": "1999-01-15",
      "type": "float",
-     "tr": "Real serbest bırakılır",
+     "tr": "Brezilya reali dalgalanmaya bırakıldı",
      "en": "Real floated",
      "src": {
       "label": "IMF F&D, Fraga (2000)",
@@ -521,7 +521,7 @@
     {
      "d": "1999-07",
      "type": "regime",
-     "tr": "Enflasyon hedeflemesi",
+     "tr": "Enflasyon hedeflemesine geçildi",
      "en": "Inflation targeting",
      "src": {
       "label": "BCB WP 25",
@@ -537,15 +537,15 @@
    "end": "2001-10-01",
    "tr": {
     "country": "Macaristan",
-    "regime": "Crawling peg",
-    "outcome": "Kontrollü çıkış",
-    "controls": "Temkinli serbestleşme: kısa vadeli akımlar en son serbestleştirildi; tam serbestleşme 2001–2004 arasında tamamlandı."
+    "regime": "Sürünen parite",
+    "outcome": "Düzenli çıkış",
+    "controls": "Kısa vadeli sermaye hareketleri en son serbestleştirildi. Süreç 2001–2004 döneminde tamamlandı."
    },
    "en": {
     "country": "Hungary",
     "regime": "Crawling peg",
     "outcome": "Orderly exit",
-    "controls": "Cautious liberalisation: short-term flows were freed last; full liberalisation was completed between 2001 and 2004."
+    "controls": "Hungary completed liberalisation in 2001–04. Restrictions on short-term flows were the last to go."
    },
    "crisis": false,
    "controlsSrc": [
@@ -558,7 +558,7 @@
     {
      "d": "2001-05-04",
      "type": "band",
-     "tr": "Bant ±%2,25'ten ±%15'e genişletilir",
+     "tr": "Kur bandı ±%2,25’ten ±%15’e genişletildi",
      "en": "Band widened from ±2.25% to ±15%",
      "src": {
       "label": "MNB Financial Stability Report 2001",
@@ -568,7 +568,7 @@
     {
      "d": "2001-06-12",
      "type": "regime",
-     "tr": "Enflasyon hedeflemesi ilan edilir",
+     "tr": "Enflasyon hedeflemesi ilan edildi",
      "en": "Inflation targeting announced",
      "src": {
       "label": "MNB, IT regime in Hungary",
@@ -578,8 +578,8 @@
     {
      "d": "2001-10-01",
      "type": "float",
-     "tr": "Kayan kur kaldırılır; parite 276,1 HUF/EUR'ya sabitlenir (±%15)",
-     "en": "Crawl abolished; parity fixed at 276.1 HUF/EUR (±15%)",
+     "tr": "Sürünen parite kaldırıldı. Merkez kur 276,1 HUF/EUR, bant ±%15 oldu",
+     "en": "Crawl abolished. Parity fixed at 276.1 HUF/EUR (±15%)",
      "src": {
       "label": "IMF PIN 01/47",
       "url": "https://www.imf.org/external/np/sec/pn/2001/pn0147.htm"
@@ -596,13 +596,13 @@
     "country": "Rusya",
     "regime": "Kur koridoru",
     "outcome": "1998 krizi",
-    "controls": "Yerleşik olmayanlar GKO birincil piyasasına Şubat 1996'da, ikincil piyasaya Ağustos 1996'da girebildi; programın ilk aylarında erişim yoktu. Yatırım S hesaplarıyla yapılıyor, transfer vadeli döviz işlemiyle ve sınırlarla oluyordu."
+    "controls": "Yabancılar GKO’ları Şubat 1996’dan itibaren birincil, Ağustos 1996’dan itibaren ikincil piyasada alabildi. İşlemler S hesapları üzerinden yapıldı. Fon transferlerinde limit ve vadeli işlem koşulları vardı."
    },
    "en": {
     "country": "Russia",
     "regime": "Exchange-rate corridor",
     "outcome": "1998 crisis",
-    "controls": "Non-residents could enter the primary GKO market only in February 1996 and the secondary market in August 1996, so there was no access in the program's first months. Investment ran through S-accounts, and repatriation through FX forwards with limits."
+    "controls": "Non-residents gained access to primary GKO auctions in February 1996 and secondary trading in August. S-accounts, transfer limits and FX forwards governed repatriation."
    },
    "crisis": true,
    "controlsSrc": [
@@ -619,7 +619,7 @@
     {
      "d": "1998-01-01",
      "type": "band",
-     "tr": "Merkezi kur 6,2 RUB/USD, ±%15 bant (3 yıl)",
+     "tr": "Merkez kur üç yıl için 6,2 RUB/USD, bant ±%15 olarak belirlendi",
      "en": "Central rate 6.2 RUB/USD, ±15% band (3 years)",
      "src": {
       "label": "Kharas et al., BPEA 2001",
@@ -629,8 +629,8 @@
     {
      "d": "1998-08-17",
      "type": "default",
-     "tr": "GKO/OFZ temerrüdü; koridor genişletilir",
-     "en": "GKO/OFZ default; corridor widened",
+     "tr": "GKO ve OFZ ödemelerinde temerrüt yaşandı. Kur koridoru genişletildi",
+     "en": "GKO/OFZ default. Corridor widened",
      "src": {
       "label": "Kharas et al., BPEA 2001",
       "url": "https://www.brookings.edu/wp-content/uploads/2001/01/2001a_bpea_kharas.pdf"
@@ -639,7 +639,7 @@
     {
      "d": "1998-09-02",
      "type": "float",
-     "tr": "Ruble serbest bırakılır",
+     "tr": "Ruble dalgalanmaya bırakıldı",
      "en": "Rouble floated",
      "src": {
       "label": "Wikipedia, 1998 Russian financial crisis",
@@ -655,15 +655,15 @@
    "end": "2001-02-22",
    "tr": {
     "country": "Türkiye",
-    "regime": "Yönetilen kur → crawling peg",
+    "regime": "Yönetilen kur → sürünen parite",
     "outcome": "2001 krizi",
-    "controls": "Sermaye hesabı Ağustos 1989'da 32 sayılı Kararla tamamen serbestleştirildi."
+    "controls": "Ağustos 1989’da 32 sayılı Karar ile sermaye hareketleri serbestleştirildi."
    },
    "en": {
     "country": "Türkiye",
     "regime": "Managed rate → crawling peg",
     "outcome": "2001 crisis",
-    "controls": "The capital account was fully liberalised in August 1989 (Decree No. 32)."
+    "controls": "Decree No. 32 liberalised capital flows in August 1989."
    },
    "crisis": true,
    "controlsSrc": [
@@ -676,7 +676,7 @@
     {
      "d": "1999-12",
      "type": "band",
-     "tr": "IMF destekli kur çıpalı program: önceden ilan edilen kur sepeti patikası",
+     "tr": "IMF destekli programda kur sepetinin izleyeceği patika önceden ilan edildi",
      "en": "IMF-backed exchange-rate-based program: pre-announced basket path",
      "src": {
       "label": "UNCTAD, Akyüz & Boratav",
@@ -686,7 +686,7 @@
     {
      "d": "2000-11",
      "type": "bank",
-     "tr": "Kasım 2000 likidite krizi (bankacılık)",
+     "tr": "Bankacılık sektöründe likidite krizi yaşandı",
      "en": "November 2000 liquidity crisis (banks)",
      "src": {
       "label": "CRS RS20842",
@@ -696,8 +696,8 @@
     {
      "d": "2001-02-22",
      "type": "float",
-     "tr": "Kur çıpası terk edilir; lira dalgalanmaya bırakılır",
-     "en": "Peg abandoned; lira floated",
+     "tr": "Kur çıpası kaldırıldı ve lira dalgalanmaya bırakıldı",
+     "en": "Peg abandoned. Lira floated",
      "src": {
       "label": "CRS RS20842",
       "url": "https://stuff.mit.edu/afs/sipb.mit.edu/contrib/wikileaks-crs/wikileaks-crs-reports/RS20842.pdf"
@@ -712,15 +712,15 @@
    "end": null,
    "tr": {
     "country": "Türkiye (güncel)",
-    "regime": "Yönetilen kur, reel değerlenme",
+    "regime": "Yönetilen kur",
     "outcome": "Sürüyor",
-    "controls": "Sermaye hesabı açık. BDDK, yabancılarla yapılan TL swaplarına 2018–2020'de özkaynak oranına bağlı limitler getirmişti; bugünkü durumu doğrulanamadı."
+    "controls": "BDDK, 2018–2020’de yurt dışı yerleşiklerle yapılan TL swaplarına bankaların özkaynaklarına bağlı sınırlar getirdi. Güncel limitler doğrulanmadı."
    },
    "en": {
     "country": "Türkiye (current)",
-    "regime": "Managed rate, real appreciation",
+    "regime": "Managed exchange rate",
     "outcome": "Ongoing",
-    "controls": "Capital account open. The BDDK set equity-based limits on TL swaps with non-residents in 2018–2020; their current status could not be confirmed."
+    "controls": "In 2018–20, the BRSA limited lira swaps with non-residents based on bank equity. Current limits have not been verified."
    },
    "crisis": false,
    "controlsSrc": [
@@ -737,7 +737,7 @@
     {
      "d": "2023-06-22",
      "type": "policy",
-     "tr": "Politika faizi %8,5'ten %15'e: sıkılaşma başlar",
+     "tr": "Politika faizi %8,5’ten %15’e yükseltildi",
      "en": "Policy rate 8.5% → 15%: tightening begins",
      "src": {
       "label": "TCMB PPK özeti 2023-24",
@@ -747,7 +747,7 @@
     {
      "d": "2024-03-21",
      "type": "policy",
-     "tr": "Politika faizi %50",
+     "tr": "Politika faizi %50’ye yükseltildi",
      "en": "Policy rate 50%",
      "src": {
       "label": "TCMB basın duyurusu 2024-14",
@@ -757,7 +757,7 @@
     {
      "d": "2024-12",
      "type": "policy",
-     "tr": "İlk indirim: %50'den %47,5'e",
+     "tr": "İlk faiz indirimiyle politika faizi %50’den %47,5’e düştü",
      "en": "First cut: 50% → 47.5%",
      "src": {
       "label": "Anadolu Ajansı",
@@ -767,7 +767,7 @@
     {
      "d": "2025-03-20",
      "type": "policy",
-     "tr": "Ara PPK: gecelik borç verme faizi %46",
+     "tr": "Ara PPK toplantısında gecelik borç verme faizi %46’ya yükseltildi",
      "en": "Interim MPC: overnight lending rate 46%",
      "src": {
       "label": "TCMB PPK özeti 2025-23",

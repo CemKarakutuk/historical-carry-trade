@@ -244,3 +244,78 @@ Sağlama: TRY yerel para cinsi tahvilde yabancı payı 2013-Q2'de %24,5, 2023-Q2
 - Kontrol: Arjantin 1993–2025'te hane + kamu, toplamı en fazla %0,18 farkla tutuyor.
 - Uruguay 2017'den itibaren hane tüketimi = toplam − kamu. Hane katkısı hesaplanamayan yıllarda (UYU 1961–2016, ARS 1961–1993) `cTot` tek çubuk; o yıllarda kamu çubuğu çizilmez.
 - Diğer ülkelerin değerleri değişmedi.
+
+## Rezerv yeterliliği, 13 program (2026-12-26)
+
+Boşluk: altın hariç rezerv 13 programın hepsinde tamdı; rezerv / kısa vadeli dış borç 6 programda (CLP 1978, UYU 1978 ve 1990, ILS 1985, PLN 1990, HUF 1995) hiç yoktu. Kaynaklar `scripts/fetch_reserves.py` ile çekilir.
+
+| Seri | Kaynak | Kapsam |
+|---|---|---|
+| Kısa vadeli dış borç (CLP, UYU, PLN, HUF) | Dünya Bankası WDI Database Archives, `DT.DOD.DSTC.CD`; sürümler 2013-04 (CLP, UYU), 2010-04 (PLN), 2014-04 (HUF) | CLP, UYU 1970–2011; HUF 1982–2012; PLN 1986–2008 |
+| Yabancı bankaların kalan vadesi 1 yıla kadar alacakları | BIS konsolide bankacılık, `Q.S.5A.4O.F.I.A.U.TO1.A.<ülke>` | 14 ülke, 1983-Q4'ten (RUB 1990'lardan) |
+| Altın dahil rezerv, geniş para / rezerv | WDI `FI.RES.TOTL.CD`, `FM.LBL.BMNY.IR.ZS`; Rusya 2001 öncesi arşivden `FM.LBL.MQMY.IR.ZS` (M2) | yıllık |
+| Yıllık mal ithalatı | WDI `TM.VAL.MRCH.CD.WT` (DTÖ) / 12 | yalnız aylık IMF ithalatı hiç olmayan yıllar (CLP 1965–77, UYU 1968 ve 1978–79; ayrıca BRL, MXN, COP, IDR, PLN'de 1981 öncesi bazı yıllar) |
+| Polonya GSYH 1990 öncesi | WDI arşivi 2010-04, resmi kur | rezerv / GSYH 1989 |
+
+Kontroller:
+- Arşiv sürümleri birbirini tutuyor: 1978, 1981, 1990 ve 1995 değerleri 2008-04 ile 2013-04 arasında CLP, UYU ve TRY'de aynı; TRY'de 2016-04'e kadar aynı. UYU 2001 bir kez revize (2.929 → 2.699 milyon $), son sürüm kullanıldı.
+- Arşiv / QEDS (yıl sonu): HUF 2002–2012 1,00–1,01; PLN 1999–2002 1,05–1,07, sonra 1,27–1,47; CLP 0,96–1,51; UYU 2,75–19,7. Tanımlar aynı değil, bu yüzden iki seri birleştirilmedi.
+- DTÖ yıllık ithalatı / aylık IMF toplamı: TRY, ARS, UYU'da 0,99–1,03; CLP'de 1978 1,14, 1981 1,15, diğer bakılan yıllarda 1,00–1,05. Şili'nin 1977 değeri bu kadar oynayabilir.
+- Eski değerler korundu: yıllık ve çeyreklik serilerin hiçbiri değişmedi. İthalat karşılamada, dolan yılların bitişiğindeki 22 ay (12 aylık ortalama artık tam) en fazla %6 oynadı.
+
+Kapanmayanlar: İsrail için Dünya Bankası kısa vadeli dış borç hiç yayımlamamış (QEDS 1998'den); 1985–1997 için BIS ölçüsü var. 1978 programlarında BIS yok (seri 1983 sonunda başlıyor). 13 programın 12'si için net ya da swap hariç rezerv yok; bütün oranlar brüt rezervle.
+
+## REER açığı ve başlangıç seviyesi (2026-12-26)
+
+REER açığı = (REER / trend − 1) × 100. Trend: 60 ya da 120 ayın geometrik ortalaması (içinde bulunulan ay dahil, pencere tam değilse boş) veya tek taraflı HP (log REER, λ = 129.600, en az 60 ay; her ay yalnız o aya kadarki veri). Trendden sapma denge kurundan sapma değildir.
+
+**REER'in geriye uzatılması** (`reerSrc` 4). Programların başlangıcını geçmişle karşılaştırmak için, REER'in başladığı aydan önce TÜFE'ye dayalı reel kur kullanılır; SDR'nin 1986–90 ağırlıklarıyla USD 42, DEM 19, JPY 15, FRF 12, GBP 12. REER'in ilk 12 ayındaki ortalama orana bağlanır. REER'in ilk 10 yılında 12 aylık değişimlerin korelasyonu (dolara karşı ikili kur → SDR sepeti): ILS 0,38 → 0,95; HUF 0,37 → 0,77; CLP 0,80 → 0,98; UYU 0,78 → 0,96; MXN 0,84 → 0,89; COP 0,81 → 0,99; ZAR 0,82 → 0,99; PLN 0,70 → 0,90. ARS 0,80.
+
+- UYU TÜFE'si: INE, 1937'den; yıllık değişimleri Dünya Bankası'yla aynı (1961–83 arası bakılan yıllarda en çok 0,1 puan fark).
+- ARS TÜFE'si 1968–82: aylık seyir Mendoza (DEIE), yıllık düzey ulusal seri (WDI arşivi 2005-04); 1982'den sonrası IFS. IFS'in 1978 öncesi değerleri sıfıra yuvarlı olduğu için kullanılamadı.
+- CLP: 1970'ten IMF, 1963–69 IFS (yuvarlama hatası en çok %2,5).
+- Mevcut REER değerlerinin hiçbiri değişmedi; yalnız boş aylar doldu. ARS 1991 ve 1978, CLP 1978, UYU 1978, PLN 1990 programlarında "reel değerlenme (program boyunca)" artık programın başından ölçülür.
+
+Doğrulama: 13 programın başlangıç ve çıkış değerleri ayrı bir Python hesabıyla karşılaştırıldı; tek taraflı HP, HP matris çözümünün son noktasıyla aynı.
+
+Sınırlar: Polonya (12 ay) ve Rusya (20 ay) için başlangıç öncesi geçmiş yetersiz. Resmi kurlar kullanılır; ARS, CLP ve UYU'da 1960–70'lerin çoklu ve paralel kurları yansımaz.
+
+## Kur piyasası baskısı, EMP (2026-12-26)
+
+EMP_t = Δln S_t / σ(Δln S) − Δln R_t / σ(Δln R). S: ay sonu USD kuru, R: altın hariç rezerv (IMF). σ içinde bulunulan ay hariç önceki 36 aydan (en az 24). Alt sınırlar: kurda aylık %0,144 (yıllık %0,5, CVR'nin sabit kur eşiği), rezervde aylık %0,5. Grafik ve eşikler 3 aylık ortalamayı kullanır. Ortalamadan arındırılmaz; bu yüzden ilan edilmiş kur patikalarında düzenli değer kaybı EMP'yi pozitif tutar.
+
+Değerleme kontrolü: rezerv bileşimi varsayımı USD 65, EUR (öncesinde DEM) 25, JPY 5, GBP 5. 1995'ten sonra, stok değişimi eksi ödemeler dengesi rezerv işlemleri (gerçek değerleme ve diğer) ile varsayılan değerlemenin çeyreklik korelasyonu: HUF 0,95, PLN 0,93, INR 0,91, CLP 0,88, ILS 0,83, RUB 0,82, BRL 0,65, TRY 0,58, COP 0,49, ZAR 0,44, ARS 0,31, IDR 0,19, UYU 0,03, MXN 0,02. Son dört ülkede varsayım güvenilir değildir.
+
+Borçlanma kontrolü: rezerv eksi IMF kredisi (`DT.DOD.DIMF.CD`, SDR tahsisatı dahil; CLP, UYU, PLN, HUF WDI arşivinden; ILS yok). Swap ve diğer resmi borç düşülmedi.
+
+CVR ve EMP birlikte (14 para birimi, USD fonlama, 365 gün, ay sonunda açılan işlemler; sinyal açılış ayının CVR'si ve bir önceki ayın EMP'si; eşikler 1 ve 1):
+
+| Açılışta | İşlem | Medyan | Zarar | En kötü %5 | %20'den fazla kayıp |
+|---|---|---|---|---|---|
+| Yüksek CVR, düşük EMP | 1.715 | %3,8 | %32 | −%19 | %4,3 |
+| Yüksek CVR, yüksek EMP | 569 | %5,3 | %30 | −%27 | %9,0 |
+| – baskı daha çok rezervde | 91 | %1,2 | %46 | −%21 | %6,6 |
+| – baskı daha çok kurda | 478 | %5,8 | %26 | −%29 | %9,4 |
+| Düşük CVR, yüksek EMP | 628 | %2,3 | %41 | −%24 | %7,5 |
+| Düşük CVR, düşük EMP | 3.426 | %0,9 | %46 | −%18 | %3,6 |
+
+Duyarlılık: yüksek CVR + yüksek EMP'nin kalın sol kuyruğu 91 ve 182 günde ve EMP eşiği 1,5'te sürüyor; ARS, BRL, ILS, PLN, RUB çıkarılınca kayboluyor (en kötü %5 −%19, yüksek CVR + düşük EMP ile aynı). Rezerv ağırlıklı grupta zarar payının yüksekliği (%35–50) bu denemelerin hepsinde var, yalnız program aylarında yok (28 işlem, %25). Vadeler üst üste bindiği için işlemler bağımsız değildir; anlamlılık testi yapılmadı.
+
+Doğrulama: TRY 2000-11, TRY 2026-10 değerleri (ham ve değerlemesiz) ayrı bir Python hesabıyla aynı.
+
+## CVR ayrıştırması (2026-12-26)
+
+Δln CVR = Δln(faiz farkı) − Δln(kur oynaklığı), log değişim × 100. Faiz farkı ve oynaklık CVR'nin kendi bileşenleridir (sürekli bileşik ACT/365 fark, marj dahil; CVR ayarındaki pencere), bu yüzden toplam birebirdir. Yalnız faiz farkı pozitif ve CVR tanımlı aylar.
+
+Doğrulama (ham faiz ve günlük kurdan ayrı hesap): TRY 2025-10 → 2026-10 toplam 11,8 = faiz −10,3 + oynaklık 21,9 (yuvarlama); BRL 1994-09 → 1998-12 95,3 = −58,6 + 153,6. Siteyle aynı.
+
+CVR'nin 12 ay öncesine göre değişiminin kaynağı ve sonraki 365 günlük carry getirisi (14 para birimi, USD fonlama, ay sonunda açılan işlemler):
+
+| Açılışta | İşlem | Medyan | Zarar | En kötü %5 | %20'den fazla kayıp |
+|---|---|---|---|---|---|
+| CVR arttı, yalnız faiz farkından | 631 | %5,8 | %34 | −%22 | %6,0 |
+| CVR arttı, ikisinden | 1.036 | %2,7 | %40 | −%21 | %5,2 |
+| CVR arttı, faiz farkı azalırken | 975 | %1,7 | %43 | −%20 | %4,8 |
+| CVR düştü | 2.846 | %3,0 | %38 | −%17 | %3,5 |
+
+Duyarlılık: sıralama 6 aylık karşılaştırmada, 182 günlük vadede, 1 yıllık oynaklık penceresinde ve ARS, BRL, ILS, PLN, RUB çıkarılınca da aynı. 3 aylık karşılaştırmada fark kayboluyor (medyan %2,5; CVR düştüğünde %2,8). Faiz farkı azalırken artan CVR'den sonra getiri daha düşük, ama büyük kayıp payı diğer artış gruplarından yüksek değil. Vadeler üst üste bindiği için işlemler bağımsız değildir; anlamlılık testi yapılmadı.

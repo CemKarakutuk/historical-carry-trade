@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dezenflasyon Programlarında Unhedged Carry</title>
+<title>Dezenflasyon Programlarında Carry Trade</title>
 <meta name="description" content="Kur çıpalı dezenflasyon programlarında faiz farkı, kur riski ve program sonuçları. Tarihsel vakalar ve Türkiye'nin güncel programı.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=1">
-<link rel="stylesheet" href="assets/css/site.css?v=24">
+<link rel="stylesheet" href="assets/css/site.css?v=25">
 </head>
 <body>
 
 <header class="masthead">
   <div class="wrap">
-    <h1><span data-lang="tr">Dezenflasyon Programlarında Unhedged Carry</span><span data-lang="en">Unhedged Carry in Disinflation Programs</span></h1>
+    <h1><span data-lang="tr">Dezenflasyon Programlarında Carry Trade</span><span data-lang="en">Carry Trades in Disinflation Programs</span></h1>
     <div class="head-row">
       <p class="subtitle">
-        <span data-lang="tr">Tarihsel dezenflasyon programlarında faiz farkı, kur riski ve kur çıpasından çıkış sonrası makroekonomik sonuçlar.</span>
-        <span data-lang="en">Interest differentials, exchange-rate risk and macroeconomic outcomes after the exit from exchange-rate anchors.</span>
+        <span data-lang="tr">Kur riskine açık pozisyonların getirisi ve program sonrası ekonomik göstergeler</span>
+        <span data-lang="en">Unhedged carry returns and economic indicators after exit</span>
       </p>
       <a class="cta cta-side" href="https://cemkarakutuk.github.io/try-unhedged-carry/">
-        <span class="cta-main"><span data-lang="tr">Günlük TRY carry modeli</span><span data-lang="en">Daily TRY carry model</span></span>
-        <span class="cta-sub"><span data-lang="tr">TRY · EM · Risk · her gün güncellenir</span><span data-lang="en">TRY · EM · Risk · updated daily</span></span>
+        <span class="cta-main"><span data-lang="tr">Günlük TRY carry getirileri</span><span data-lang="en">Daily TRY carry returns</span></span>
+        <span class="cta-sub"><span data-lang="tr">TRY · Gelişen piyasalar · Risk</span><span data-lang="en">TRY · Emerging markets · Risk</span></span>
         <span class="cta-arrow" aria-hidden="true">→</span>
       </a>
     </div>
@@ -53,7 +53,7 @@
       <select id="target"></select>
     </label>
     <label class="ctl">
-      <span class="ctl-label"><span data-lang="tr">Borçlanılan döviz</span><span data-lang="en">Funding currency</span></span>
+      <span class="ctl-label"><span data-lang="tr">Fonlama para birimi</span><span data-lang="en">Funding currency</span></span>
       <select id="fund"></select>
     </label>
     <label class="ctl">
@@ -61,8 +61,8 @@
       <input id="days" class="days" type="number" min="1" max="3650" step="1" value="365" title="Vade (gün) / Holding period (days)">
     </label>
     <label class="ctl">
-      <span class="ctl-label"><span data-lang="tr">Borçlanma marjı</span><span data-lang="en">Borrowing margin</span></span>
-      <select id="margin" title="Borçlanma marjı / Borrowing margin">
+      <span class="ctl-label"><span data-lang="tr">Fonlama marjı</span><span data-lang="en">Funding spread</span></span>
+      <select id="margin" title="Fonlama marjı / Funding spread">
         <option value="0" selected>0</option>
         <option value="50">+50 bps</option>
         <option value="100">+100 bps</option>
@@ -72,14 +72,14 @@
       </select>
     </label>
     <div class="ctl">
-      <span class="ctl-label" id="freqLabel"><span data-lang="tr">Kur gözlemi</span><span data-lang="en">FX observations</span></span>
+      <span class="ctl-label" id="freqLabel"><span data-lang="tr">Kur verisi</span><span data-lang="en">FX frequency</span></span>
       <div class="seg" role="radiogroup" aria-labelledby="freqLabel" id="freqSeg">
         <button type="button" role="radio" data-v="d" aria-checked="true"><span data-lang="tr">Günlük</span><span data-lang="en">Daily</span></button>
         <button type="button" role="radio" data-v="m" aria-checked="false" title="Ay sonu kuru; günlük veri olmayan aylarda BIS aylık ortalaması / Month-end FX; BIS monthly average where there is no daily data"><span data-lang="tr">Aylık</span><span data-lang="en">Monthly</span></button>
       </div>
     </div>
     <div class="ctl">
-      <span class="ctl-label" id="rangeLabel"><span data-lang="tr">Açılış tarihi aralığı</span><span data-lang="en">Opening-date range</span></span>
+      <span class="ctl-label" id="rangeLabel"><span data-lang="tr">Açılış tarihleri</span><span data-lang="en">Opening dates</span></span>
       <div class="range-row" role="group" aria-labelledby="rangeLabel">
         <input type="date" id="dFrom" aria-label="Başlangıç">
         <span aria-hidden="true">–</span>
@@ -91,18 +91,18 @@
     <div class="ctl ctl-curs" id="cursCtl" hidden>
       <span class="ctl-label"><span data-lang="tr">Para birimleri</span><span data-lang="en">Currencies</span>
         <button type="button" class="mini" id="ckAll"><span data-lang="tr">Tümü</span><span data-lang="en">All</span></button>
-        <button type="button" class="mini" id="ckNone"><span data-lang="tr">Yalnız hedef</span><span data-lang="en">Target only</span></button></span>
+        <button type="button" class="mini" id="ckNone"><span data-lang="tr">Yalnızca hedef</span><span data-lang="en">Target only</span></button></span>
       <div class="cur-checks" id="curChecks"></div>
     </div>
     <details class="ctl adv">
-      <summary><span data-lang="tr">Faiz varsayımları</span><span data-lang="en">Rate assumptions</span></summary>
+      <summary><span data-lang="tr">Faiz türü</span><span data-lang="en">Rate convention</span></summary>
       <div class="adv-body">
         <div class="seg seg-sm" role="radiogroup" aria-label="Faiz yorumu / Rate convention" id="convSeg">
           <button type="button" role="radio" data-v="mix" aria-checked="true" title="Her kaynağın kendi kotasyon esası / Each source's own quotation basis"><span data-lang="tr">Kaynağa göre</span><span data-lang="en">By source</span></button>
-          <button type="button" role="radio" data-v="simple" aria-checked="false"><span data-lang="tr">Hepsi basit</span><span data-lang="en">All simple</span></button>
-          <button type="button" role="radio" data-v="eff" aria-checked="false"><span data-lang="tr">Hepsi efektif</span><span data-lang="en">All effective</span></button>
+          <button type="button" role="radio" data-v="simple" aria-checked="false"><span data-lang="tr">Basit yıllık</span><span data-lang="en">Simple annual</span></button>
+          <button type="button" role="radio" data-v="eff" aria-checked="false"><span data-lang="tr">Efektif yıllık</span><span data-lang="en">Effective annual</span></button>
         </div>
-        <label class="chk"><input type="checkbox" id="useProxy" checked> <span data-lang="tr">Eksik piyasa faizi yerine vekil faiz kullan</span><span data-lang="en">Use proxy rates where market rates are unavailable</span></label>
+        <label class="chk"><input type="checkbox" id="useProxy" checked> <span data-lang="tr">Eksik faizler için vekil seri kullan</span><span data-lang="en">Use proxy rates for missing observations</span></label>
       </div>
     </details>
   </div>
@@ -123,7 +123,7 @@
       </div>
       <div class="seg seg-sm" role="radiogroup" id="dateSeg" aria-label="Tarih ekseni / Date axis">
         <button type="button" role="radio" data-v="open" aria-checked="true" title="Bu tarihte başlatılan işlemin getirisi / Return of the trade started on this date"><span data-lang="tr">Açılış tarihine göre</span><span data-lang="en">By opening date</span></button>
-        <button type="button" role="radio" data-v="close" aria-checked="false" title="Vade önce başlatılıp bu tarihte kapanan işlemin getirisi / Return of the trade closing on this date"><span data-lang="tr">Kapanış tarihine göre (gerçekleşen)</span><span data-lang="en">By closing date (realised)</span></button>
+        <button type="button" role="radio" data-v="close" aria-checked="false" title="Bu tarihte kapanan işlemin getirisi / Return of the trade closing on this date"><span data-lang="tr">Kapanış tarihine göre</span><span data-lang="en">By closing date</span></button>
       </div>
       </div>
       <div id="mainChart" class="chart chart-main" role="img" aria-label="Carry trade getirisi"></div>
@@ -131,8 +131,8 @@
     <div class="stats" id="stats" aria-live="polite"></div>
     <p class="figcap below" id="mainCaption"></p>
     <p class="chart-note">
-      <span data-lang="tr">Her nokta, yatay eksendeki tarihte açılan pozisyonun vade sonundaki getirisidir. Gölgeli alanlar program dönemlerini, kesikli çizgiler çıkış tarihlerini gösterir. Seçili programın adı ve olayları (▼) ayrıca yazılır; program Programlar sekmesinde “Seç” ile ya da Program menüsünden seçilir. Bir noktaya tıklayarak pozisyon hesabını açabilirsiniz.</span>
-      <span data-lang="en">Each point shows the holding-period return for a trade opened on the date shown. Shading marks program windows and dashed lines mark exits. The selected program's name and events (▼) are labelled as well; pick a program with “Select” in the Programs tab or from the Program menu. Click a point to open the trade calculation.</span>
+      <span data-lang="tr">Gölgeler program dönemlerini, kesikli dikey çizgiler çıkışları, ▼ işaretleri önemli olayları gösterir. İşlem ayrıntıları için bir noktaya tıklayın.</span>
+      <span data-lang="en">Shading marks program periods, vertical dashed lines mark exits and ▼ marks key events. Click a point for trade details.</span>
     </p>
     <div class="toolbar">
       <button type="button" class="btn" id="dlMain"><span data-lang="tr">Grafik verisini indir (CSV)</span><span data-lang="en">Download chart data (CSV)</span></button>
@@ -140,10 +140,10 @@
   </section>
 
   <section class="block" id="hesap">
-    <h2><span class="num">2</span><span data-lang="tr">Hesaplama</span><span data-lang="en">Calculation</span></h2>
+    <h2><span class="num">2</span><span data-lang="tr">Pozisyon hesabı</span><span data-lang="en">Trade calculator</span></h2>
     <p class="lead">
-      <span data-lang="tr">Açılış tarihi, vade ve borçlanma tutarıyla hedef para bakiyesini, fonlama borcunu ve kâr veya zararı hesaplayın.</span>
-      <span data-lang="en">Use the opening date, holding period and amount borrowed to calculate the target balance, funding liability and profit or loss.</span>
+      <span data-lang="tr">Açılış tarihini, vadeyi ve borç tutarını girin.</span>
+      <span data-lang="en">Enter the opening date, holding period and amount borrowed.</span>
     </p>
     <div class="period-controls">
       <label class="ctl"><span class="ctl-label"><span data-lang="tr">Açılış tarihi</span><span data-lang="en">Opening date</span></span><input type="date" id="cStart"></label>
@@ -153,7 +153,7 @@
     <div class="cards" id="cards"></div>
     <p class="chart-note" id="calcNote"></p>
     <details class="rolls" open>
-      <summary><span data-lang="tr">Hesap dökümü: her değerleme gününde faiz, borç, kur ve pozisyon değeri</span><span data-lang="en">Calculation detail: interest, debt, exchange rate and trade value on each valuation day</span></summary>
+      <summary><span data-lang="tr">Hesap dökümü</span><span data-lang="en">Valuation details</span></summary>
       <div class="toolbar">
         <button type="button" class="btn" id="dlCalc"><span data-lang="tr">Hesap dökümünü indir (CSV)</span><span data-lang="en">Download calculation detail (CSV)</span></button>
       </div>
@@ -162,7 +162,7 @@
   </section>
 
   <section class="block" id="girdiler">
-    <h2><span class="num">3</span><span data-lang="tr">Faizler, enflasyon ve kur</span><span data-lang="en">Rates, inflation and exchange rate</span></h2>
+    <h2><span class="num">3</span><span data-lang="tr">Faiz, enflasyon ve döviz kuru</span><span data-lang="en">Interest rates, inflation and exchange rates</span></h2>
     <div class="two-col">
       <div><div class="chart chart-half" id="rateChart"></div><p class="chart-note" id="rateNote"></p></div>
       <div><div class="chart chart-half" id="fxChart"></div><p class="chart-note" id="fxNote"></p></div>
@@ -172,7 +172,7 @@
 
 <!-- ── Risk ───────────────────────────────────────────────────────────── -->
 <section class="tab-panel" id="tab-risk" hidden>
-  <h2 class="section-title"><span data-lang="tr">Carry-to-volatility ısı haritası</span><span data-lang="en">Carry-to-volatility heatmap</span></h2>
+  <h2 class="section-title"><span data-lang="tr">Faiz farkı / kur oynaklığı (CVR)</span><span data-lang="en">Carry-to-volatility ratio (CVR)</span></h2>
   <div class="heat-head">
     <label class="ctl"><span class="ctl-label"><span data-lang="tr">Ay</span><span data-lang="en">Month</span></span><input type="month" id="hmDate"></label>
     <p class="chart-note" id="heatNote"></p>
@@ -186,7 +186,7 @@
 
   <h2 class="section-title" id="cvrTitle"></h2>
   <div class="ctl-inline">
-    <span class="ctl-label" id="winLabel"><span data-lang="tr">Volatilite penceresi</span><span data-lang="en">Volatility window</span></span>
+    <span class="ctl-label" id="winLabel"><span data-lang="tr">Oynaklık dönemi</span><span data-lang="en">Volatility window</span></span>
     <div class="seg seg-sm" role="radiogroup" aria-labelledby="winLabel" id="winSeg">
       <button type="button" role="radio" data-v="30" aria-checked="false"><span data-lang="tr">1 ay</span><span data-lang="en">1 month</span></button>
       <button type="button" role="radio" data-v="91" aria-checked="true"><span data-lang="tr">3 ay</span><span data-lang="en">3 months</span></button>
@@ -195,6 +195,46 @@
   </div>
   <div class="chart chart-cum" id="cvrChart"></div>
   <p class="chart-note" id="cvrNote"></p>
+  <h2 class="section-title" id="decTitle"></h2>
+  <div class="pc-ctl"><div class="ctl"><span class="ctl-label"><span data-lang="tr">Karşılaştırma</span><span data-lang="en">Compared with</span></span>
+    <div class="seg seg-sm" role="radiogroup" id="decH" aria-label="Karşılaştırma süresi / Comparison horizon">
+      <button type="button" role="radio" data-v="3" aria-checked="false"><span data-lang="tr">3 ay önce</span><span data-lang="en">3 months ago</span></button>
+      <button type="button" role="radio" data-v="6" aria-checked="false"><span data-lang="tr">6 ay önce</span><span data-lang="en">6 months ago</span></button>
+      <button type="button" role="radio" data-v="12" aria-checked="true"><span data-lang="tr">12 ay önce</span><span data-lang="en">12 months ago</span></button>
+    </div></div></div>
+  <div class="chart chart-cum" id="decChart"></div>
+  <p class="chart-note"><span data-lang="tr">Mavi sütunlar faiz farkının, turuncu sütunlar kur oynaklığının katkısını gösterir. Toplamları siyah çizgidir. Turuncu zeminde faiz farkı azalırken CVR yükselir ve artış yalnızca oynaklıktaki düşüşten gelir. +69 iki katına çıkış, −69 yarıya iniştir. Büyük bir kur sıçraması oynaklık döneminden çıktığında oynaklığın katkısı birden artar.</span><span data-lang="en">Blue bars show the contribution of the interest differential and orange bars that of FX volatility. They add up to the black line. On an orange background the CVR rises while the differential narrows, so the entire increase comes from lower volatility. +69 is a doubling and −69 a halving. The volatility contribution jumps when a large FX move leaves the volatility window.</span></p>
+  <h3><span data-lang="tr">CVR değişiminin kaynağı ve sonraki getiri</span><span data-lang="en">Source of the CVR change and subsequent return</span></h3>
+  <div class="table-wrap"><table class="data mk-table" id="decTable"></table></div>
+  <p class="chart-note" id="decTabNote"></p>
+  <h3><span data-lang="tr">Programlara göre CVR değişimi</span><span data-lang="en">CVR change by program</span></h3>
+  <div class="table-wrap"><table class="data mk-table" id="decProg"></table></div>
+  <p class="chart-note"><span data-lang="tr">Başlangıç, oynaklık döneminin tamamı program içine düşen ilk aydır. Bitiş, çıkıştan önceki ay veya CVR’nin hesaplanabildiği son aydır. Günlük kur yoksa ay sonu kuru ve bir yıllık dönem kullanılır.</span><span data-lang="en">The start is the first month whose full volatility window falls within the program. The end is the month before exit or the last month with a CVR. Programs without daily FX use month-end rates and a one-year window.</span></p>
+  <h2 class="section-title" id="empTitle"></h2>
+  <div class="pc-ctl">
+    <div class="ctl"><span class="ctl-label"><span data-lang="tr">Rezerv değişimi</span><span data-lang="en">Reserve change</span></span>
+      <div class="seg seg-sm" role="radiogroup" id="empAdj" aria-label="Rezerv değişimi / Reserve change">
+        <button type="button" role="radio" data-v="0" aria-checked="true"><span data-lang="tr">Ham</span><span data-lang="en">Raw</span></button>
+        <button type="button" role="radio" data-v="1" aria-checked="false"><span data-lang="tr">Kur etkisi hariç</span><span data-lang="en">Excluding FX valuation</span></button>
+      </div></div>
+    <label class="ctl"><span class="ctl-label"><span data-lang="tr">Yüksek CVR eşiği</span><span data-lang="en">High-CVR threshold</span></span><input type="number" id="empC" class="days" min="0.1" step="0.25" value="1"></label>
+    <label class="ctl"><span class="ctl-label"><span data-lang="tr">Yüksek EMP eşiği</span><span data-lang="en">High-EMP threshold</span></span><input type="number" id="empE" class="days" min="0.1" step="0.25" value="1"></label>
+  </div>
+  <div class="chart chart-cum" id="empChart"></div>
+  <p class="chart-note"><span data-lang="tr">EMP, kurdaki değer kaybı ile rezerv kaybını kendi oynaklıklarına bölerek toplar. Pozitif değer para birimi üzerindeki satış baskısını gösterir. Kırmızı zeminde CVR ve EMP birlikte eşiği aşar. Koyu tonda baskı daha çok rezervlerden, açık tonda kurdan gelir. ▲▼ eksen dışındaki ayları belirtir. İlan edilmiş kur patikasında düzenli değer kaybı da EMP’yi yükseltir.</span><span data-lang="en">EMP adds currency depreciation and reserve losses, each scaled by its own volatility. Positive values indicate selling pressure. On a red background both CVR and EMP exceed their thresholds. Pressure comes mainly from reserves in the dark shade and from the exchange rate in the light shade. ▲▼ marks off-scale months. Steady depreciation along a pre-announced path also raises EMP.</span></p>
+  <h3><span data-lang="tr">CVR ve EMP’ye göre sonraki getiri</span><span data-lang="en">Subsequent return by CVR and EMP</span></h3>
+  <div class="pc-ctl">
+    <div class="ctl"><span class="ctl-label"><span data-lang="tr">Örneklem</span><span data-lang="en">Sample</span></span>
+      <div class="seg seg-sm" role="radiogroup" id="empSmp" aria-label="Örneklem / Sample">
+        <button type="button" role="radio" data-v="all" aria-checked="true"><span data-lang="tr">Tüm aylar</span><span data-lang="en">All months</span></button>
+        <button type="button" role="radio" data-v="prog" aria-checked="false"><span data-lang="tr">Yalnızca program ayları</span><span data-lang="en">Program months only</span></button>
+      </div></div>
+  </div>
+  <div class="table-wrap"><table class="data mk-table" id="empTable"></table></div>
+  <p class="chart-note"><span id="empTabNote"></span> <span data-lang="tr">Gruplar açılış ayının CVR’sine ve önceki ayın EMP’sine göre belirlenir. Rezervler gecikmeli yayımlanır.</span><span data-lang="en">Groups use the opening month’s CVR and the previous month’s EMP, since reserves are published with a lag.</span></p>
+  <h3><span data-lang="tr">Çıkıştan önceki 12 ay</span><span data-lang="en">The 12 months before exit</span></h3>
+  <div class="table-wrap"><table class="data mk-table" id="empProg"></table></div>
+  <p class="chart-note"><span data-lang="tr">Değerleme payı, rezervlerin %65 USD, %25 EUR (öncesinde DEM), %5 JPY ve %5 GBP’den oluştuğu varsayımına dayanır. IMF kredileri SDR tahsisatını içerir. Swap ve diğer resmî borçlar düşülmemiştir. İsrail için IMF kredisi verisi yoktur.</span><span data-lang="en">The valuation share assumes reserves of 65% USD, 25% EUR (formerly DEM), 5% JPY and 5% GBP. IMF credit includes SDR allocations. Swaps and other official debt are not deducted. IMF credit data are unavailable for Israel.</span></p>
   <h2 class="section-title" id="premTitle"></h2>
   <div class="chart chart-cum" id="premChart"></div>
   <p class="chart-note" id="premNote"></p>
@@ -206,7 +246,7 @@
   <div class="chart chart-cum" id="compChart"></div>
   <p class="chart-note" id="compNote"></p>
 
-  <h2 class="section-title"><span data-lang="tr">Başa baş kur değişimi</span><span data-lang="en">Break-even exchange-rate change</span></h2>
+  <h2 class="section-title"><span data-lang="tr">Başa baş kur değişimi</span><span data-lang="en">Break-even FX change</span></h2>
   <div class="table-wrap"><table class="data" id="beTable"></table></div>
   <p class="chart-note" id="beNote"></p>
 
@@ -225,11 +265,11 @@
 <!-- ── CDI ────────────────────────────────────────────────────────────── -->
 <section class="tab-panel" id="tab-cdi" hidden>
   <p class="lead">
-    <span data-lang="tr">CDI, yüksek faiz farkı, düşük kur oynaklığı ve gelişen ülke emsallerine göre yüksek faiz priminin aynı dönemde ne ölçüde bir araya geldiğini gösterir. Skor, seçilen para biriminin kendi geçmişine göre yorumlanır.</span>
-    <span data-lang="en">The CDI measures how strongly a high interest differential, low FX volatility and a high premium over emerging-market peers coincide. Interpret the score relative to the selected currency's own history.</span>
+    <span data-lang="tr">CDI, faiz farkını, kur oynaklığını ve emsal faiz primini her para biriminin kendi geçmişiyle karşılaştırır.</span>
+    <span data-lang="en">The CDI ranks the interest differential, FX volatility and peer premium against each currency’s history.</span>
   </p>
   <div class="cdi-cfg">
-    <label class="ctl"><span class="ctl-label"><span data-lang="tr">Tarihsel pencere</span><span data-lang="en">Historical window</span></span>
+    <label class="ctl"><span class="ctl-label"><span data-lang="tr">Referans dönemi</span><span data-lang="en">Lookback period</span></span>
       <select id="cdiWin"><option value="3">3 yıl / 3 years</option><option value="5" selected>5 yıl / 5 years</option><option value="10">10 yıl / 10 years</option><option value="exp">Genişleyen / Expanding</option></select></label>
     <div class="ctl"><span class="ctl-label" id="cdiVerLabel"><span data-lang="tr">Sürüm</span><span data-lang="en">Version</span></span>
       <div class="seg seg-sm" role="radiogroup" aria-labelledby="cdiVerLabel" id="cdiVer">
@@ -237,16 +277,16 @@
         <button type="button" role="radio" data-v="g" aria-checked="false"><span data-lang="tr">Geometrik</span><span data-lang="en">Geometric</span></button>
         <button type="button" role="radio" data-v="a" aria-checked="false"><span data-lang="tr">Aritmetik</span><span data-lang="en">Arithmetic</span></button>
       </div></div>
-    <div class="ctl"><span class="ctl-label" id="cdiBasketLabel"><span data-lang="tr">EM emsal sepeti</span><span data-lang="en">EM peer basket</span></span>
+    <div class="ctl"><span class="ctl-label" id="cdiBasketLabel"><span data-lang="tr">Emsal para birimleri</span><span data-lang="en">Peer currencies</span></span>
       <div class="seg seg-sm" role="radiogroup" aria-labelledby="cdiBasketLabel" id="cdiBasket">
         <button type="button" role="radio" data-v="em8" aria-checked="true" title="BRL, HUF, IDR, INR, MXN, PLN, TRY, ZAR"><span data-lang="tr">Varsayılan EM sepeti</span><span data-lang="en">Default EM basket</span></button>
         <button type="button" role="radio" data-v="sel" aria-checked="false"><span data-lang="tr">Üstteki seçim</span><span data-lang="en">Selection above</span></button>
       </div></div>
-    <div class="ctl"><span class="ctl-label"><span data-lang="tr">Ağırlıklar: carry · vol · prim</span><span data-lang="en">Weights: carry · vol · premium</span></span>
+    <div class="ctl"><span class="ctl-label"><span data-lang="tr">Faiz farkı · Oynaklık · Prim</span><span data-lang="en">Carry · Volatility · Premium</span></span>
       <div class="w-row"><input type="number" id="cdiWc" value="0.25" min="0" max="1" step="0.05"><input type="number" id="cdiWv" value="0.5" min="0" max="1" step="0.05"><input type="number" id="cdiWp" value="0.25" min="0" max="1" step="0.05"></div></div>
     <div class="ctl"><span class="ctl-label"><span data-lang="tr">Eşikler: yüksek · aşırı</span><span data-lang="en">Thresholds: high · extreme</span></span>
       <div class="w-row"><input type="number" id="cdiHi" value="80" min="0" max="100" step="1"><input type="number" id="cdiEx" value="90" min="0" max="100" step="1"></div></div>
-    <label class="ctl"><span class="ctl-label"><span data-lang="tr">Vol. penceresi (gün)</span><span data-lang="en">Vol window (days)</span></span><input type="number" id="cdiVolN" value="63" min="5" max="504" step="1" class="sm"></label>
+    <label class="ctl"><span class="ctl-label"><span data-lang="tr">Oynaklık dönemi (gün)</span><span data-lang="en">Volatility window (days)</span></span><input type="number" id="cdiVolN" value="63" min="5" max="504" step="1" class="sm"></label>
     <label class="ctl"><span class="ctl-label"><span data-lang="tr">Asgari kapsam (%)</span><span data-lang="en">Minimum coverage (%)</span></span><input type="number" id="cdiCov" value="80" min="0" max="100" step="5" class="sm"></label>
   </div>
 
@@ -256,8 +296,8 @@
     <p class="chart-note" id="cdiNote"></p>
     <h3><span data-lang="tr">Bileşen skorları</span><span data-lang="en">Component scores</span></h3>
     <div class="chart chart-half" id="cdiCompChart"></div>
-    <p class="chart-note"><span data-lang="tr">Carry skoru: carry'nin kendi geçmişindeki yüzdelik sırası. Volatilite skoru: 1 − volatilitenin yüzdelik sırası (düşük volatilite yüksek skor). EM7 prim skoru: primin yüzdelik sırası. Hepsi 0–100. Ham değerler üstteki grafiğin etiketinde.</span><span data-lang="en">Carry score: carry's percentile rank in its own history. Volatility score: 1 − volatility's percentile rank (low volatility, high score). EM7 premium score: the premium's percentile rank. All 0–100. Raw values are in the label of the chart above.</span></p>
-    <div class="toolbar"><button type="button" class="btn" id="dlCdi"><span data-lang="tr">CDI verisini indir (CSV: dört pencere, üç sürüm, ham bileşenler)</span><span data-lang="en">Download CDI data (CSV: four windows, three versions, raw components)</span></button></div>
+    <p class="chart-note"><span data-lang="tr">Skorlar 0–100 arasındadır. Faiz farkı ve prim yükseldikçe, oynaklık düştükçe ilgili skor artar.</span><span data-lang="en">Scores range from 0 to 100. Higher carry, higher premiums and lower volatility raise the respective scores.</span></p>
+    <div class="toolbar"><button type="button" class="btn" id="dlCdi"><span data-lang="tr">CDI ve bileşenlerini indir (CSV)</span><span data-lang="en">Download CDI and components (CSV)</span></button></div>
   </section>
 
   <section class="block">
@@ -267,15 +307,15 @@
   </section>
 
   <section class="block">
-    <h2><span class="num">3</span><span data-lang="tr">Sonraki kur performansı</span><span data-lang="en">Subsequent FX performance</span></h2>
-    <label class="chk"><input type="checkbox" id="cdiPool"> <span data-lang="tr">Bütün hedef para birimlerini birlikte, tüm dönem için hesapla</span><span data-lang="en">Pool all target currencies over the full period</span></label>
+    <h2><span class="num">3</span><span data-lang="tr">Sonraki kur değişimi</span><span data-lang="en">Subsequent FX change</span></h2>
+    <label class="chk"><input type="checkbox" id="cdiPool"> <span data-lang="tr">Tüm para birimlerini ve dönemleri birleştir</span><span data-lang="en">Pool all currencies and dates</span></label>
     <div class="table-wrap"><table class="data" id="cdiFwdTable"></table></div>
     <p class="chart-note" id="cdiFwdNote"></p>
   </section>
 
   <section class="block">
     <h2><span class="num">4</span><span data-lang="tr">Reel kur, rezervler ve cari denge</span><span data-lang="en">Real exchange rate, reserves and current account</span></h2>
-    <p class="lead"><span data-lang="tr">Reel kur, rezerv ve cari denge göstergeleri CDI ile aynı zaman ekseninde gösterilir. Reel efektif kur endeksinin yükselmesi reel değerlenmeyi ifade eder.</span><span data-lang="en">The charts align the real exchange rate, reserves and current account with the CDI. A rise in the real effective exchange rate indicates real appreciation.</span></p>
+    <p class="lead"><span data-lang="tr">Reel efektif döviz kuru (REER) endeksindeki artış reel değerlenmeyi gösterir.</span><span data-lang="en">A rise in the real effective exchange rate (REER) index indicates real appreciation.</span></p>
     <div class="chart chart-half" id="reerChart"></div>
     <div class="two-col" style="margin-top:12px">
       <div class="chart chart-half" id="resChart"></div>
@@ -291,11 +331,11 @@
 <!-- ── Makro ──────────────────────────────────────────────────────────── -->
 <section class="tab-panel" id="tab-makro" hidden>
   <p class="lead">
-    <span data-lang="tr">Dış finansman, maliye, büyüme ve kredi göstergeleri, programların seyrini ve çıkış sonrasını karşılaştırmaya yarar. Gölgeler program dönemlerini, ▼ simgeleri Olay takvimindeki dönüm noktalarını gösterir. Yıllık gözlemler yıl ortasına yerleştirilir.</span>
-    <span data-lang="en">The charts track external financing, fiscal policy, growth and credit during and after each program. Shading marks program windows and ▼ marks milestones from the event calendar. Annual observations are plotted at mid-year.</span>
+    <span data-lang="tr">Gölgeler program dönemlerini, ▼ işaretleri önemli olayları gösterir. Yıllık veriler yıl ortasında gösterilir.</span>
+    <span data-lang="en">Shading marks program periods and ▼ marks key events. Annual observations appear at midyear.</span>
   </p>
   <h2 class="section-title" id="mkTitle"></h2>
-  <div class="toolbar"><span class="pv-al-l"><span data-lang="tr">Tarihsel karşılaştırmalarda yayın gecikmesi</span><span data-lang="en">Publication lag in historical comparisons</span></span>
+  <div class="toolbar"><span class="pv-al-l"><span data-lang="tr">Veri yayımlama gecikmesi</span><span data-lang="en">Publication lag</span></span>
     <div class="seg seg-sm" role="radiogroup" id="lagSeg" aria-label="Yayın gecikmesi / Publication lag">
       <button type="button" role="radio" data-v="0" aria-checked="false"><span data-lang="tr">Yok</span><span data-lang="en">None</span></button>
       <button type="button" role="radio" data-v="1" aria-checked="true"><span data-lang="tr">Varsayılan</span><span data-lang="en">Default</span></button>
@@ -304,68 +344,74 @@
   <section class="block">
     <h2><span class="num">1</span><span data-lang="tr">Enflasyon</span><span data-lang="en">Inflation</span></h2>
     <div class="chart chart-half" id="mkInf"></div>
-    <p class="chart-note"><span data-lang="tr">Hedef para biriminin ve fonlama dövizinin 12 aylık TÜFE değişimi (IMF CPI; önceki yıllar IMF IFS). EUR fonlamasında Almanya TÜFE’si kullanılır. Arjantin’de 2010–2017 için iki kaynakta da veri yoktur. Çıkış öncesi ve sonrasındaki seyir için bölüm 7’deki tablolara bakılabilir.</span><span data-lang="en">Twelve-month CPI change for the target and funding currencies (IMF CPI; earlier years IMF IFS). The EUR comparison uses German CPI. Neither source covers Argentina in 2010–2017. The tables in section 7 show the path before and after each exit.</span> <span id="mkInfNote"></span></p>
+    <p class="chart-note"><span data-lang="tr">Yıllık TÜFE değişimi. EUR için Almanya verisi kullanılır. Arjantin’de 2010–2017 verisi eksiktir. Kaynaklar IMF CPI ve IFS.</span><span data-lang="en">Year-on-year CPI inflation from IMF CPI and IFS. Germany represents EUR. Data for Argentina are missing for 2010–2017.</span> <span id="mkInfNote"></span></p>
   </section>
   <section class="block">
-    <h2><span class="num">2</span><span data-lang="tr">Dış tampon</span><span data-lang="en">External buffer</span></h2>
+    <h2><span class="num">2</span><span data-lang="tr">Rezerv yeterliliği</span><span data-lang="en">Reserve adequacy</span></h2>
     <div class="chart chart-half" id="mkExt"></div>
-    <p class="chart-note"><span data-lang="tr">Orijinal vadeye göre seri, altın hariç rezervlerin başlangıç vadesi bir yıl veya daha kısa olan dış borca oranıdır (Dünya Bankası IDS ve QEDS). Ödeme takvimi olan ülkeler için QEDS ayrıca gelecek 12 ayda vadesi dolacak anaparayı gösterir. Kesikli çizgi, rezerv ve borç tutarlarının eşit olduğu düzeydir. İthalat karşılama süresi sağ eksendedir.</span><span data-lang="en">The original-maturity series divides reserves excluding gold by external debt originally due within one year (World Bank IDS and QEDS). Where payment schedules are available, QEDS also shows principal falling due over the next 12 months. The dashed line marks equal reserve and debt amounts. Import coverage is on the right axis.</span></p>
+    <p class="chart-note"><span data-lang="tr">Altın hariç rezervler, kısa vadeli dış borca ve veri varsa gelecek 12 ayda ödenecek anaparaya oranlanır. Kesikli çizgide oran 1’dir. Turuncu çizgide borç yerine yabancı bankaların bir yıl içinde vadesi dolacak alacakları kullanılır (BIS). Bu ölçü tahvil ve ticari kredileri kapsamaz. Sağ eksen rezervlerin kaç aylık mal ithalatını karşıladığını gösterir.</span><span data-lang="en">Reserves excluding gold are shown relative to short-term external debt and, where available, principal due within 12 months. The dashed line marks full coverage. The orange line uses foreign banks’ claims due within one year instead of debt (BIS). It excludes bonds and trade credit. The right axis shows months of goods imports covered.</span></p>
+    <div class="chart chart-half" id="mkRes" style="margin-top:12px"></div>
+    <p class="chart-note"><span data-lang="tr">Aylık rezervler altın hariçtir (IMF). Yıllık seri altını yıl sonu piyasa değeriyle içerir (Dünya Bankası). Geniş para oranında altın dâhil, GSYH oranında altın hariç rezervler kullanılır.</span><span data-lang="en">Monthly reserves exclude gold (IMF). The annual series includes gold at year-end market value (World Bank). The broad money ratio includes gold and the GDP ratio excludes it.</span></p>
     <div id="mkTrBox" hidden>
       <div class="chart chart-half" id="mkTr" style="margin-top:12px"></div>
       <div id="mkTrRatioBox" hidden><div class="chart chart-half" id="mkTrRatio" style="margin-top:12px"></div></div>
-      <p class="chart-note"><span data-lang="tr">TCMB brüt rezervleri, Stand-By tanımına göre net uluslararası rezervler ve swap hariç net rezerv tahmini ay sonu itibarıyla gösterilir. Swap hariç seri, analitik bilançodaki net dış varlıklardan yurt içi ve yurt dışı swap stoklarının düşülmesiyle hesaplanır ve 2021’de başlar. 2019 öncesi değerler TCMB EVDS’den alınır: brüt rezervler 1987 sonundan, net uluslararası rezervler 2002’den başlar. TL cinsinden net rezerv, bilanço günündeki USD/TRY kuruyla dolara çevrilir. TCMB vade verisi bulunduğunda rezervlerin, gelecek 12 ayda vadesi dolacak dış borca oranı ayrıca gösterilir.</span><span data-lang="en">The charts show month-end CBRT gross reserves, net international reserves on the Stand-By definition and estimated net reserves excluding swaps. The swap-adjusted estimate deducts domestic and foreign swaps from net foreign assets in the analytical balance sheet and starts in 2021. Values before 2019 come from CBRT EVDS: gross reserves start at the end of 1987 and net international reserves in 2002. Net reserves, published in lira, are converted at the USD/TRY rate on the balance-sheet date. Where CBRT maturity data are available, an additional chart shows reserves relative to external debt falling due within 12 months.</span></p>
+      <p class="chart-note"><span data-lang="tr">TCMB brüt rezerv serisi 1987 sonunda, Stand-By tanımına göre net uluslararası rezerv serisi 2002’de başlar. 2021’den itibaren swap hariç net rezerv tahmini için analitik bilançodaki net dış varlıklardan yurt içi ve yurt dışı swap bakiyeleri düşülür.</span><span data-lang="en">CBRT gross reserves start in late 1987 and net international reserves under the Stand-By definition in 2002. From 2021, estimated net reserves excluding swaps equal net foreign assets on the analytical balance sheet less domestic and foreign swap balances.</span></p>
       <details class="rolls" id="mkGoldBox">
-        <summary><span data-lang="tr">Rezerv bileşimi: altın ve döviz</span><span data-lang="en">Reserve composition: gold and foreign currency</span></summary>
+        <summary><span data-lang="tr">Rezervlerin bileşimi</span><span data-lang="en">Reserve composition</span></summary>
         <div class="chart chart-half" id="mkGold" style="margin-top:8px"></div>
-        <p class="chart-note"><span data-lang="tr">Çubuklar TCMB brüt rezervlerinin altın ve döviz kısmını ay sonu itibarıyla gösterir; ikisinin toplamı brüt rezervdir. Çizgi altının brüt rezerv içindeki payıdır. Kaynak TCMB EVDS (TP.AB.C1, TP.AB.C2), 1987 sonundan itibaren.</span><span data-lang="en">The bars split month-end CBRT gross reserves into gold and foreign currency; together they make up gross reserves. The line is gold’s share of gross reserves. Source: CBRT EVDS (TP.AB.C1, TP.AB.C2), from the end of 1987.</span></p>
+        <p class="chart-note"><span data-lang="tr">Sütunlar ay sonu altın ve döviz rezervlerini, çizgi altının brüt rezervlerdeki payını gösterir. Kaynak TCMB EVDS (TP.AB.C1, TP.AB.C2).</span><span data-lang="en">Bars show month-end gold and foreign currency reserves. The line shows gold as a share of gross reserves. Source: CBRT EVDS (TP.AB.C1, TP.AB.C2).</span></p>
       </details>
     </div>
   </section>
   <section class="block">
-    <h2><span class="num">3</span><span data-lang="tr">Cari denge ve finansmanı</span><span data-lang="en">Current account and its financing</span></h2>
+    <h2><span class="num">3</span><span data-lang="tr">Cari denge ve finansman</span><span data-lang="en">Current account and financing</span></h2>
     <div class="chart-ctl-row">
       <div class="seg seg-sm" role="radiogroup" id="mkCaUnit" aria-label="Birim / Unit">
-        <button type="button" role="radio" data-v="pct" aria-checked="true"><span data-lang="tr">% GSYH</span><span data-lang="en">% of GDP</span></button>
-        <button type="button" role="radio" data-v="usd" aria-checked="false"><span data-lang="tr">Değer (milyar $)</span><span data-lang="en">Value (USD bn)</span></button>
+        <button type="button" role="radio" data-v="pct" aria-checked="true"><span data-lang="tr">GSYH’ye oran (%)</span><span data-lang="en">% of GDP</span></button>
+        <button type="button" role="radio" data-v="usd" aria-checked="false"><span data-lang="tr">Milyar USD</span><span data-lang="en">USD billion</span></button>
       </div>
       <div class="seg seg-sm" role="radiogroup" id="mkFreq" aria-label="Sıklık / Frequency">
-        <button type="button" role="radio" data-v="q" aria-checked="true"><span data-lang="tr">Son 12 ay (çeyreklik)</span><span data-lang="en">Last 12 months (quarterly)</span></button>
+        <button type="button" role="radio" data-v="q" aria-checked="true"><span data-lang="tr">Son dört çeyrek</span><span data-lang="en">Rolling four quarters</span></button>
         <button type="button" role="radio" data-v="ann" aria-checked="false"><span data-lang="tr">Yıllık</span><span data-lang="en">Annual</span></button>
       </div>
     </div>
     <div class="chart chart-half" id="mkCa"></div>
-    <p class="chart-note"><span data-lang="tr">Çubuklar doğrudan yatırım, portföy, diğer yatırım, rezerv kullanımı ve denkleştirme kalemlerinin net katkısını gösterir. Çizgide pozitif değer cari açık, rezerv çubuğunda pozitif değer finansman için rezerv kullanımıdır. Çeyreklik görünüm, IMF ödemeler dengesinin son dört çeyreğini aynı dört çeyreğin dolar cinsinden nominal GSYH’sine oranlar. Dört çeyreğin GSYH’si tam değilse oran gösterilmez. “Değer” seçeneği aynı kalemleri milyar dolar olarak gösterir; yıllık görünümde kaynak Dünya Bankası’dır. Bu görünümde türevler diğer yatırıma, sermaye hesabı net hata ve noksana eklenir.</span><span data-lang="en">The bars show net contributions from direct investment, portfolio investment, other investment, reserve use and balancing items. A positive line value denotes a current-account deficit. A positive reserve bar denotes reserve use. The quarterly view divides four quarters of IMF balance-of-payments data by nominal GDP in dollars over the same four quarters. If GDP is missing for any of those quarters, no ratio is shown. The “Value” option shows the same items in USD billions; the annual view uses World Bank data. It groups derivatives with other investment and the capital account with errors and omissions.</span></p>
+    <p class="chart-note"><span data-lang="tr">Çizgide pozitif değer cari açığı, rezerv sütununda ise rezerv kullanımını gösterir. Son dört çeyreğin toplamı, aynı dönemin nominal GSYH’sine oranlanır. Dört çeyreğin verisi tam olmalıdır. Kaynaklar IMF (çeyreklik) ve Dünya Bankası (yıllık).</span><span data-lang="en">Positive values on the line indicate a current account deficit. Positive reserve bars indicate a drawdown. Each four-quarter total is divided by nominal GDP for the same four quarters. All four observations are required. Sources: IMF (quarterly) and World Bank (annual).</span></p>
   </section>
   <section class="block">
-    <h2><span class="num">4</span><span data-lang="tr">Büyüme ve ticaret hacmi</span><span data-lang="en">Growth and trade volumes</span></h2>
+    <h2><span class="num">4</span><span data-lang="tr">Reel büyüme ve dış ticaret</span><span data-lang="en">Real growth and trade</span></h2>
     <div class="chart chart-half" id="mkGrowth"></div>
-    <p class="chart-note"><span data-lang="tr">Çubuklar, harcama bileşenlerinin reel GSYH büyümesine katkısını yüzde puan olarak gösterir. Katkı, sabit fiyatlı bileşendeki yıllık değişimin önceki yılın reel GSYH’sine oranıdır. Stok değişimi, istatistiksel fark ve zincirleme hacim serilerindeki toplamsallık farkı, çubukların toplamıyla büyüme çizgisi arasındaki farkı açıklayabilir. Dünya Bankası hane tüketimini vermediği yıllarda (Uruguay 2016 ve öncesi, Arjantin 1993 ve öncesi) hane ve kamu tüketimi tek bir “toplam tüketim” çubuğunda gösterilir. Uruguay’da 2017’den itibaren hane tüketimi, toplam tüketimden kamu tüketimi düşülerek bulunur.</span><span data-lang="en">The bars show expenditure contributions to real GDP growth in percentage points. Each contribution is the annual change in the constant-price component divided by the previous year's real GDP. Inventory changes, the statistical discrepancy and non-additivity of chain-linked volumes can explain differences between the bars and the growth line. Where the World Bank gives no household consumption (Uruguay to 2016, Argentina to 1993), household and government consumption are shown as a single “total consumption” bar. For Uruguay from 2017, household consumption is total consumption less government consumption.</span></p>
+    <p class="chart-note"><span data-lang="tr">Sütunlar harcama kalemlerinin büyümeye katkısını yüzde puan olarak gösterir. Stok değişimleri, zincirleme hacim hesabı ve istatistiksel farklar toplamı etkileyebilir. Ayrım yoksa hanehalkı ve kamu tüketimi birlikte gösterilir.</span><span data-lang="en">Bars show contributions to real GDP growth in percentage points. Inventory changes, chain-linking and statistical discrepancies can affect the total. Household and government consumption appear together when the breakdown is unavailable.</span></p>
     <div class="chart chart-half" id="mkTrade" style="margin-top:12px"></div>
-    <p class="chart-note"><span data-lang="tr">İhracat ve ithalat hacmi, milli gelir hesaplarındaki sabit fiyatlı mal ve hizmet serilerinin yıllık değişimidir.</span><span data-lang="en">Export and import volumes are annual changes in constant-price exports and imports of goods and services from the national accounts.</span></p>
+    <p class="chart-note"><span data-lang="tr">Mal ve hizmet ihracatı ile ithalatının sabit fiyatlarla yıllık değişimi.</span><span data-lang="en">Annual growth in exports and imports of goods and services at constant prices.</span></p>
   </section>
   <section class="block">
-    <h2><span class="num">5</span><span data-lang="tr">Maliye</span><span data-lang="en">Fiscal policy</span></h2>
+    <h2><span class="num">5</span><span data-lang="tr">Kamu maliyesi</span><span data-lang="en">Public finances</span></h2>
     <div class="chart chart-half" id="mkFisc"></div>
-    <p class="chart-note"><span data-lang="tr">Faiz dışı denge, nominal faiz gideri ve brüt kamu borcu GSYH’ye oranla gösterilir. IMF Fiscal Monitor genel yönetimi kapsar. Bazı erken dönemlerde Dünya Bankası merkezi yönetim verileri veya IMF tarihsel borç serileri kullanılır. Brezilya’nın 1994–2000 maliye serisi, merkez bankasının konsolide kamu kesimi hesabına dayanır (Giambiagi, IPEA, 2002). Kaynak geçişleri kapsamdaki değişimleri de yansıtabilir.</span><span data-lang="en">Primary balance, nominal interest expense and gross public debt are shown as shares of GDP. The IMF Fiscal Monitor covers general government. Some earlier periods use World Bank central government figures or IMF historical debt series. Brazil's 1994–2000 fiscal data use the central bank's consolidated public sector accounts (Giambiagi, IPEA, 2002). Source changes can also reflect changes in coverage.</span></p>
+    <p class="chart-note"><span data-lang="tr">Faiz dışı denge, faiz giderleri ve brüt kamu borcu GSYH’ye oranlanır. IMF Fiscal Monitor genel yönetimi kapsar. Önceki yıllarda kapsam kaynağa göre değişir. Brezilya’da 1994–2000 verileri konsolide kamu kesimine aittir (Giambiagi, IPEA, 2002).</span><span data-lang="en">Primary balance, interest expense and gross public debt as shares of GDP. IMF Fiscal Monitor covers general government. Earlier coverage varies by source. Brazil’s 1994–2000 figures cover the consolidated public sector (Giambiagi, IPEA, 2002).</span></p>
   </section>
   <section class="block">
-    <h2><span class="num">6</span><span data-lang="tr">Kredi, bankaların dış borcu ve yabancı tahvil yatırımcısı</span><span data-lang="en">Credit, banks' external debt and foreign bond investors</span></h2>
+    <h2><span class="num">6</span><span data-lang="tr">Kredi, dış finansman ve yabancı yatırımcılar</span><span data-lang="en">Credit, external funding and foreign investors</span></h2>
     <div class="chart chart-half" id="mkCredit"></div>
     <div class="chart chart-half" id="mkBank" style="margin-top:12px"></div>
-    <p class="chart-note"><span data-lang="tr">Reel kredi büyümesi, finansal olmayan özel kesime verilen yerel para cinsinden kredinin TÜFE’ye göre düzeltilmiş yıllık değişimidir (BIS). Uruguay’da Dünya Bankası’nın özel kredi/GSYH oranı kullanılır. Bankacılık grafiği, BIS’e raporlayan bankaların ülkedeki bankalardan sınır ötesi alacaklarını gösterir.</span><span data-lang="en">Real credit growth is the annual change in local-currency credit to the private non-financial sector, deflated by CPI (BIS). Uruguay uses the World Bank's private-credit-to-GDP series. The banking chart shows BIS-reporting banks' cross-border claims on banks in the country.</span></p>
+    <p class="chart-note"><span data-lang="tr">Reel kredi büyümesi, finansal olmayan özel sektöre verilen kredilerin enflasyondan arındırılmış yıllık değişimidir. Uruguay için kredi/GSYH oranı kullanılır. Bankacılık serisi, BIS’e raporlayan bankaların yerleşik bankalardan sınır ötesi alacaklarını gösterir.</span><span data-lang="en">Real credit growth is the annual change in credit to the private non-financial sector, adjusted for inflation. Uruguay uses credit as a share of GDP. The banking series shows BIS reporting banks’ cross-border claims on resident banks.</span></p>
     <div class="chart chart-half" id="mkFgn" style="margin-top:12px"></div>
-    <p class="chart-note"><span data-lang="tr">Yabancı tahvil stoku ve yatırımcı payları IMF’nin kamu borcu yatırımcı tabanı verisindendir. Çubuklar, yabancıların yerel para cinsi merkezi yönetim tahvili stokundaki kur etkisinden arındırılmış çeyreklik değişimi gösterir. Tahvil fiyatı etkisi kaldığı için bu ölçü net alımların yaklaşık göstergesidir.</span><span data-lang="en">Foreign bond holdings and investor shares come from the IMF Sovereign Debt Investor Base. Bars show the quarterly change in foreign holdings of local-currency central government bonds net of FX valuation. Bond price changes remain in the series, so it approximates net purchases.</span></p>
+    <p class="chart-note"><span data-lang="tr">Sütunlar, yabancıların elindeki yerel para cinsinden devlet tahvillerinin değerindeki çeyreklik değişimi gösterir. Kur etkisi çıkarılır. Fiyat hareketleri net alım tahminini etkileyebilir. Kaynak IMF.</span><span data-lang="en">Bars show quarterly changes in foreign holdings of local-currency government bonds, adjusted for exchange rates. Bond price movements still affect estimated net purchases. Source: IMF.</span></p>
   </section>
   <section class="block">
-    <h2><span class="num">7</span><span data-lang="tr">Programlar: giriş ve çıkış</span><span data-lang="en">Programs: entry and exit</span></h2>
-    <h3><span data-lang="tr">Çıkıştan sonra enflasyon, büyüme ve rezervler</span><span data-lang="en">Inflation, growth and reserves after exit</span></h3>
+    <h2><span class="num">7</span><span data-lang="tr">Program başlangıcı ve çıkış</span><span data-lang="en">Program entry and exit</span></h2>
+    <h3><span data-lang="tr">Çıkış sonrası enflasyon, büyüme ve rezervler</span><span data-lang="en">Inflation, growth and reserves after exit</span></h3>
     <div class="table-wrap"><table class="data mk-table" id="mkExit"></table></div>
     <p class="chart-note" id="mkExitLag"></p>
-    <p class="chart-note"><span data-lang="tr">Referans sütunları, çıkış gününden önce yayımlanmış son değerleri gösterir; kullanılan dönem hücrenin altında yer alır. +6, +12 ve +24 ay sütunları ilgili ayda gerçekleşen değerlerdir. TÜFE yıllık değişim, rezerv değişimi altın hariç rezervlerin referans değere göre farkıdır. Reel GSYH çeyreklik yıllık büyümedir; <sup>y</sup> işareti çeyreklik veri yerine o yılın büyümesinin kullanıldığını belirtir. Veri henüz yoksa hücrede "henüz gözlenmedi" yazar.</span><span data-lang="en">Reference columns show the last values published before the exit day; the period used appears below each cell. The +6, +12 and +24-month columns are the values realised in that month. CPI is the year-on-year change; the reserve change is the change in reserves excluding gold against the reference value. Real GDP is year-on-year quarterly growth; <sup>y</sup> marks the use of that year's growth where quarterly data are missing. Cells read "not yet observed" where data do not exist yet.</span></p>
-    <h3><span data-lang="tr">Giriş, program ortalaması ve çıkış yılı</span><span data-lang="en">Entry, program average and exit year</span></h3>
+    <p class="chart-note"><span data-lang="tr">Enflasyon ve reel GSYH büyümesi yıllık değişimdir. <sup>y</sup> yıllık GSYH verisini belirtir. Rezerv değişimi, altın hariç rezervlerin çıkış öncesi referans değerden farkıdır.</span><span data-lang="en">Inflation and real GDP growth are year-on-year rates. <sup>y</sup> marks annual GDP data. The change in reserves excludes gold and uses the pre-exit level as the baseline.</span></p>
+    <h3><span data-lang="tr">Program boyunca rezervler</span><span data-lang="en">Reserves during the program</span></h3>
+    <div class="table-wrap"><table class="data mk-table" id="mkResT"></table></div>
+    <p class="chart-note" id="mkResLag"></p>
+    <p class="chart-note"><span data-lang="tr">Rezervler brüttür ve altın hariçtir. Yalnızca geniş para oranı altını içerir. Swap ve vadeli işlem yükümlülükleri düşülmemiştir. Dünya Bankası İsrail’in kısa vadeli dış borcunu yayımlamaz. BIS serisi 1983’ün son çeyreğinde başlar. İki borç ölçüsünün kapsamı farklıdır.</span><span data-lang="en">Reserves are gross and exclude gold. Only the broad money ratio includes it. Swap and forward liabilities are not deducted. The World Bank does not publish short-term external debt for Israel. The BIS series starts in 1983 Q4. The two debt measures differ in coverage.</span></p>
+    <h3><span data-lang="tr">Başlangıç, dönem ortalaması ve çıkış</span><span data-lang="en">Entry, period average and exit</span></h3>
     <div class="table-wrap"><table class="data mk-table" id="mkTable"></table></div>
     <p class="chart-note" id="mkTableLag"></p>
-    <p class="chart-note"><span data-lang="tr">Tablo, program başladığı gün yayımlanmış son yıllık değeri, program dönemini, bitiş yılını ve izleyen yılı özetler. Süren programlarda bitiş yılı sütunu son tamamlanmış yılı gösterir. Pozitif cari denge fazla anlamına gelir.</span><span data-lang="en">The table summarises the last annual value published on the program's start day, the program window, the exit year and the following year. For ongoing programs, the exit-year column shows the latest completed year. A positive current-account balance indicates a surplus.</span></p>
+    <p class="chart-note"><span data-lang="tr">Pozitif cari denge fazla anlamına gelir. Devam eden programlarda çıkış yılı yerine son tamamlanan yıl kullanılır.</span><span data-lang="en">A positive current account balance indicates a surplus. For ongoing programs, the latest full year replaces the exit year.</span></p>
   </section>
   <section class="block">
     <h2><span class="num">8</span><span id="mkSameTitle"></span></h2>
@@ -375,15 +421,15 @@
   <section class="block">
     <h2><span class="num">9</span><span data-lang="tr">Olay takvimi</span><span data-lang="en">Event calendar</span></h2>
     <div class="table-wrap"><table class="data" id="mkEvents"></table></div>
-    <p class="chart-note"><span data-lang="tr">Takvimde her olayın kaynağı yer alır. Tarihin ay düzeyinde bilindiği olaylar ay ve yıl ile gösterilir.</span><span data-lang="en">Each event includes a source. The calendar shows month-level dates where the day could not be verified.</span></p>
+    <p class="chart-note"><span data-lang="tr">Günü bilinmeyen olaylar ay ve yıl olarak gösterilir.</span><span data-lang="en">Dates show only the month and year when the exact day is unknown.</span></p>
   </section>
 </section>
 
 <!-- ── Pivot ──────────────────────────────────────────────────────────── -->
 <section class="tab-panel" id="tab-pivot" hidden>
   <p class="lead">
-    <span data-lang="tr">Sitedeki her göstergeyi istediğin para birimi için aynı grafikte üst üste koy: örneğin TRY carry getirisi ile Şili'nin reel efektif kuru, ya da Arjantin enflasyonu ile faizi. En fazla 10 seri, en fazla dört panelde, TradingView gibi: sürükleyerek kaydır, grafiğe tıklayıp tekerlekle yakınlaştır; imleçteki değerler her panelin sol üstünde. Serileri zamanda kaydırmak için satıra bir <b>hizalama ayı</b> gir: ilk hizalı satır referanstır, diğerleri onun üstüne taşınır (ör. TRY 2001-02 ve ILS 1973-10 → İsrail'in 1973'ü Türkiye'nin 2001'inin üstünde). ±1 ay/yıl düğmeleri kaydırmayı ince ayarlar; <b>Olay zamanı</b> ekseni her seriyi kendi hizalama ayından bu yana geçen ayla gösterir.</span>
-    <span data-lang="en">Put any indicator on the site, for any currency, on one chart: for example TRY carry return against Chile's real effective exchange rate, or Argentina's inflation against its interest rate. Up to 10 series in up to four panes, TradingView-style: drag to pan, click and scroll to zoom, and the values under the cursor show at each pane's top left. To slide series in time, give a row an <b>alignment month</b>: the first aligned row is the reference and the others are moved onto it (e.g. TRY 2001-02 and ILS 1973-10 → Israel's 1973 on top of Türkiye's 2001). The ±1 month/year buttons fine-tune the shift; the <b>Event time</b> axis shows each series in months since its own alignment month.</span>
+    <span data-lang="tr">Dört panelde en fazla 10 seriyi karşılaştırabilirsiniz. Farklı dönemleri karşılaştırmak için her serinin <b>hizalama ayını</b> seçin. <b>Olay zamanı</b> bu ayı sıfır kabul eder.</span>
+    <span data-lang="en">Compare up to 10 series across four panels. To compare different periods, choose an <b>alignment month</b> for each series. <b>Event time</b> sets that month to zero.</span>
   </p>
   <div id="pvRows" class="pv-rows"></div>
   <div class="toolbar pv-tools">
@@ -397,7 +443,7 @@
       <input type="number" id="pvEvFrom" value="" step="1" aria-label="Pencere başı (ay) / Window start (months)"> …
       <input type="number" id="pvEvTo" value="" step="1" aria-label="Pencere sonu (ay) / Window end (months)"> <span data-lang="tr">ay</span><span data-lang="en">months</span></span>
     <span id="pvScales" class="pv-scales"></span>
-    <span id="pvBaseBox" class="pv-ev" hidden><span data-lang="tr">% ölçeğinde baz ayı</span><span data-lang="en">Base month for % scale</span>
+    <span id="pvBaseBox" class="pv-ev" hidden><span data-lang="tr">Yüzde değişim için baz ayı</span><span data-lang="en">Base month for percentage changes</span>
       <input type="month" id="pvBase" aria-label="Baz ayı / Base month"><input type="number" id="pvBaseEv" step="1" placeholder="0" aria-label="Baz ayı, olay zamanı / Base month, event time" style="width:5em">
       <button type="button" class="mini" id="pvBaseX"><span data-lang="tr">ilk değer</span><span data-lang="en">first value</span></button></span>
     <span class="seg seg-sm pv-range" id="pvRange" aria-label="Aralık / Range">
@@ -412,33 +458,55 @@
 <!-- ── Programlar ─────────────────────────────────────────────────────── -->
 <section class="tab-panel" id="tab-programlar" hidden>
   <h2 class="section-title" id="cumTitle"></h2>
-  <div class="pv-prog-ctl">
-    <label class="pv-al-l"><span data-lang="tr">Gösterge</span><span data-lang="en">Metric</span> <select id="pcM"></select></label>
-    <button type="button" class="mini" id="pcAll"><span data-lang="tr">Hepsi</span><span data-lang="en">All</span></button>
-    <button type="button" class="mini" id="pcNone"><span data-lang="tr">Hiçbiri</span><span data-lang="en">None</span></button>
-    <span class="pv-al-l"><span data-lang="tr">Gösterim</span><span data-lang="en">Display</span></span>
-    <div class="seg seg-sm" role="radiogroup" id="pcTr" aria-label="Gösterim / Display">
-      <button type="button" role="radio" data-v="raw" aria-checked="true"><span data-lang="tr">Değer</span><span data-lang="en">Value</span></button>
-      <button type="button" role="radio" data-v="idx" aria-checked="false"><span data-lang="tr">t0 = 100</span><span data-lang="en">t0 = 100</span></button>
-      <button type="button" role="radio" data-v="pct" aria-checked="false"><span data-lang="tr">t0'a göre %</span><span data-lang="en">% vs t0</span></button>
-      <button type="button" role="radio" data-v="diff" aria-checked="false"><span data-lang="tr">t0'a göre fark</span><span data-lang="en">Change vs t0</span></button>
+  <div class="pc-cats" role="radiogroup" id="pcCat" aria-label="Kategori / Category"></div>
+  <div class="pc-ctl">
+    <div class="ctl"><span class="ctl-label"><span data-lang="tr">Gösterge</span><span data-lang="en">Metric</span></span>
+      <select id="pcM" aria-label="Gösterge / Metric"></select>
     </div>
-    <span class="pv-al-l"><span data-lang="tr">Bitiş</span><span data-lang="en">End</span></span>
-    <div class="seg seg-sm" role="radiogroup" id="pcAfter" aria-label="Çizginin bitişi / Line end">
-      <button type="button" role="radio" data-v="0" aria-checked="true"><span data-lang="tr">Çıkışta</span><span data-lang="en">At exit</span></button>
-      <button type="button" role="radio" data-v="12" aria-checked="false"><span data-lang="tr">Çıkış +12 ay</span><span data-lang="en">Exit +12 m</span></button>
-      <button type="button" role="radio" data-v="24" aria-checked="false"><span data-lang="tr">Çıkış +24 ay</span><span data-lang="en">Exit +24 m</span></button>
+    <div class="ctl"><span class="ctl-label"><span data-lang="tr">Gösterim</span><span data-lang="en">Display</span></span>
+      <div class="seg seg-sm" role="radiogroup" id="pcTr" aria-label="Gösterim / Display">
+        <button type="button" role="radio" data-v="raw" aria-checked="true"><span data-lang="tr">Değer</span><span data-lang="en">Value</span></button>
+        <button type="button" role="radio" data-v="idx" aria-checked="false"><span data-lang="tr">t0 = 100</span><span data-lang="en">t0 = 100</span></button>
+        <button type="button" role="radio" data-v="pct" aria-checked="false"><span data-lang="tr">Başlangıca göre %</span><span data-lang="en">% change from start</span></button>
+        <button type="button" role="radio" data-v="diff" aria-checked="false"><span data-lang="tr">Başlangıca göre fark</span><span data-lang="en">Change from start</span></button>
+      </div>
     </div>
-    <span class="pv-al-l"><span data-lang="tr">Ölçek</span><span data-lang="en">Scale</span></span>
-    <div class="seg seg-sm" role="radiogroup" id="pcScale" aria-label="Ölçek / Scale">
-      <button type="button" role="radio" data-v="auto" aria-checked="true"><span data-lang="tr">Oto</span><span data-lang="en">Auto</span></button>
-      <button type="button" role="radio" data-v="lin" aria-checked="false"><span data-lang="tr">Doğrusal</span><span data-lang="en">Linear</span></button>
-      <button type="button" role="radio" data-v="log" aria-checked="false">Log</button>
+    <div class="ctl"><span class="ctl-label"><span data-lang="tr">Bitiş</span><span data-lang="en">End</span></span>
+      <div class="seg seg-sm" role="radiogroup" id="pcAfter" aria-label="Çizginin bitişi / Line end">
+        <button type="button" role="radio" data-v="0" aria-checked="true"><span data-lang="tr">Çıkışta</span><span data-lang="en">At exit</span></button>
+        <button type="button" role="radio" data-v="12" aria-checked="false"><span data-lang="tr">Çıkış +12 ay</span><span data-lang="en">Exit +12 m</span></button>
+        <button type="button" role="radio" data-v="24" aria-checked="false"><span data-lang="tr">Çıkış +24 ay</span><span data-lang="en">Exit +24 m</span></button>
+      </div>
+    </div>
+    <div class="ctl"><span class="ctl-label"><span data-lang="tr">Ölçek</span><span data-lang="en">Scale</span></span>
+      <div class="seg seg-sm" role="radiogroup" id="pcScale" aria-label="Ölçek / Scale">
+        <button type="button" role="radio" data-v="auto" aria-checked="true"><span data-lang="tr">Oto</span><span data-lang="en">Auto</span></button>
+        <button type="button" role="radio" data-v="lin" aria-checked="false"><span data-lang="tr">Doğrusal</span><span data-lang="en">Linear</span></button>
+        <button type="button" role="radio" data-v="log" aria-checked="false">Log</button>
+      </div>
     </div>
   </div>
-  <div id="pcList" class="pv-prog-list" style="margin-bottom:8px"></div>
+  <div class="pc-progs">
+    <button type="button" class="mini" id="pcAll"><span data-lang="tr">Hepsi</span><span data-lang="en">All</span></button>
+    <button type="button" class="mini" id="pcNone"><span data-lang="tr">Hiçbiri</span><span data-lang="en">None</span></button>
+    <div id="pcList" class="pv-prog-list"></div>
+  </div>
   <div class="chart chart-main" id="cumChart"></div>
   <p class="chart-note" id="cumNote"></p>
+  <h2 class="section-title"><span data-lang="tr">Program başlangıcında REER düzeyi</span><span data-lang="en">REER level at program start</span></h2>
+  <div class="pc-ctl">
+    <div class="ctl"><span class="ctl-label">Trend</span>
+      <div class="seg seg-sm" role="radiogroup" id="rgT" aria-label="REER trendi / REER trend">
+        <button type="button" role="radio" data-v="gap5" aria-checked="false"><span data-lang="tr">5 yıllık ortalama</span><span data-lang="en">5-year average</span></button>
+        <button type="button" role="radio" data-v="gap10" aria-checked="true"><span data-lang="tr">10 yıllık ortalama</span><span data-lang="en">10-year average</span></button>
+        <button type="button" role="radio" data-v="gapHP" aria-checked="false"><span data-lang="tr">Tek taraflı HP</span><span data-lang="en">One-sided HP</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="chart" id="rgChart"></div>
+  <p class="chart-note"><span data-lang="tr">Boş daire başlangıç ayını, dolu işaret çıkıştan önceki ayı gösterir (✖ krizle çıkış, ● düzenli çıkış, ◆ devam ediyor). Her iki değer de başlangıçtaki trende göredir. Sıfırın solundan başlayan bir reel değerlenme önceki ucuzluğu telafi edebilir. Sıfırdan başlayan aynı değerlenme ise kuru tarihsel ortalamasının üzerine taşır.</span><span data-lang="en">The hollow circle marks the start month and the filled marker the month before exit (✖ crisis exit, ● orderly exit, ◆ ongoing). Both are measured against the trend at the start. Real appreciation that begins left of zero may only offset earlier cheapness. The same appreciation from zero moves the currency above its historical average.</span> <span id="rgMiss"></span></p>
+  <div class="table-wrap"><table class="data mk-table" id="rgTable"></table></div>
+  <p class="chart-note"><span data-lang="tr"><b>Trendden sapma, denge kurundan sapma değildir.</b> Trend yalnızca serinin kendi geçmişine dayanır ve her ay o tarihe kadarki verilerle hesaplanır. Yüzdelik, daha düşük REER görülen geçmiş ayların payıdır. REER’den önceki yıllarda TÜFE bazlı reel kur kullanılır. Çoklu kur dönemlerinde resmî kur gerçek maliyeti yansıtmayabilir.</span><span data-lang="en"><b>A deviation from trend is not a deviation from equilibrium.</b> The trend reflects only the series’ own history and uses data available up to each month. The percentile is the share of past months with a lower REER. A CPI-based real exchange rate covers the years before the REER begins. Official rates may not reflect actual costs under multiple exchange rates.</span></p>
   <h2 class="section-title" id="progTitle"></h2>
   <div class="table-wrap"><table class="data prog-table" id="progTable"></table></div>
   <p class="chart-note" id="progTableNote"></p>
@@ -447,84 +515,92 @@
 <!-- ── Veri ve yöntem ─────────────────────────────────────────────────── -->
 <section class="tab-panel prose" id="tab-yontem" hidden>
   <div data-lang="tr">
-    <h2>Yöntem</h2>
-    <h3>Kur riski korunmamış carry trade</h3>
-    <p>Açılışta bir birim fonlama para birimi borçlanılır ve hedef para birimine çevrilir. Hedef para birimindeki faiz ve fonlama maliyeti vade boyunca birikir. Kapanışta hedef para bakiyesi fonlama para birimine çevrilir ve birikmiş borç düşülür. Sonuç, başlangıçta borçlanılan tutara oranlanan brüt kâr veya zarardır. Fonlama faizi ve seçilen borçlanma marjı hesaba dahildir. Vergi, kur makası ve diğer işlem maliyetleri kapsam dışındadır.</p>
+    <h2>Hesaplama yöntemi</h2>
+    <h3>Kur riskine açık carry trade</h3>
+    <p>Borç alınan döviz hedef para birimine çevrilir ve faize yatırılır. Kapanış kuru önceden sabitlenmez. Vade sonunda bakiye kapanış kurundan fonlama para birimine çevrilir. Anapara ve faiz borcu düşüldükten sonra kalan kâr veya zarar, başlangıçtaki borç tutarına bölünür.</p>
     <pre>R = [S(t₀) / S(t₁)] × G<sub>C</sub> − G<sub>F</sub></pre>
-    <p><i>S</i>, bir birim fonlama para birimi başına hedef para birimi miktarıdır. <i>G<sub>C</sub></i> hedef para birimindeki birikim katsayısı, <i>G<sub>F</sub></i> borcun birikim katsayısıdır. Kapanış, seçilen takvim günü vadesinde veya sonrasındaki ilk uygun kur gözleminde gerçekleşir. Yıllıklandırılmış gösterim için gerçekleşen gün sayısı <i>n</i> kullanılır ve <code>(1 + R)^(365/n) − 1</code> hesaplanır. Çok kısa vadelerin yıllıklandırılması uç değerleri büyütebilir.</p>
+    <p><i>S</i> bir birim fonlama parası karşılığındaki hedef para miktarıdır. <i>G<sub>C</sub></i> yatırımın, <i>G<sub>F</sub></i> marj dâhil borcun birikim katsayısıdır. Vade gününde kur yoksa ilk izleyen kur kullanılır. Gerçekleşen vade <i>n</i> gün ise yıllıklandırılmış getiri <code>(1 + R)^(365/n) − 1</code> olur. Yıllıklandırma kısa vadeli getirileri büyütebilir.</p>
 
-    <h3>Faiz ve kur gözlemleri</h3>
-    <p>Her takvim günü için o aya ait yıllık faiz kotasyonu kullanılır. Basit yıllık kotasyonda günlük katsayı <code>1 + r/(100 × B)</code>, efektif yıllık kotasyonda <code>(1 + r/100)^(1/365)</code> değeridir. <i>r</i> yıllık yüzde faiz, <i>B</i> gün sayımı esasıdır. Model USD, EUR, CHF, FRF ve NLG için 360, diğer para birimleri için 365 kullanır.</p>
-    <p>Varsayılan ayarda Brezilya Selic serisi, Mart 1991 dahil Arjantin para piyasası serisi, İsrail hazine bonosu vekili ve Uruguay mevduat faizi vekili efektif yıllık kabul edilir. Modelin diğer seriler için varsayımı basit yıllık kotasyondur. Vade boyunca geçerli faiz gözlemi gerekir. Vekil faiz kullanılan bölümler kesikli çizgiyle işaretlenir.</p>
-    <p>Aylık kur görünümü ayın son günlük gözlemini kullanır. Günlük serinin başlamasından önce BIS aylık ortalaması varsa gözlem ay sonu tarihine yerleştirilir ve kaynağı belirtilir. Aylık ortalama, ay sonunda işlem yapılabilecek kur için yaklaşık bir değerdir. Farklı tarihlerdeki kur sıçramalarını ve gün içi hareketleri yumuşatabilir.</p>
+    <h3>Faiz ve kur verileri</h3>
+    <p>Aynı ayın tüm günlerinde o ayın yıllık faizi (<i>r</i>, %) geçerlidir. Günlük birikim katsayısı basit faizde <code>1 + r/(100 × B)</code>, efektif faizde <code>(1 + r/100)^(1/365)</code> olur. <i>B</i> USD, EUR, CHF, FRF ve NLG için 360, diğer para birimleri için 365’tir.</p>
+    <p>Model, Selic’i, Mart 1991’e kadar (dâhil) Arjantin para piyasası faizini ve İsrail hazine bonosu ile Uruguay mevduat vekil serilerini efektif yıllık faiz kabul eder. Diğer serilerde varsayılan faiz basittir. Getiri hesabı için vade boyunca faiz verisi gerekir.</p>
+    <p>Aylık kur, ayın son günlük kur gözlemidir. Daha eski dönemlerde BIS aylık ortalaması kullanılabilir. Bu ortalama ay içindeki kur sıçramalarını gizleyebilir.</p>
 
-    <h3>Faiz farkı ve kur oynaklığı<span data-cdi hidden> ve CDI</span></h3>
+    <h3>Faiz farkı ve kur oynaklığı<span data-cdi hidden> (CDI)</span></h3>
     <ul>
-      <li><strong>Carry:</strong> Hedef para biriminin faizi ile marj dahil fonlama faizi arasındaki farktır. İki faiz 365 gün esaslı sürekli bileşik orana çevrilir. Yıllık oran <i>r</i> ondalık biçimde yazıldığında dönüşüm basit yıllık için <code>365 × ln(1 + r/B)</code>, efektif yıllık için <code>ln(1 + r)</code> şeklindedir.</li>
-      <li><strong>Carry/oynaklık oranı (CVR):</strong> Yıllıklandırılmış faiz farkının, logaritmik kur değişimlerinden hesaplanan yıllıklandırılmış oynaklığa oranıdır. Hesap ayın son kur gözleminde yapılır. Aylık kurda oynaklık penceresi en az bir yıldır. Yıllıklandırılmış oynaklık %0,5’in altındaysa oran boş bırakılır.</li>
-      <li><strong>EM emsallerine göre faiz primi:</strong> Hedefin carry’sinden geçerli emsallerin eşit ağırlıklı ortalaması çıkarılır. Hedef para birimi kendi karşılaştırmasına girmez. Ortak fonlama maliyeti farkta sadeleşir. Sepetin bileşimi, eksik faiz verisine göre aylar arasında değişebilir.</li>
-      <li><strong>Oynaklık sıkışması:</strong> <code>(1 − σ₃₀ / σ₂₅₂) × 100</code>. Örneğin %80, son 30 gözlemdeki oynaklığın son 252 gözlemdekinden %80 düşük olduğunu gösterir. Bu ölçü için yeterli sıklıkta günlük kur gerekir.</li>
-      <li data-cdi hidden><strong>Carry Divergence Index (CDI):</strong> Carry, kur oynaklığı ve EM primi, her para biriminin kendi geçmişindeki yüzdelik sırasına göre 0–100 aralığına çevrilir. Düşük oynaklık daha yüksek bileşen skoru alır. Varsayılan endeks, carry, oynaklık ve prim için sırasıyla %25, %50 ve %25 ağırlıklı geometrik ortalamadır. Skor ve 80/90 eşikleri tarihsel ayrışmayı özetler. Yetersiz gözlemde skor boş kalır.</li>
+      <li><strong>Faiz farkı (carry)</strong> hedef faizden marj dâhil fonlama faizinin çıkarılmasıyla bulunur. Yıllık oran <i>r</i> ondalık biçimdeyken sürekli bileşik karşılığı basit faizde <code>365 × ln(1 + r/B)</code>, efektif faizde <code>ln(1 + r)</code> olur.</li>
+      <li><strong>CVR</strong> yıllık faiz farkının yıllıklandırılmış kur oynaklığına oranıdır. Ayın son gözleminde hesaplanır. Aylık kurlarda en az bir yıllık dönem kullanılır. Oynaklık %0,5’in altındaysa oran gösterilmez.</li>
+      <li><strong>Emsallere göre faiz farkı</strong> hedef faiz ile verisi olan diğer para birimlerinin eşit ağırlıklı ortalama faizi arasındaki farktır. Sepet aydan aya değişebilir. Ortak fonlama maliyeti sonucu etkilemez.</li>
+      <li><strong>Oynaklık sıkışması</strong> günlük kur verilerinde <code>(1 − σ₃₀ / σ₂₅₂) × 100</code> olarak hesaplanır. Pozitif değer, son 30 gözlemdeki oynaklığın 252 gözlemli döneme göre daha düşük olduğunu gösterir.</li>
+      <li><strong>CVR ayrıştırması</strong> <code>Δln CVR = Δln(faiz farkı) − Δln(kur oynaklığı)</code> eşitliğine dayanır. Faiz farkının pozitif olduğu aylarda hesaplanır.</li>
+      <li><strong>Kur piyasası baskısı (EMP)</strong> <code>Δln S / σ(Δln S) − Δln R / σ(Δln R)</code> olarak hesaplanır. <i>S</i> ay sonu USD kuru, <i>R</i> altın hariç rezervlerdir. Standart sapmalar önceki 36 aya dayanır ve cari ayı içermez. Grafik ve tablolarda üç aylık ortalama kullanılır.</li>
+      <li><strong>REER sapması</strong> <code>(REER / trend − 1) × 100</code> olarak hesaplanır. Trend, son 60 veya 120 ayın geometrik ortalaması ya da tek taraflı HP filtresidir (log REER, λ = 129.600).</li>
+      <li data-cdi hidden><strong>CDI</strong> faiz farkı, kur oynaklığı ve emsal priminin tarihsel yüzdelik sıralarını kullanır. Düşük oynaklık skoru yükseltir. Varsayılan geometrik ortalamada ağırlıklar sırasıyla %25, %50 ve %25’tir. Eşikler 80 ve 90’dır.</li>
     </ul>
-    <p data-cdi hidden>CDI grafiği ilgili ayın faiz girdisini kullanır. Sonraki kur hareketi tablosunda bir önceki ayın faizleri ve EM primi, yayın gecikmesine yaklaşık bir düzeltme olarak kullanılır. Tablodaki günlük başlangıçlar ve ileriye dönük pencereler örtüşür.</p>
+    <p data-cdi hidden>CDI grafiğinde cari ayın, ileriye dönük kur tablosunda önceki ayın faizleri kullanılır. Günlük başlangıçların vadeleri örtüşebilir.</p>
 
-    <h3>Başa baş kur ve kuyruk riski</h3>
-    <p>Başa baş kur artışı <code>G<sub>C</sub>/G<sub>F</sub> − 1</code> ile hesaplanır. Değişim, bir birim fonlama para birimi başına düşen hedef para birimi miktarı üzerinden ölçülür. Kur artışı bu eşiği aşarsa vade sonunda zarar oluşur. Hesap, vade boyunca gerçekleşen faiz birikimine dayanır.</p>
-    <p>Tarihsel VaR eşiği, tamamlanmış pozisyon getirilerinin alt %5’lik diliminin sınırıdır. Beklenen kayıp (ES), bu dilimdeki getirilerin ortalamasıdır. İki değer de getiri işaretiyle gösterilir. Vade içi en kötü kâr/zarar (MAE), açılıştan sonra gözlenen en düşük ara sonucu ölçer.</p>
+    <h3>Başa baş noktası ve kuyruk riski</h3>
+    <p>Başa baş kur değişimi <code>G<sub>C</sub>/G<sub>F</sub> − 1</code> olarak hesaplanır. Kur artışı bu eşiği aşarsa işlem zarar eder. Eşik, vade boyunca gerçekleşen faizlere dayanır.</p>
+    <p>Tamamlanan işlemlerin en düşük %5’lik getiri diliminde üst sınır VaR, ortalama ES’dir. İkisi de getiri işaretiyle gösterilir. MAE, açılıştan kapanışa kadar görülen en büyük zarardır. Zarar oluşmazsa sıfırdır.</p>
 
-    <h3>Program başlangıcı ve çıkış</h3>
-    <p>Program tarihleri, her vakada seçilen tarihsel dönüm noktalarına dayanır. İlk devalüasyon, kur bandının kaldırılması ve yeni para politikası rejimine geçiş için Olay takvimindeki ayrı tarihlere bakılabilir. Güncel Türkiye, yönetilen kur hareketlerinin gözlendiği bir karşılaştırma vakası olarak yer alır.</p>
-    <p>Program tablosu, program içinde açılan pozisyonları hedef vadenin program bitişinden önce veya sonra gelmesine göre gruplar. Tarihsel getiri, uygun kapanış kuru bulunan işlemlerden hesaplanır. Kümülatif endeks, ay sonlarında yenilenen birer aylık pozisyonları bileşik olarak izler ve 100’den başlar.</p>
-    <p>Tarihsel karşılaştırmalarda makro değerler, referans tarihinde yayımlanmış son gözlemdir. Yayın gecikmesi seri bazında varsayılır: TÜFE 20, rezerv ve reel efektif kur 30, çeyreklik GSYH ve ödemeler dengesi 90, yıllık veriler 180 gün. Tarihsel yayın tarihleri ve gerçek zamanlı veri sürümleri bulunmadığından son revize değerler kullanılır; varsayım Makro sekmesinden kapatılabilir veya iki katına çıkarılabilir. Son dört çeyreğin cari dengesi ve finansman kalemleri, aynı dört çeyreğin nominal GSYH’sine oranlanır. Güncel Türkiye, tarihsel programların başlangıçtan aynı sayıda ay sonraki durumuyla karşılaştırılır. Sonucu veri dönemini aşan getiriler “henüz gözlenmedi” olarak gösterilir.</p>
+    <h3>Program karşılaştırmaları</h3>
+    <p>Başlangıç ve çıkış tarihleri programlara özgü dönüm noktalarıdır. Devalüasyon, bant değişikliği ve rejim geçişleri olay takviminde ayrı gösterilir. Türkiye’nin 2023 programı karşılaştırma amacıyla yer alır.</p>
+    <p>Tablo, program içinde açılan işlemleri hedef vadenin çıkışı aşıp aşmamasına göre ayırır. Getiri için kapanış kuru gerekir. Kümülatif endeks 100’den başlar ve ay sonunda yenilenen bir aylık işlemlerin bileşik getirisini izler.</p>
+    <p>Model, revize edilmiş verileri tahmini yayımlanma gecikmeleriyle kullanır. Varsayılan süre TÜFE için 20, rezervler ve REER için 30, çeyreklik GSYH ve ödemeler dengesi için 90, yıllık veriler için 180 gündür. Makro sekmesinde bu süreler değiştirilebilir.</p>
 
-    <h2>Veri kaynakları ve kapsam</h2>
+    <h2>Veri kaynakları</h2>
     <ul>
-      <li><strong>Faiz ve enflasyon:</strong> Tarihsel para piyasası serileri, IMF IFS ve MFS_IR, OECD ve ulusal merkez bankası verilerinden derlenmiştir. Bazı dönemlerde mevduat, hazine bonosu, refinansman veya gecelik faiz vekilleri kullanılır. Türkiye’nin 2002 sonrası faiz serisi TCMB’nin gecelik borçlanma faizidir. 12 aylık TÜFE değişimi IMF CPI ve tarihsel IMF IFS serilerinden hesaplanır. EUR karşılaştırmasında Almanya TÜFE’si kullanılır.</li>
-      <li><strong>Döviz kuru:</strong> BIS WS_XRU referans kurları USD karşısındadır. Diğer çapraz kurlar ortak tarihteki iki USD kotasyonundan hesaplanır. EUR serisi 1999 öncesinde DEM üzerinden, sabit 1,95583 dönüşüm oranıyla geriye uzatılır. Bazı tarihsel rejimlerde seçili ilan edilmiş parite ve bantlar ayrıca gösterilir.</li>
-      <li><strong>Reel efektif döviz kuru (REK):</strong> BIS geniş sepeti temel seridir. Erken dönemlerde IMF REK serisi veya Türkiye, Endonezya ve Hindistan için TÜFE’ye dayalı ikili reel kur kullanılır. Endeksin yükselmesi reel değerlenmeyi gösterir.</li>
-      <li><strong>Rezervler ve dış finansman:</strong> İthalat karşılama süresi, altın hariç rezervlerin son 12 ayın ortalama aylık mal ithalatına oranıdır. Makro sekmesindeki dış borç serilerinde orijinal vade ve kalan vade ayrı tanımlardır. Cari dengenin çeyreklik görünümü dört çeyreğin toplamını takvim yılı nominal GSYH’sine oranlar. Cari yılın GSYH’si eksikse bir önceki yıl kullanılır.</li>
+      <li><strong>Faiz ve enflasyon.</strong> Kaynaklar IMF, OECD ve merkez bankalarıdır. Piyasa faizi eksikse mevduat, bono, refinansman veya gecelik faiz kullanılabilir. Türkiye için 2002 sonrasında TCMB gecelik borçlanma faizi, EUR enflasyonu için Almanya TÜFE’si kullanılır.</li>
+      <li><strong>Döviz kurları.</strong> Çapraz kurlar aynı tarihli BIS USD kurlarından (WS_XRU) hesaplanır. 1999 öncesi EUR serisinde 1 EUR = 1,95583 DEM dönüşümü kullanılır.</li>
+      <li><strong>Reel kur.</strong> Ana seri BIS geniş sepetli REER endeksidir. Erken dönemlerde IMF endeksi veya Türkiye, Endonezya ve Hindistan için ABD doları karşısında TÜFE bazlı ikili reel kur kullanılır. REER’in başladığı tarihten önce dokuz ülkenin serisi, SDR ağırlıklı beş para birimine karşı TÜFE bazlı reel kurla uzatılır. Artış reel değerlenmeyi gösterir.</li>
+      <li><strong>Rezervler ve dış borç.</strong> İthalat karşılama süresi, altın hariç rezervlerin son 12 aydaki ortalama aylık mal ithalatına oranıdır. Dünya Bankası IDS ve QEDS verilerinde kısa vadeli borç ilk vadesi en fazla bir yıl olan borçtur. Kalan vade hesabı, gelecek 12 ayda ödenecek anaparayı kapsar. Şili, Uruguay, Polonya ve Macaristan için Dünya Bankası’nın arşiv sürümleri kullanılır.</li>
+    <li><strong>Ödemeler dengesi.</strong> Finansal türevler diğer yatırımlara, sermaye hesabı net hata ve noksana eklenir. Pozitif rezerv kullanımı, rezervlerde azalışı gösterir.</li>
     </ul>
-    <p>Getiriler, referans kurdan döviz işlemi yapılabildiğini ve ilgili faizle işlem kurulabildiğini varsayan tarihsel simülasyonlardır. Sermaye kontrolleri, çoklu kur uygulamaları, sermayenin geri transferi ve işlem maliyetleri gerçekleşebilir getiriyi etkiler. Program notları Olay takviminde, seri eşleştirmeleri ise <a href="https://github.com/CemKarakutuk/historical-unhedged-carry-trade/blob/main/data/raw/KONTROL_RAPORU.md">veri denetim notlarında</a> yer alır.</p>
+    <p>Sonuçlar gösterge kurları ve faizlerle hesaplanır. Vergi, alış-satış makası ve işlem ücretleri hariçtir. Sermaye kontrolleri, çoklu kurlar ve transfer kısıtları fiilî getiriyi etkileyebilir. <a href="https://github.com/cemkarakutuk/historical-carry-trade/blob/main/data/raw/KONTROL_RAPORU.md">Veri notları</a></p>
   </div>
   <div data-lang="en">
     <h2>Methodology</h2>
-    <h3>Unhedged carry trade</h3>
-    <p>The model borrows one unit of the funding currency and converts it into the target currency. The target balance and funding liability accrue interest through the holding period. At close, the target balance is converted back and the accrued liability is deducted. The result is gross profit or loss as a share of the original borrowing. The calculation includes the funding rate and selected borrowing spread. Taxes, bid–ask spreads and other transaction costs are outside its scope.</p>
+    <h3>Unhedged carry return</h3>
+    <p>The borrowed funds earn interest in the target currency. The exchange rate at maturity is unhedged. At maturity, the proceeds are converted back at the prevailing exchange rate. The return equals profit or loss after debt repayment divided by the original loan.</p>
     <pre>R = [S(t₀) / S(t₁)] × G<sub>C</sub> − G<sub>F</sub></pre>
-    <p><i>S</i> is the number of target-currency units per unit of funding currency. <i>G<sub>C</sub></i> is the target-currency accrual factor and <i>G<sub>F</sub></i> is the funding accrual factor. A trade closes at the first eligible exchange-rate observation on or after the requested calendar-day maturity. The annualised display applies <code>(1 + R)^(365/n) − 1</code>, where <i>n</i> is the actual number of days held. Annualising a short holding period can amplify extreme values.</p>
+    <p><i>S</i> is the number of target currency units per funding currency unit. <i>G<sub>C</sub></i> and <i>G<sub>F</sub></i> are the investment and debt growth factors, including the funding spread on the debt. The trade closes at the first available rate on or after maturity. Annualising over the actual <i>n</i> days as <code>(1 + R)^(365/n) − 1</code> can magnify short-term returns.</p>
 
-    <h3>Interest rates and exchange-rate observations</h3>
-    <p>Each calendar day uses its month's annual rate quotation. The daily factor is <code>1 + r/(100 × B)</code> for a simple annual quote and <code>(1 + r/100)^(1/365)</code> for an effective annual quote. Here <i>r</i> is the annual percentage rate and <i>B</i> is the day-count basis. The model uses 360 for USD, EUR, CHF, FRF and NLG, and 365 for the other currencies.</p>
-    <p>By default, the model treats Brazil's Selic series, Argentina's money-market series through March 1991, the Israeli Treasury bill proxy and the Uruguayan deposit proxy as effective annual rates. It treats the remaining series as simple annual quotations. A trade requires rate coverage throughout its holding period. Dashed segments identify trades using a rate proxy.</p>
-    <p>The monthly FX view uses each month's last daily observation. Before the daily series begins, an available BIS monthly average is dated at month-end and flagged. A monthly average approximates the exchange rate available at month-end and can smooth abrupt movements.</p>
+    <h3>Interest rates and exchange rates</h3>
+    <p>Each day uses the annual rate <i>r</i> (%) for that month. The daily factor is <code>1 + r/(100 × B)</code> for simple rates and <code>(1 + r/100)^(1/365)</code> for effective rates. <i>B</i> is 360 for USD, EUR, CHF, FRF and NLG, and 365 otherwise.</p>
+    <p>Default effective annual rates include Brazil’s Selic, Argentina’s money market rate through March 1991 and the Israeli Treasury bill and Uruguayan deposit proxies. Other rates default to simple annual rates. Both legs require rate data throughout the trade.</p>
+    <p>Monthly FX uses the last available daily rate. Before daily coverage begins, BIS monthly averages serve as proxies where available. Averaging can mask sharp moves.</p>
 
-    <h3>Interest differentials and FX volatility<span data-cdi hidden> and CDI</span></h3>
+    <h3>Interest differentials and FX volatility<span data-cdi hidden> (CDI)</span></h3>
     <ul>
-      <li><strong>Carry:</strong> The target interest rate less the funding rate including the borrowing spread. Both rates use a continuously compounded 365-day basis. With the annual rate <i>r</i> in decimal form, the conversions are <code>365 × ln(1 + r/B)</code> for simple annual rates and <code>ln(1 + r)</code> for effective annual rates.</li>
-      <li><strong>Carry-to-volatility ratio (CVR):</strong> The annualised interest differential divided by annualised volatility of log FX changes. It is evaluated at each month's last FX observation. The monthly FX calculation uses at least a one-year volatility window. The ratio is left blank below 0.5% annualised volatility.</li>
-      <li><strong>Premium over EM peers:</strong> Target carry less the equal-weighted average of available peers, excluding the target. The common funding cost cancels. Missing rate observations can change the peer composition between months.</li>
-      <li><strong>Volatility compression:</strong> <code>(1 − σ₃₀ / σ₂₅₂) × 100</code>. A reading of 80% means volatility over the latest 30 observations is 80% below its 252-observation counterpart. This measure requires sufficiently dense daily FX observations.</li>
-      <li data-cdi hidden><strong>Carry Divergence Index (CDI):</strong> Carry, FX volatility and the EM premium are ranked against each currency's own history on a 0–100 scale. Lower volatility earns a higher component score. The default is a weighted geometric mean with weights of 25%, 50% and 25%, respectively. Read the score and its 80/90 thresholds as measures of historical divergence. Insufficient coverage leaves the score blank.</li>
+      <li><strong>Carry</strong> is the target rate less funding costs including the spread. For an annual rate <i>r</i> in decimal form, the continuously compounded rate is <code>365 × ln(1 + r/B)</code> for simple quotes and <code>ln(1 + r)</code> for effective quotes.</li>
+      <li><strong>CVR</strong> divides annual carry by annualised FX volatility at the last observation of each month. Monthly FX data require a window of at least one year. Values are omitted if volatility falls below 0.5%.</li>
+      <li><strong>Peer spread</strong> is the target rate minus the equal-weighted mean of available peer rates. The target is excluded. Coverage may vary by month. The common funding cost cancels out.</li>
+      <li><strong>Volatility compression</strong> equals <code>(1 − σ₃₀ / σ₂₅₂) × 100</code> using daily FX data. Positive values indicate lower volatility over the last 30 observations than over the last 252.</li>
+      <li><strong>CVR decomposition</strong> uses <code>Δln CVR = Δln(interest differential) − Δln(FX volatility)</code>. It covers months with a positive differential.</li>
+      <li><strong>Exchange market pressure (EMP)</strong> equals <code>Δln S / σ(Δln S) − Δln R / σ(Δln R)</code>. <i>S</i> is the month-end USD rate and <i>R</i> reserves excluding gold. Standard deviations use the previous 36 months and exclude the current one. Charts and tables use three-month averages.</li>
+      <li><strong>REER gap</strong> equals <code>(REER / trend − 1) × 100</code>. The trend is the geometric mean of the last 60 or 120 months or a one-sided HP filter (log REER, λ = 129,600).</li>
+      <li data-cdi hidden><strong>CDI</strong> combines historical percentile ranks for carry, low volatility and the peer spread. The default geometric mean uses weights of 25%, 50% and 25%. The thresholds are 80 and 90.</li>
     </ul>
-    <p data-cdi hidden>The CDI chart uses the current month's rate inputs. The subsequent FX table uses the prior month's rates and EM premium. The lag approximates availability without tracking each release date. Daily starting points and forward horizons overlap.</p>
+    <p data-cdi hidden>The CDI chart uses current-month rates. The forward FX table uses prior-month rates. Holding periods may overlap.</p>
 
-    <h3>Break-even exchange rate and tail risk</h3>
-    <p>The break-even increase in the exchange rate is <code>G<sub>C</sub>/G<sub>F</sub> − 1</code>, using the quote in target units per unit of funding currency. A larger increase produces a loss at close. The threshold uses interest accrued over the realised holding period.</p>
-    <p>Historical VaR is reported as the boundary of the worst 5% of completed trade returns. Expected shortfall (ES) averages returns in that tail. Both are shown with the return sign. Maximum adverse excursion (MAE) is the lowest observed interim profit or loss relative to the starting position.</p>
+    <h3>Break-even level and tail risk</h3>
+    <p>The break-even FX change is <code>G<sub>C</sub>/G<sub>F</sub> − 1</code> using realised rates. The trade loses money if the exchange rate rises by more than this amount.</p>
+    <p>For completed trades, VaR marks the 5th percentile of returns and ES averages the bottom 5%. Both retain the sign of the return. Maximum adverse excursion (MAE) is the largest observed loss during the trade, or zero if there was no loss.</p>
 
-    <h3>Program entry and exit</h3>
-    <p>Program boundaries follow the historical milestones selected for each case. The event calendar records separate dates for initial devaluations, changes to trading bands and transitions to a new monetary regime. The current Turkish program is included as a comparison case with managed exchange-rate movements.</p>
-    <p>The program table groups trades opened during the program by whether their scheduled maturity falls within or after the program. Returns require an eligible closing exchange rate. The cumulative index starts at 100 and compounds monthly trades rolled at month-end.</p>
-    <p>In historical comparisons, macro values are the latest observations published on the reference date. Publication lags are assumed by series: CPI 20 days, reserves and the real effective exchange rate 30, quarterly GDP and the balance of payments 90, annual data 180. Historical release dates and real-time vintages are unavailable, so latest revised values are used; the Macro tab can switch the assumption off or double it. The last four quarters of the current account and its financing are divided by nominal GDP for the same four quarters. Current Türkiye is compared with each historical program at the same number of months after its start. Returns whose outcome falls beyond the data are shown as “not yet observed”.</p>
+    <h3>Program comparisons</h3>
+    <p>Dates reflect each program’s policy milestones. The calendar distinguishes devaluations, band changes and regime shifts. Türkiye’s 2023 program serves as a comparison.</p>
+    <p>Trades opened during a program are grouped by whether scheduled maturity falls after exit. Returns require a closing rate. The index starts at 100 and compounds one-month trades rolled at month-end.</p>
+    <p>The model applies assumed release lags to revised data. Defaults are 20 days for CPI, 30 for reserves and REER, 90 for quarterly GDP and balance of payments, and 180 for annual data. The Macro tab adjusts these lags.</p>
 
-    <h2>Data sources and coverage</h2>
+    <h2>Data sources</h2>
     <ul>
-      <li><strong>Interest rates and inflation:</strong> Historical money-market data, IMF IFS and MFS_IR, OECD and national central banks. Deposit, Treasury bill, refinancing and call money rates serve as proxies in selected periods. Türkiye's rate after 2002 is the CBRT overnight borrowing rate. Twelve-month CPI inflation uses IMF CPI and historical IMF IFS. The EUR comparison uses German CPI.</li>
-      <li><strong>Foreign exchange:</strong> BIS WS_XRU reference rates against the US dollar. Cross rates use two contemporaneous US dollar quotes. The pre-1999 EUR series is extended using DEM at the fixed conversion rate of 1.95583. Selected announced paths and trading bands are shown separately.</li>
-      <li><strong>Real effective exchange rate (REER):</strong> The BIS broad index is the primary series. Earlier observations use the IMF REER or, for Türkiye, Indonesia and India, a bilateral CPI-based real exchange rate. A rising index indicates real appreciation.</li>
-      <li><strong>Reserves and external financing:</strong> Import coverage divides reserves excluding gold by average monthly goods imports over the previous 12 months. External debt by original and remaining maturity follows separate definitions. The quarterly current-account chart divides the rolling four-quarter balance by calendar-year nominal GDP, using the previous year when current-year GDP is unavailable.</li>
+      <li><strong>Rates and inflation.</strong> Sources include the IMF, OECD and central banks. Proxies include deposit, Treasury bill, refinancing and overnight rates. Türkiye uses the CBRT overnight borrowing rate after 2002. German CPI represents EUR inflation.</li>
+      <li><strong>Exchange rates.</strong> Cross rates use same-day BIS USD quotes (WS_XRU). Before 1999, the euro series uses 1 EUR = 1.95583 DEM.</li>
+      <li><strong>Real exchange rates.</strong> The BIS broad REER index is supplemented by IMF data or, for Türkiye, Indonesia and India, bilateral CPI-based real exchange rates against the US dollar. Before the REER begins, nine countries are extended with a CPI-based real exchange rate against five currencies at SDR weights. A rise indicates real appreciation.</li>
+      <li><strong>Reserves and external debt.</strong> Import cover divides reserves excluding gold by average monthly goods imports over the past 12 months. World Bank IDS and QEDS short-term debt covers original maturities of up to one year. Remaining maturity covers principal due within 12 months. Chile, Uruguay, Poland and Hungary use archived World Bank editions.</li>
+    <li><strong>Balance of payments.</strong> Other investment includes derivatives. Errors and omissions include the capital account. Positive reserve use indicates a drawdown.</li>
     </ul>
-    <p>The simulations assume transactions at the reference exchange rate and access to the modelled interest rate. Capital controls, multiple exchange rates, repatriation limits and transaction costs can affect achievable returns. See the event calendar and the <a href="https://github.com/CemKarakutuk/historical-unhedged-carry-trade/blob/main/data/raw/KONTROL_RAPORU.md">data review notes</a> for program-specific qualifications and series definitions.</p>
+    <p>Returns use reference rates and exclude taxes, bid–ask spreads and fees. Capital controls, multiple exchange rates and transfer restrictions can affect realised returns. <a href="https://github.com/cemkarakutuk/historical-carry-trade/blob/main/data/raw/KONTROL_RAPORU.md">Data notes</a></p>
   </div>
   <h2><span data-lang="tr">Kapsam</span><span data-lang="en">Coverage</span></h2>
   <div class="table-wrap"><table class="data" id="covTable"></table></div>
@@ -533,12 +609,12 @@
 </main>
 
 <footer class="wrap site-footer">
-  <p class="note"><span data-lang="tr">Akademik amaçlıdır; yatırım tavsiyesi değildir. Veriler yayımcılarına aittir (BIS, IMF, OECD, merkez bankaları).</span><span data-lang="en">For academic purposes; not investment advice. The data belong to their publishers (BIS, IMF, OECD, central banks).</span>
+  <p class="note"><span data-lang="tr">Akademik amaçlıdır. Yatırım tavsiyesi içermez. Veriler ilgili kurumlara aittir.</span><span data-lang="en">For academic use only. This is not investment advice. Data belong to the respective providers.</span>
   · <a href="https://cemkarakutuk.github.io/try-unhedged-carry/">Global Unhedged TRY Carry Trade</a></p>
 </footer>
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=74"></script>
+<script src="assets/js/app.js?v=75"></script>
 </body>
 </html>

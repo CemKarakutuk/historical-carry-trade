@@ -32,6 +32,7 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -165,7 +166,7 @@ def build_macro(rates):
 
     REER: BIS geniş sepet (1994+) esas. Öncesi IMF REER ile, yoksa (TRY, IDR, INR) TÜFE'ye dayalı ABD'ye karşı
     reel kurla (S_ort · ... yerine (P_yurtiçi / P_ABD) / S) uzatılır; bağlantı BIS'in ilk 12 ayındaki oranların
-    ortalamasıyla yapılır (seviye değil, değişimler kullanılır). Kaynak kodu: 1 BIS, 2 IMF, 3 TÜFE vekili.
+    ortalamasıyla yapılır (seviye değil, değişimler kullanılır). Kaynak kodu: 1 BIS, 2 IMF, 3 TÜFE vekili (USD'ye karşı), 4 TÜFE vekili (SDR sepetine karşı).
     Rezerv yeterliliği: altın hariç rezervler / son 12 ayın ortalama aylık ithalatı (en az 10 ay).
     Cari denge: Dünya Bankası, GSYH'ye oran, yıllık (yalnızca gerçekleşen).
     """
@@ -173,12 +174,22 @@ def build_macro(rates):
     mk = months.strftime("%Y-%m")
     rd = lambda f: pd.read_csv(RAW / f, index_col=0)
     bis, imf, cpi = rd("reer_bis_broad.csv"), rd("reer_imf.csv"), rd("cpi_imf.csv")
+    ifs0 = rd("cpi_ifs_econstats.csv")
+    hist = rd("cpi_history.csv")                                  # scripts/fetch_reer_history.py
+    EXT_REER = ("ARS", "CLP", "UYU", "MXN", "ILS", "HUF", "COP", "ZAR", "PLN")   # TRY, IDR, INR'de dolara karşı TÜFE vekili (kod 3) zaten 1957'den; BRL TÜFE'si REER'den önce başlamıyor
     res, imp, ca = rd("reserves_imf.csv"), rd("imports_imf.csv"), rd("ca_wdi.csv")
     d = pd.read_csv(RAW / "fx_usd_daily.csv", parse_dates=["date"]).set_index("date")
     mavg = d.groupby(d.index.to_period("M")).mean()
     mavg.index = mavg.index.strftime("%Y-%m")
     bm = pd.read_csv(RAW / "fx_bis_monthly.csv", index_col=0)
+    def usdx(c):                                                    # USD başına aylık ortalama kur
+        f = mavg[c].reindex(mk) if c in mavg else pd.Series(index=mk, dtype=float)
+        return f.combine_first(bm[c].reindex(mk)) if c in bm else f
+    # log SDR sepeti: ağırlıklar USD 42, DEM 19, JPY 15, FRF 12, GBP 12 (IMF, 1986–90); ülke TÜFE'si / USD kuru
+    sdr = sum(w * np.log(cpi[k].reindex(mk) / (1.0 if k == "USD" else usdx({"EUR": "DEM"}.get(k, k)))) for k, w in
+              {"USD": .42, "EUR": .19, "JPY": .15, "FRF": .12, "GBP": .12}.items())
     out = {"start": rates["start"], "n": rates["n"], "cur": {}, "links": {}}
+    tm = pd.read_csv(RAW / "wdi_reserves.csv").query("code == 'TM.VAL.MRCH.CD.WT'")
     for c in TARGETS:
         b = bis[c].reindex(mk) if c in bis else pd.Series(index=mk, dtype=float)
         s = b.copy()
@@ -207,8 +218,37 @@ def build_macro(rates):
             else:
                 s, src = older.copy(), pd.Series(0, index=mk)
                 src[s.notna()] = code
+        # REER başlamadan önce (2026-12-26): TÜFE'ye dayalı reel kur, SDR'nin 1986–90 ağırlıklarıyla beş ülkeye karşı (kod 4);
+        # REER'in ilk 12 ayındaki ortalama orana bağlanır. Yalnız dolara karşı kur REER'i zayıf izliyordu (ILS 0,38 → 0,95).
+        if s.notna().any() and c in EXT_REER:
+            if c in hist:
+                px = hist[c].reindex(mk)                              # ARS 1968–82, UYU 1957'den
+                if c == "ARS":
+                    o = ifs0["ARS_old"].reindex(mk)
+                    k82 = [m for m in mk if m[:4] == "1982"]
+                    px = px.where(pd.Index(mk) < "1982-01").combine_first(o.where(pd.Index(mk) >= "1982-01") * float((px[k82] / o[k82]).mean()))
+            else:
+                px = cpi[c].reindex(mk)
+                o = ifs0[c].reindex(mk).where(lambda v: v >= 2e-4) if c in ifs0 else pd.Series(index=mk, dtype=float)   # yuvarlama hatası en çok %2,5
+                cm = [m for m in mk if pd.notna(px[m]) and pd.notna(o[m])][:12]
+                if cm and c == "CLP":
+                    px = px.combine_first(o * float((px[cm] / o[cm]).mean()))
+            rer = np.exp(np.log(px / usdx(c)) - sdr)
+            b0 = s.first_valid_index()
+            common = [m for m in mk[list(mk).index(b0):][:12] if pd.notna(s[m]) and pd.notna(rer[m])]
+            before = (pd.Index(mk) < b0) & rer.notna().values
+            if common and before.any():
+                ov = pd.concat([s.pct_change(12, fill_method=None), rer.pct_change(12, fill_method=None)], axis=1).loc[b0:].dropna().iloc[:120]
+                s[before] = rer[before] * float((s[common] / rer[common]).mean())
+                src[before] = 4
+                out["links"].setdefault(c, {})["ext"] = {"to": b0, "from": s.first_valid_index(), "corr12m": round(float(ov.corr().iloc[0, 1]), 3) if len(ov) > 24 else None}
         r = res[c].reindex(mk) if c in res else pd.Series(index=mk, dtype=float)
-        im = imp[c] if c in imp else pd.Series(dtype=float)
+        im = imp[c].copy() if c in imp else pd.Series(dtype=float)
+        # aylık ithalatı hiç olmayan yıl (CLP 1960'lar–1977, UYU 1978–79): DTÖ yıllık mal ithalatı / 12
+        for y, v in tm[tm.cur == c].set_index("year").value.items():
+            mm = [f"{y}-{i:02d}" for i in range(1, 13)]
+            if len(im) and set(mm) <= set(im.index) and im[mm].isna().all() and im.index[im.notna()][0][:4] <= str(y):
+                im[mm] = v / 12
         im_avg = im.rolling(12, min_periods=10).mean().reindex(mk)
         cov = (r / im_avg)
         cadict = {str(y): round(float(v), 3) for y, v in ca[c].dropna().items()} if c in ca else {}
@@ -242,6 +282,9 @@ def build_group_a(mk, cpi, ifs):
 
     Yıllık (Dünya Bankası WDI):
       resStd   altın hariç rezerv / kısa vadeli dış borç (orijinal vade), kat; 1'in altı = kısa vadeli borç rezervi aşar
+               CLP, UYU 1970–2011, HUF 1982–, PLN 1986–2008: WDI arşiv sürümü (wdi_archive_stdebt.csv)
+      resTot, goldSh   altın dahil rezerv (milyar USD), altının payı (%); resGdp altın hariç rezerv, % GSYH;
+      resM2    altın dahil rezerv / geniş para, % (Rusya 2001 öncesi M2, WDI arşivi)
       fdi, pf, oi, resUse, eo   cari açığın finansmanı, % GSYH (net girişler pozitif); toplamları = −cari denge
                (FDI, portföy, diğer yatırım, rezerv kullanımı, net hata ve noksan + sermaye hesabı)
       gdpG     reel GSYH büyümesi, %
@@ -256,6 +299,7 @@ def build_group_a(mk, cpi, ifs):
       cr       özel finansal olmayan kesime toplam kredi, % GSYH (WS_TC)
       crReal   aynı kredinin yerel para düzeyinin yıllık reel değişimi, % (çeyrek sonu ayın TÜFE'siyle)
       bankExt  ülkedeki bankaların yurt dışı bankalara borcu (BIS LBS, raporlayan bankaların alacakları), milyar USD
+      resBis   altın hariç rezerv / yabancı bankaların kalan vadesi 1 yıla kadar alacakları (BIS konsolide), kat
     Çeyreklik, B grubu:
       resStdQ  altın hariç rezerv / kısa vadeli dış borç (Dünya Bankası QEDS, orijinal vade)
       resDue   altın hariç rezerv / önümüzdeki 12 ayda vadesi gelen dış borç anaparası (QEDS ödeme takvimi; kalan vadeye
@@ -272,13 +316,26 @@ def build_group_a(mk, cpi, ifs):
     """
     w = pd.read_csv(RAW / "wdi_macro.csv")
     fm, hpd = pd.read_csv(RAW / "fm_fiscal.csv"), pd.read_csv(RAW / "hpd_debt.csv")
+    arc, wres = pd.read_csv(RAW / "wdi_archive_stdebt.csv"), pd.read_csv(RAW / "wdi_reserves.csv")
     ann = {}
     for c, g in w.groupby("cur"):
         s = {code: x.set_index("year").value for code, x in g.groupby("code")}
         S = lambda k: s.get(k, pd.Series(dtype=float))
         gdp, out = S("NY.GDP.MKTP.CD"), {}
         pc = lambda x: x / gdp * 100
-        out["resStd"] = S("FI.RES.XGLD.CD") / S("DT.DOD.DSTC.CD")
+        # kısa vadeli dış borç: bugünkü WDI; ülke artık yayımlanmıyorsa (CLP, UYU, PLN, HUF) WDI arşivindeki son sürüm
+        std = S("DT.DOD.DSTC.CD").combine_first(arc[arc.cur == c].set_index("year").value)
+        out["resStd"] = S("FI.RES.XGLD.CD") / std
+        # rezerv yeterliliği (scripts/fetch_reserves.py): altın dahil rezerv, altın payı, GSYH ve geniş para oranları
+        rw = {code: x.set_index("year").value for code, x in wres[wres.cur == c].groupby("code")}
+        tot = rw.get("FI.RES.TOTL.CD", pd.Series(dtype=float))
+        out["resTot"] = tot / 1e9
+        out["goldSh"] = ((1 - S("FI.RES.XGLD.CD") / tot) * 100).clip(lower=0)
+        out["resGdp"] = S("FI.RES.XGLD.CD") / gdp.combine_first(rw.get("NY.GDP.MKTP.CD", pd.Series(dtype=float))) * 100   # PLN 1990 öncesi arşiv
+        if "DT.DOD.DIMF.CD" in rw:                                 # borçlanma kontrolü: rezerv − IMF kredisi (SDR tahsisatı dahil), milyar USD
+            out["resExImf"] = (S("FI.RES.XGLD.CD") - rw["DT.DOD.DIMF.CD"]) / 1e9
+        m2r = rw.get("FM.LBL.BMNY.IR.ZS", pd.Series(dtype=float)).combine_first(rw.get("FM.LBL.MQMY.IR.ZS", pd.Series(dtype=float)))
+        out["resM2"] = 100 / m2r[m2r > 0]
         fin, fdi, pf, res, ca = S("BN.FIN.TOTL.CD"), S("BN.KLT.DINV.CD"), S("BN.KLT.PTXL.CD"), S("BN.RES.INCL.CD"), S("BN.CAB.XOKA.CD")
         out["fdi"], out["pf"], out["resUse"] = pc(-fdi), pc(-pf), pc(-res)
         out["oi"] = pc(-(fin - fdi.fillna(0) - pf.fillna(0) - res.fillna(0)))
@@ -334,6 +391,15 @@ def build_group_a(mk, cpi, ifs):
         ann[c] = {k: v for k, v in ann[c].items() if v}
     # BIS çeyreklik
     q = {}
+    # rezerv / yabancı bankaların kalan vadesi 1 yıla kadar alacakları (BIS konsolide, 1983-Q4'ten; bütün ülkelerde aynı tanım)
+    rq = pd.read_csv(RAW / "reserves_imf.csv", index_col=0)
+    for c, g in pd.read_csv(RAW / "bis_cbs_short.csv").groupby("cur"):
+        v = {}
+        for x in g.itertuples():
+            r = rq[c].get(f"{x.quarter[:4]}-{int(x.quarter[-1]) * 3:02d}") if c in rq else None
+            if r is not None and pd.notna(r) and x.usd_mn > 0:
+                v[x.quarter] = sig(r / 1e6 / x.usd_mn, 5)
+        q.setdefault(c, {})["resBis"] = v
     b = pd.read_csv(RAW / "bis_credit.csv")
     yoy = lambda s: (s / s.shift(4) - 1) * 100
     for c, g in b.groupby("cur"):
