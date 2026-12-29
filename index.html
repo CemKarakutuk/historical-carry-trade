@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=1">
-<link rel="stylesheet" href="assets/css/site.css?v=25">
+<link rel="stylesheet" href="assets/css/site.css?v=26">
 </head>
 <body>
 
@@ -204,12 +204,6 @@
     </div></div></div>
   <div class="chart chart-cum" id="decChart"></div>
   <p class="chart-note"><span data-lang="tr">Mavi sütunlar faiz farkının, turuncu sütunlar kur oynaklığının katkısını gösterir. Toplamları siyah çizgidir. Turuncu zeminde faiz farkı azalırken CVR yükselir ve artış yalnızca oynaklıktaki düşüşten gelir. +69 iki katına çıkış, −69 yarıya iniştir. Büyük bir kur sıçraması oynaklık döneminden çıktığında oynaklığın katkısı birden artar.</span><span data-lang="en">Blue bars show the contribution of the interest differential and orange bars that of FX volatility. They add up to the black line. On an orange background the CVR rises while the differential narrows, so the entire increase comes from lower volatility. +69 is a doubling and −69 a halving. The volatility contribution jumps when a large FX move leaves the volatility window.</span></p>
-  <h3><span data-lang="tr">CVR değişiminin kaynağı ve sonraki getiri</span><span data-lang="en">Source of the CVR change and subsequent return</span></h3>
-  <div class="table-wrap"><table class="data mk-table" id="decTable"></table></div>
-  <p class="chart-note" id="decTabNote"></p>
-  <h3><span data-lang="tr">Programlara göre CVR değişimi</span><span data-lang="en">CVR change by program</span></h3>
-  <div class="table-wrap"><table class="data mk-table" id="decProg"></table></div>
-  <p class="chart-note"><span data-lang="tr">Başlangıç, oynaklık döneminin tamamı program içine düşen ilk aydır. Bitiş, çıkıştan önceki ay veya CVR’nin hesaplanabildiği son aydır. Günlük kur yoksa ay sonu kuru ve bir yıllık dönem kullanılır.</span><span data-lang="en">The start is the first month whose full volatility window falls within the program. The end is the month before exit or the last month with a CVR. Programs without daily FX use month-end rates and a one-year window.</span></p>
   <h2 class="section-title" id="empTitle"></h2>
   <div class="pc-ctl">
     <div class="ctl"><span class="ctl-label"><span data-lang="tr">Rezerv değişimi</span><span data-lang="en">Reserve change</span></span>
@@ -221,20 +215,7 @@
     <label class="ctl"><span class="ctl-label"><span data-lang="tr">Yüksek EMP eşiği</span><span data-lang="en">High-EMP threshold</span></span><input type="number" id="empE" class="days" min="0.1" step="0.25" value="1"></label>
   </div>
   <div class="chart chart-cum" id="empChart"></div>
-  <p class="chart-note"><span data-lang="tr">EMP, kurdaki değer kaybı ile rezerv kaybını kendi oynaklıklarına bölerek toplar. Pozitif değer para birimi üzerindeki satış baskısını gösterir. Kırmızı zeminde CVR ve EMP birlikte eşiği aşar. Koyu tonda baskı daha çok rezervlerden, açık tonda kurdan gelir. ▲▼ eksen dışındaki ayları belirtir. İlan edilmiş kur patikasında düzenli değer kaybı da EMP’yi yükseltir.</span><span data-lang="en">EMP adds currency depreciation and reserve losses, each scaled by its own volatility. Positive values indicate selling pressure. On a red background both CVR and EMP exceed their thresholds. Pressure comes mainly from reserves in the dark shade and from the exchange rate in the light shade. ▲▼ marks off-scale months. Steady depreciation along a pre-announced path also raises EMP.</span></p>
-  <h3><span data-lang="tr">CVR ve EMP’ye göre sonraki getiri</span><span data-lang="en">Subsequent return by CVR and EMP</span></h3>
-  <div class="pc-ctl">
-    <div class="ctl"><span class="ctl-label"><span data-lang="tr">Örneklem</span><span data-lang="en">Sample</span></span>
-      <div class="seg seg-sm" role="radiogroup" id="empSmp" aria-label="Örneklem / Sample">
-        <button type="button" role="radio" data-v="all" aria-checked="true"><span data-lang="tr">Tüm aylar</span><span data-lang="en">All months</span></button>
-        <button type="button" role="radio" data-v="prog" aria-checked="false"><span data-lang="tr">Yalnızca program ayları</span><span data-lang="en">Program months only</span></button>
-      </div></div>
-  </div>
-  <div class="table-wrap"><table class="data mk-table" id="empTable"></table></div>
-  <p class="chart-note"><span id="empTabNote"></span> <span data-lang="tr">Gruplar açılış ayının CVR’sine ve önceki ayın EMP’sine göre belirlenir. Rezervler gecikmeli yayımlanır.</span><span data-lang="en">Groups use the opening month’s CVR and the previous month’s EMP, since reserves are published with a lag.</span></p>
-  <h3><span data-lang="tr">Çıkıştan önceki 12 ay</span><span data-lang="en">The 12 months before exit</span></h3>
-  <div class="table-wrap"><table class="data mk-table" id="empProg"></table></div>
-  <p class="chart-note"><span data-lang="tr">Değerleme payı, rezervlerin %65 USD, %25 EUR (öncesinde DEM), %5 JPY ve %5 GBP’den oluştuğu varsayımına dayanır. IMF kredileri SDR tahsisatını içerir. Swap ve diğer resmî borçlar düşülmemiştir. İsrail için IMF kredisi verisi yoktur.</span><span data-lang="en">The valuation share assumes reserves of 65% USD, 25% EUR (formerly DEM), 5% JPY and 5% GBP. IMF credit includes SDR allocations. Swaps and other official debt are not deducted. IMF credit data are unavailable for Israel.</span></p>
+  <p class="chart-note"><span data-lang="tr">EMP, kurdaki değer kaybı ile rezerv kaybını kendi oynaklıklarına bölerek toplar. Pozitif değer para birimi üzerindeki satış baskısını gösterir. Kırmızı zeminde CVR ve EMP birlikte eşiği aşar. Koyu tonda baskı daha çok rezervlerden, açık tonda kurdan gelir. ▲▼ eksen dışındaki ayları belirtir. İlan edilmiş kur patikasında düzenli değer kaybı da EMP’yi yükseltir. Kur etkisi hariç seçeneği, rezervlerin %65 USD, %25 EUR (öncesinde DEM), %5 JPY ve %5 GBP’den oluştuğu varsayımına dayanır.</span><span data-lang="en">EMP adds currency depreciation and reserve losses, each scaled by its own volatility. Positive values indicate selling pressure. On a red background both CVR and EMP exceed their thresholds. Pressure comes mainly from reserves in the dark shade and from the exchange rate in the light shade. ▲▼ marks off-scale months. Steady depreciation along a pre-announced path also raises EMP. Excluding FX valuation assumes reserves of 65% USD, 25% EUR (formerly DEM), 5% JPY and 5% GBP.</span></p>
   <h2 class="section-title" id="premTitle"></h2>
   <div class="chart chart-cum" id="premChart"></div>
   <p class="chart-note" id="premNote"></p>
@@ -384,6 +365,16 @@
     <p class="chart-note"><span data-lang="tr">Sütunlar harcama kalemlerinin büyümeye katkısını yüzde puan olarak gösterir. Stok değişimleri, zincirleme hacim hesabı ve istatistiksel farklar toplamı etkileyebilir. Ayrım yoksa hanehalkı ve kamu tüketimi birlikte gösterilir.</span><span data-lang="en">Bars show contributions to real GDP growth in percentage points. Inventory changes, chain-linking and statistical discrepancies can affect the total. Household and government consumption appear together when the breakdown is unavailable.</span></p>
     <div class="chart chart-half" id="mkTrade" style="margin-top:12px"></div>
     <p class="chart-note"><span data-lang="tr">Mal ve hizmet ihracatı ile ithalatının sabit fiyatlarla yıllık değişimi.</span><span data-lang="en">Annual growth in exports and imports of goods and services at constant prices.</span></p>
+    <h3><span data-lang="tr">Mal ihracatı ve ithalatı</span><span data-lang="en">Goods exports and imports</span></h3>
+    <div class="chart-ctl-row">
+      <div class="seg seg-sm" role="radiogroup" id="mkImpFreq" aria-label="Sıklık / Frequency">
+        <button type="button" role="radio" data-v="m" aria-checked="true"><span data-lang="tr">Aylık</span><span data-lang="en">Monthly</span></button>
+        <button type="button" role="radio" data-v="q" aria-checked="false"><span data-lang="tr">Çeyreklik</span><span data-lang="en">Quarterly</span></button>
+        <button type="button" role="radio" data-v="a" aria-checked="false"><span data-lang="tr">Yıllık</span><span data-lang="en">Annual</span></button>
+      </div>
+    </div>
+    <div class="chart chart-half" id="mkImp"></div>
+    <p class="chart-note"><span data-lang="tr">Cari fiyatlarla, milyar USD. Çeyreklik ve yıllık değerler ayların toplamıdır. Ayları eksik dönemler gösterilmez. İhracat FOB, ithalat CIF değerlidir. Navlun ve sigorta yalnızca ithalata girdiği için açık olduğundan büyük görünür. Kaynak IMF.</span><span data-lang="en">USD billion at current prices. Quarterly and annual values are sums of monthly data. Periods with missing months are not shown. Exports are valued FOB and imports CIF. Only imports include freight and insurance, which overstates the deficit. Source: IMF.</span> <span id="mkImpNote"></span></p>
   </section>
   <section class="block">
     <h2><span class="num">5</span><span data-lang="tr">Kamu maliyesi</span><span data-lang="en">Public finances</span></h2>
@@ -458,7 +449,6 @@
 <!-- ── Programlar ─────────────────────────────────────────────────────── -->
 <section class="tab-panel" id="tab-programlar" hidden>
   <h2 class="section-title" id="cumTitle"></h2>
-  <div class="pc-cats" role="radiogroup" id="pcCat" aria-label="Kategori / Category"></div>
   <div class="pc-ctl">
     <div class="ctl"><span class="ctl-label"><span data-lang="tr">Gösterge</span><span data-lang="en">Metric</span></span>
       <select id="pcM" aria-label="Gösterge / Metric"></select>
@@ -533,7 +523,7 @@
       <li><strong>Emsallere göre faiz farkı</strong> hedef faiz ile verisi olan diğer para birimlerinin eşit ağırlıklı ortalama faizi arasındaki farktır. Sepet aydan aya değişebilir. Ortak fonlama maliyeti sonucu etkilemez.</li>
       <li><strong>Oynaklık sıkışması</strong> günlük kur verilerinde <code>(1 − σ₃₀ / σ₂₅₂) × 100</code> olarak hesaplanır. Pozitif değer, son 30 gözlemdeki oynaklığın 252 gözlemli döneme göre daha düşük olduğunu gösterir.</li>
       <li><strong>CVR ayrıştırması</strong> <code>Δln CVR = Δln(faiz farkı) − Δln(kur oynaklığı)</code> eşitliğine dayanır. Faiz farkının pozitif olduğu aylarda hesaplanır.</li>
-      <li><strong>Kur piyasası baskısı (EMP)</strong> <code>Δln S / σ(Δln S) − Δln R / σ(Δln R)</code> olarak hesaplanır. <i>S</i> ay sonu USD kuru, <i>R</i> altın hariç rezervlerdir. Standart sapmalar önceki 36 aya dayanır ve cari ayı içermez. Grafik ve tablolarda üç aylık ortalama kullanılır.</li>
+      <li><strong>Kur piyasası baskısı (EMP)</strong> <code>Δln S / σ(Δln S) − Δln R / σ(Δln R)</code> olarak hesaplanır. <i>S</i> ay sonu USD kuru, <i>R</i> altın hariç rezervlerdir. Standart sapmalar önceki 36 aya dayanır ve cari ayı içermez. Grafikte üç aylık ortalama kullanılır.</li>
       <li><strong>REER sapması</strong> <code>(REER / trend − 1) × 100</code> olarak hesaplanır. Trend, son 60 veya 120 ayın geometrik ortalaması ya da tek taraflı HP filtresidir (log REER, λ = 129.600).</li>
       <li data-cdi hidden><strong>CDI</strong> faiz farkı, kur oynaklığı ve emsal priminin tarihsel yüzdelik sıralarını kullanır. Düşük oynaklık skoru yükseltir. Varsayılan geometrik ortalamada ağırlıklar sırasıyla %25, %50 ve %25’tir. Eşikler 80 ve 90’dır.</li>
     </ul>
@@ -552,8 +542,9 @@
     <ul>
       <li><strong>Faiz ve enflasyon.</strong> Kaynaklar IMF, OECD ve merkez bankalarıdır. Piyasa faizi eksikse mevduat, bono, refinansman veya gecelik faiz kullanılabilir. Türkiye için 2002 sonrasında TCMB gecelik borçlanma faizi, EUR enflasyonu için Almanya TÜFE’si kullanılır.</li>
       <li><strong>Döviz kurları.</strong> Çapraz kurlar aynı tarihli BIS USD kurlarından (WS_XRU) hesaplanır. 1999 öncesi EUR serisinde 1 EUR = 1,95583 DEM dönüşümü kullanılır.</li>
-      <li><strong>Reel kur.</strong> Ana seri BIS geniş sepetli REER endeksidir. Erken dönemlerde IMF endeksi veya Türkiye, Endonezya ve Hindistan için ABD doları karşısında TÜFE bazlı ikili reel kur kullanılır. REER’in başladığı tarihten önce dokuz ülkenin serisi, SDR ağırlıklı beş para birimine karşı TÜFE bazlı reel kurla uzatılır. Artış reel değerlenmeyi gösterir.</li>
+      <li><strong>Reel kur.</strong> Ana seri BIS geniş sepetli REER endeksidir. Erken dönemlerde IMF endeksi veya Türkiye, Endonezya ve Hindistan için ABD doları karşısında TÜFE bazlı ikili reel kur kullanılır. REER’in başladığı tarihten önce dokuz ülkenin serisi, SDR ağırlıklı beş para birimine karşı TÜFE bazlı reel kurla uzatılır. Türkiye’nin 2023 programında TCMB’nin yurt içi ÜFE bazlı endeksi de kesikli çizgiyle gösterilir. Bu seri Ocak 1994’te başlar ve 2020 = 100 olacak şekilde ölçeklenmiştir. Artış reel değerlenmeyi gösterir.</li>
       <li><strong>Rezervler ve dış borç.</strong> İthalat karşılama süresi, altın hariç rezervlerin son 12 aydaki ortalama aylık mal ithalatına oranıdır. Dünya Bankası IDS ve QEDS verilerinde kısa vadeli borç ilk vadesi en fazla bir yıl olan borçtur. Kalan vade hesabı, gelecek 12 ayda ödenecek anaparayı kapsar. Şili, Uruguay, Polonya ve Macaristan için Dünya Bankası’nın arşiv sürümleri kullanılır.</li>
+      <li><strong>Mal ticareti.</strong> Aylık veriler IMF’nin mal ticareti istatistiklerinden (IMTS) alınır. İhracat FOB, ithalat CIF değerlidir. Aylık verisi olmayan bazı eski yıllarda DTÖ’nün yıllık toplamı gösterilir. Hatalı değerler boş bırakılır. Bunlar Macaristan’da 1960–1961 ihracat ve ithalatı, Brezilya’da Aralık 1964 ve Haziran 1965 ithalatı ile Mart 1965 ihracatı, Kolombiya’da Ocak–Mart 1967 ihracatıdır.</li>
     <li><strong>Ödemeler dengesi.</strong> Finansal türevler diğer yatırımlara, sermaye hesabı net hata ve noksana eklenir. Pozitif rezerv kullanımı, rezervlerde azalışı gösterir.</li>
     </ul>
     <p>Sonuçlar gösterge kurları ve faizlerle hesaplanır. Vergi, alış-satış makası ve işlem ücretleri hariçtir. Sermaye kontrolleri, çoklu kurlar ve transfer kısıtları fiilî getiriyi etkileyebilir. <a href="https://github.com/cemkarakutuk/historical-carry-trade/blob/main/data/raw/KONTROL_RAPORU.md">Veri notları</a></p>
@@ -577,7 +568,7 @@
       <li><strong>Peer spread</strong> is the target rate minus the equal-weighted mean of available peer rates. The target is excluded. Coverage may vary by month. The common funding cost cancels out.</li>
       <li><strong>Volatility compression</strong> equals <code>(1 − σ₃₀ / σ₂₅₂) × 100</code> using daily FX data. Positive values indicate lower volatility over the last 30 observations than over the last 252.</li>
       <li><strong>CVR decomposition</strong> uses <code>Δln CVR = Δln(interest differential) − Δln(FX volatility)</code>. It covers months with a positive differential.</li>
-      <li><strong>Exchange market pressure (EMP)</strong> equals <code>Δln S / σ(Δln S) − Δln R / σ(Δln R)</code>. <i>S</i> is the month-end USD rate and <i>R</i> reserves excluding gold. Standard deviations use the previous 36 months and exclude the current one. Charts and tables use three-month averages.</li>
+      <li><strong>Exchange market pressure (EMP)</strong> equals <code>Δln S / σ(Δln S) − Δln R / σ(Δln R)</code>. <i>S</i> is the month-end USD rate and <i>R</i> reserves excluding gold. Standard deviations use the previous 36 months and exclude the current one. The chart uses three-month averages.</li>
       <li><strong>REER gap</strong> equals <code>(REER / trend − 1) × 100</code>. The trend is the geometric mean of the last 60 or 120 months or a one-sided HP filter (log REER, λ = 129,600).</li>
       <li data-cdi hidden><strong>CDI</strong> combines historical percentile ranks for carry, low volatility and the peer spread. The default geometric mean uses weights of 25%, 50% and 25%. The thresholds are 80 and 90.</li>
     </ul>
@@ -596,8 +587,9 @@
     <ul>
       <li><strong>Rates and inflation.</strong> Sources include the IMF, OECD and central banks. Proxies include deposit, Treasury bill, refinancing and overnight rates. Türkiye uses the CBRT overnight borrowing rate after 2002. German CPI represents EUR inflation.</li>
       <li><strong>Exchange rates.</strong> Cross rates use same-day BIS USD quotes (WS_XRU). Before 1999, the euro series uses 1 EUR = 1.95583 DEM.</li>
-      <li><strong>Real exchange rates.</strong> The BIS broad REER index is supplemented by IMF data or, for Türkiye, Indonesia and India, bilateral CPI-based real exchange rates against the US dollar. Before the REER begins, nine countries are extended with a CPI-based real exchange rate against five currencies at SDR weights. A rise indicates real appreciation.</li>
+      <li><strong>Real exchange rates.</strong> The BIS broad REER index is supplemented by IMF data or, for Türkiye, Indonesia and India, bilateral CPI-based real exchange rates against the US dollar. Before the REER begins, nine countries are extended with a CPI-based real exchange rate against five currencies at SDR weights. For Türkiye’s 2023 program, a dashed line adds the CBRT’s domestic PPI-based index. It starts in January 1994 and is rescaled to 2020 = 100. A rise indicates real appreciation.</li>
       <li><strong>Reserves and external debt.</strong> Import cover divides reserves excluding gold by average monthly goods imports over the past 12 months. World Bank IDS and QEDS short-term debt covers original maturities of up to one year. Remaining maturity covers principal due within 12 months. Chile, Uruguay, Poland and Hungary use archived World Bank editions.</li>
+      <li><strong>Goods trade.</strong> Monthly data come from the IMF’s merchandise trade statistics (IMTS). Exports are valued FOB and imports CIF. WTO annual totals are shown for some early years without monthly data. Erroneous values are left blank. These are exports and imports for Hungary in 1960–1961, imports for Brazil in December 1964 and June 1965, exports for Brazil in March 1965 and exports for Colombia in January–March 1967.</li>
     <li><strong>Balance of payments.</strong> Other investment includes derivatives. Errors and omissions include the capital account. Positive reserve use indicates a drawdown.</li>
     </ul>
     <p>Returns use reference rates and exclude taxes, bid–ask spreads and fees. Capital controls, multiple exchange rates and transfer restrictions can affect realised returns. <a href="https://github.com/cemkarakutuk/historical-carry-trade/blob/main/data/raw/KONTROL_RAPORU.md">Data notes</a></p>
@@ -605,7 +597,7 @@
   <h2><span data-lang="tr">Kapsam</span><span data-lang="en">Coverage</span></h2>
   <div class="table-wrap"><table class="data" id="covTable"></table></div>
   <h2 id="kaynakca"><span data-lang="tr">Kaynakça</span><span data-lang="en">References</span></h2>
-  <p><span data-lang="tr">Finans ve makroekonomi çalışmaları konunun arka planını verir. Sitedeki hesaplar bu çalışmaların yöntemlerini birebir uygulamaz. CVR ayrıştırması ile CVR ve EMP’ye göre hazırlanan getiri tabloları bu çalışmalardan alınmamıştır.</span><span data-lang="en">The finance and macroeconomics studies provide background. The calculations on this site do not replicate their methods. The CVR decomposition and the returns by CVR and EMP are not taken from these studies.</span></p>
+  <p><span data-lang="tr">Finans ve makroekonomi çalışmaları konunun arka planını verir. Sitedeki hesaplar bu çalışmaların yöntemlerini birebir uygulamaz. CVR ayrıştırması ve CVR ile EMP’nin birlikte okunması bu çalışmalardan alınmamıştır.</span><span data-lang="en">The finance and macroeconomics studies provide background. The calculations on this site do not replicate their methods. The CVR decomposition and the joint reading of CVR and EMP are not taken from these studies.</span></p>
   <h3><span data-lang="tr">Finans literatürü</span><span data-lang="en">Financial literature</span></h3>
   <ul>
     <li>Anzuini, A. &amp; Brusa, F. (2016). <a href="https://www.bancaditalia.it/pubblicazioni/temi-discussione/2016/2016-1046/en_tema_1046.pdf" target="_blank" rel="noopener">Carry Trades and Exchange Rate Volatility: A TVAR Approach</a>. Bank of Italy, Working Papers No. 1046.</li>
@@ -635,6 +627,6 @@
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=75"></script>
+<script src="assets/js/app.js?v=76"></script>
 </body>
 </html>

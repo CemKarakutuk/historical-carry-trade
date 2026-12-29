@@ -912,14 +912,6 @@
       `CVR, marj sonrası yıllık faiz farkının ${wTxt} veriden hesaplanan yıllıklandırılmış kur oynaklığına oranıdır. Kur çıpası sürdükçe oynaklık düşük kalabilir. %0,5’in altında CVR gösterilmez.${offTxt(ax.n)}`,
       `CVR divides annual carry after funding costs by annualised FX volatility over a ${wTxt} window. A peg can suppress volatility. CVR is omitted below 0.5% volatility.${offTxt(ax.n)}`);
   }
-  /* Sinyal → sonraki getiri tablosu (EMP ve CVR ayrıştırması): liste [{c, r (%)}] */
-  const outHead = () => { const H = [L("Açılışta", "At opening"), L("İşlem sayısı", "Trades"), L("Medyan getiri", "Median return"), L("Ortalama getiri", "Mean return"), L("Zararla kapanan", "Closed at a loss"), L("En kötü %5'in eşiği", "Worst 5% threshold"), L("%20'den fazla kayıp", "Lost more than 20%")];
-    return `<thead><tr>${H.map((x, i) => `<th class="${i ? "" : "l"}">${x}</th>`).join("")}</tr></thead><tbody>`; };
-  function outRow(name, sub, list, indent, hi) {
-    const v = list.map((o) => o.r).sort((a, b) => a - b), n = v.length, sh1 = (x0) => v.filter((x) => x < x0).length / n;
-    return `<tr class="${hi ? "sel" : ""}"><td class="l"${indent ? ' style="padding-left:28px"' : ""}>${indent ? name : `<b>${name}</b>`}<br><small class="dim">${sub}</small></td>` + (n < 12 ? `<td>${n}</td><td class="dim" colspan="5">${L("yetersiz gözlem", "too few observations")}</td></tr>` :
-      `<td>${nf(n)}<br><small class="dim">${new Set(list.map((o) => o.c)).size} ${L("ülke", "countries")}</small></td><td class="${cls(median(v))}">${pct(median(v) / 100, 1)}</td><td class="${cls(mean(v))}">${pct(mean(v) / 100, 1)}</td><td>${pct(sh1(0), 0)}</td><td class="${cls(v[Math.floor(0.05 * n)])}">${pct(v[Math.floor(0.05 * n)] / 100, 0)}</td><td>${pct(sh1(-20), 1)}</td></tr>`);
-  }
 
   // ── CVR ayrıştırması: Δln CVR = Δln faiz farkı − Δln kur oynaklığı ────
   /* Aylık {cv, car (yüzde puan), vol (%)}; faiz farkı pozitif ve CVR tanımlı aylarda. dec: h ay öncesine göre log katkılar (×100). */
@@ -957,41 +949,14 @@
       S.syncing = true; Plotly.react(gd, traces, tidyAnn(layout), plotConfig()); S.syncing = false;
       bindZoom(gd);
     }
-    // sınama: kaynağa göre sonraki getiri
-    const members = basketOf(c), G = { D: [], B: [], V: [], X: [] };
-    for (const x of members) { const ret = emMonthly("ret", x, k), Q = cvrParts(x, k); for (let m = H; m < S.R.n; m++) { if (ret[m] == null) continue; const s = decState(decAt(Q, m, H)); if (s) G[s].push({ c: x, m, r: ret[m] }); } }
-    $("decTable").innerHTML = outHead() + outRow(L("CVR arttı · faiz farkı", "CVR rose · interest differential"), L("faiz farkı açıldı, oynaklık düşmedi", "wider differential, volatility did not fall"), G.D) +
-      outRow(L("CVR arttı · faiz farkı ve oynaklık", "CVR rose · differential and volatility"), L("faiz farkı açıldı, oynaklık düştü", "wider differential and lower volatility"), G.B) +
-      outRow(L("CVR arttı · yalnızca oynaklık", "CVR rose · volatility only"), L("faiz farkı azaldı, oynaklık düştü", "narrower differential, lower volatility"), G.V, false, true) +
-      outRow(L("CVR düştü", "CVR fell"), L("karşılaştırma grubu", "comparison group"), G.X) + "</tbody>";
-    $("decTabNote").textContent = L(`${members.length} para birimi · ${k.f} fonlama · ${nf(k.n)} gün. İşlemler ay sonunda açılır. Gruplar CVR’nin ${H} ay öncesine göre değişimine dayanır. Vadeler örtüştüğü için gözlemler bağımsız değildir.`,
-      `${members.length} currencies · ${k.f} funding · ${nf(k.n)} days. Trades open at month-end. Groups use the change in CVR from ${H} months earlier. Holding periods overlap, so observations are not independent.`);
-    // programlar: oynaklık penceresi bütünüyle programın içine düşen ilk aydan çıkıştan önceki aya
-    const HP = [L("Program", "Program"), "CVR", L("Faiz farkı (yüzde puan)", "Interest differential (pp)"), L("Kur oynaklığı (%)", "FX volatility (%)"), L("CVR değişimi (log × 100)", "CVR change (log × 100)"), L("Faiz farkının katkısı", "From the differential"), L("Oynaklığın katkısı", "From volatility"), L("Artışın kaynağı", "Source of increase")];
-    let g = `<thead><tr>${HP.map((x, i) => `<th class="${i ? "" : "l"}">${x}</th>`).join("")}</tr></thead><tbody>`;
-    const S1 = { D: L("faiz farkı", "differential"), B: L("ikisi", "both"), V: L("yalnızca oynaklık", "volatility only"), X: L("CVR düştü", "CVR fell") }, sg = (v) => `<td class="${cls(v)}">${v > 0 ? "+" : ""}${nf(v, 0).replace("-", "−")}</td>`;
-    for (const p of S.P) {
-      let r = null, mon = false;
-      for (const kk of [k, Object.assign({}, k, { freq: "m", win: 365 })]) {
-        const Q = cvrParts(p.cur, kk), W = kk.freq === "m" ? 365 : kk.win, d0 = dnum(p.start) + W, b = p.end ? S.mOf[dnum(p.end)] - 1 : S.R.n - 1; let a = -1, z = -1;
-        for (let m = Math.max(0, S.mOf[dnum(p.start)]); m <= b; m++) if (Q[m] && mEnd(m) >= d0) { if (a < 0) a = m; z = m; }
-        if (a >= 0 && z > a + 2) { r = { a, z, A: Q[a], Z: Q[z], e: decOf(Q[a], Q[z]) }; mon = kk !== k && kk.freq !== k.freq; break; }
-      }
-      const st = r && decState(r.e), two = (x, d) => `${nf(r.A[x], d)} → <b>${nf(r.Z[x], d)}</b>`;
-      g += `<tr class="${p.id === k.prog ? "sel" : ""}"><td class="l"><b>${esc(pLabel(p))}</b> <span class="tag ${p.crisis ? "crisis" : p.end ? "ok" : "on"}">${esc(p[isEN() ? "en" : "tr"].outcome)}</span></td>` + (!r ? `<td class="dim" colspan="7">${L("Hesaplanamadı (σ < %0,5 veya eksik veri)", "Not available (σ < 0.5% or missing data)")}</td></tr>` :
-        `<td>${two("cv", 2)}<br><small class="dim">${fmonth(S.mIso[r.a])} → ${fmonth(S.mIso[r.z])}${mon ? L(" · aylık kur", " · monthly FX") : ""}</small></td><td>${two("car", 1)}</td><td>${two("vol", 1)}</td>${sg(r.e.t)}${sg(r.e.d)}${sg(r.e.v)}<td>${st === "V" ? `<b class="neg">${S1[st]}</b>` : S1[st]}</td></tr>`);
-    }
-    $("decProg").innerHTML = g + "</tbody>";
   }
 
   // ── Kur piyasası baskısı ve CVR ile birlikte okuma ────────────────────
-  S.empAdj = safeGet("dzc-emp-adj") === "1"; S.empSmp = safeGet("dzc-emp-smp") === "prog" ? "prog" : "all";
+  S.empAdj = safeGet("dzc-emp-adj") === "1";
   S.empC = +safeGet("dzc-emp-c") || 1; S.empE = +safeGet("dzc-emp-e") || 1;
   const empState = (cv, e) => (cv == null || e == null ? null : (cv >= S.empC ? "H" : "L") + (e >= S.empE ? "H" : "L"));   // CVR, EMP
-  /* İşlemin açıldığı ay sonunda bilinenler: o ayın CVR'si ve bir önceki ayın EMP'si (rezerv bir ay gecikmeli yayımlanır) */
-  const empSig = (c, m, k) => (m < 1 ? null : empState(emMonthly("cvr", c, k)[m], empOf(c, S.empAdj).emp3[m - 1]));
   function renderEmp(k) {
-    setSeg("empAdj", S.empAdj ? "1" : "0"); setSeg("empSmp", S.empSmp);
+    setSeg("empAdj", S.empAdj ? "1" : "0");
     if (document.activeElement !== $("empC")) $("empC").value = S.empC;
     if (document.activeElement !== $("empE")) $("empE").value = S.empE;
     const gd = $("empChart"), c = k.c, [lo, hi] = range(k), E = empOf(c, S.empAdj), cv = emMonthly("cvr", c, k), m0 = Math.max(0, S.mOf[Math.max(0, lo)]), m1 = S.mOf[Math.min(hi, S.ND - 1)];
@@ -1016,40 +981,10 @@
       S.syncing = true; Plotly.react(gd, traces, tidyAnn(layout), plotConfig()); S.syncing = false;
       bindZoom(gd);
     }
-    // sonuç tablosu: seçili bütün para birimleri, ay sonunda açılan işlemler
-    const members = basketOf(c), G = { HL: [], HH: [], HHr: [], HHf: [], LH: [], LL: [] }, inProg = (x, m) => S.P.some((p) => p.cur === x && dnum(S.mIso[m]) >= dnum(p.start) - 31 && (!p.end || mEnd(m) < dnum(p.end)));
-    for (const x of members) { const ret = emMonthly("ret", x, k); for (let m = 1; m < S.R.n; m++) { const s = ret[m] == null ? null : empSig(x, m, k); if (!s || !(S.empSmp === "all" || inProg(x, m))) continue; const o = { c: x, m, r: ret[m] }; G[s].push(o); if (s === "HH") { const X = empOf(x, S.empAdj); G[X.rs3[m - 1] >= X.fx3[m - 1] ? "HHr" : "HHf"].push(o); } } }
-    const T = { HL: [L("Yüksek CVR, düşük EMP", "High CVR, low EMP"), L("düşük kur baskısı", "low FX pressure")], HH: [L("Yüksek CVR, yüksek EMP", "High CVR, high EMP"), L("düşük oynaklığa rağmen kur baskısı", "FX pressure despite low volatility")],
-      HHr: [L("Baskı daha çok rezervlerden", "Pressure mainly from reserves"), L("rezervler azalırken kur görece sakin", "reserves fall while the exchange rate stays calm")], HHf: [L("Baskı daha çok kurdan", "Pressure mainly from the exchange rate"), L("sürünen paritelerde sık görülür", "common under crawling pegs")],
-      LH: [L("Düşük CVR, yüksek EMP", "Low CVR, high EMP"), L("finansal stres", "financial stress")], LL: [L("Düşük CVR, düşük EMP", "Low CVR, low EMP"), L("sınırlı carry, düşük baskı", "limited carry, low pressure")] };
-    let h = outHead();
-    for (const s of ["HL", "HH", "HHr", "HHf", "LH", "LL"]) {
-      h += outRow(T[s][0], T[s][1], G[s], s.length > 2, s === "HH");
-    }
-    $("empTable").innerHTML = h + "</tbody>";
-    $("empTabNote").textContent = L(`${members.length} para birimi · ${k.f} fonlama · ${nf(k.n)} gün${S.empSmp === "prog" ? " · Yalnızca program ayları" : ""}. İşlemler ay sonunda açılır. Yüksek CVR en az ${nf(S.empC, 1)}, yüksek EMP en az ${nf(S.empE, 1)}. Vadeler örtüştüğü için gözlemler bağımsız değildir.`,
-      `${members.length} currencies · ${k.f} funding · ${nf(k.n)} days${S.empSmp === "prog" ? " · Program months only" : ""}. Trades open at month-end. High CVR is at least ${nf(S.empC, 1)} and high EMP at least ${nf(S.empE, 1)}. Holding periods overlap, so observations are not independent.`);
-    // programlar: çıkıştan önceki 12 ay
-    const n1 = (v, d = 1) => (v == null || !isFinite(v) ? "–" : nf(v, d).replace("-", "−")), sm = (s) => (s ? `<br><small class="dim">${s}</small>` : ""), pp = (v) => (v == null ? `<td class="dim">–</td>` : `<td class="${cls(v)}">${pct(v, 0)}</td>`);
-    const HP = [L("Program", "Program"), L("CVR (çıkıştan önceki ay)", "CVR (month before exit)"), L("En yüksek EMP", "Highest EMP"), L("CVR ve EMP’nin birlikte yüksek olduğu aylar", "Months with high CVR and high EMP"),
-      L("Rezerv değişimi (12 ay)", "Change in reserves (12 months)"), L("Tahmini kur etkisi", "Estimated FX valuation"), L("IMF kredileri hariç rezervler (milyar USD)", "Reserves net of IMF credit (USD bn)")];
-    let g = `<thead><tr>${HP.map((x, i) => `<th class="${i ? "" : "l"}">${x}</th>`).join("")}</tr></thead><tbody>`;
-    for (const p of S.P) {
-      const x = p.cur, X = empOf(x, S.empAdj), cx = emMonthly("cvr", x, k), V = resVal(); let me = p.end ? S.mOf[dnum(p.end)] - 1 : lastDataMonth((m) => X.emp3[m]);
-      let best = null, hhN = 0, nn = 0, va = 0, vOk = true;
-      for (let m = me - 11; m <= me; m++) { if (m < 0) continue; if (X.emp3[m] != null && (!best || X.emp3[m] > best.v)) best = { v: X.emp3[m], m }; const s = empState(cx[m], X.emp3[m]); if (s) { nn++; if (s === "HH") hhN++; } if (V[m] == null) vOk = false; else va += V[m]; }
-      const a = resBnAt(x, me - 12), b = resBnAt(x, me), I = ANN(x, "resExImf"), y1 = +S.mIso[me].slice(0, 4) - (S.mIso[me].slice(5, 7) === "12" ? 0 : 1);
-      g += `<tr class="${p.id === k.prog ? "sel" : ""}"><td class="l"><b>${esc(pLabel(p))}</b> <span class="tag ${p.crisis ? "crisis" : p.end ? "ok" : "on"}">${esc(p[isEN() ? "en" : "tr"].outcome)}</span></td>` +
-        `<td>${n1(cx[me], 2)}${cx[me] == null ? "" : sm(fmonth(S.mIso[me]))}</td><td>${best ? `<b class="${best.v >= S.empE ? "neg" : ""}">${n1(best.v)}</b>${sm(fmonth(S.mIso[best.m]))}` : "–"}</td>` +
-        `<td>${nn ? `${hhN} / ${nn} ${L("ay", "mo")}` : `<span class="dim">${L("CVR yok", "no CVR")}</span>`}</td>` + pp(a && b ? b / a - 1 : null) + pp(a && b && vOk ? Math.expm1(va) : null) +
-        `<td>${I[y1] == null ? `<span class="dim">–</span>` : `${n1(I[y1 - 1])} → <b class="${I[y1] < 0 ? "neg" : ""}">${n1(I[y1])}</b>${sm(`${y1 - 1} → ${y1}`)}`}</td></tr>`;
-    }
-    $("empProg").innerHTML = g + "</tbody>";
   }
   function bindEmp() {
     $("decH").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.decH = +b.dataset.v; safeSet("dzc-dec-h", b.dataset.v); renderDec(cfg()); });
     $("empAdj").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.empAdj = b.dataset.v === "1"; safeSet("dzc-emp-adj", b.dataset.v); renderEmp(cfg()); });
-    $("empSmp").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.empSmp = b.dataset.v; safeSet("dzc-emp-smp", b.dataset.v); renderEmp(cfg()); });
     for (const [id, key] of [["empC", "dzc-emp-c"], ["empE", "dzc-emp-e"]]) $(id).addEventListener("change", (e) => { const v = +e.target.value; if (!isFinite(v) || v <= 0) return; S[id] = v; safeSet(key, String(v)); renderEmp(cfg()); });
   }
   // ── Emsallere göre faiz farkı (leave-one-out) ─────────────────────────────
@@ -1641,7 +1576,8 @@
   /* REER_12M_Change = (REER_t / REER_t−12 − 1) · 100
      Cumulative_REER_Appreciation = (REER_t / REER_rejim başı − 1) · 100      (endeks yükselişi = reel değerlenme)
      Rezerv yeterliliği = altın hariç rezervler / son 12 ayın ortalama aylık ithalatı (ay). Cari denge: % GSYH, yıllık. */
-  const MAC = (c) => S.MAC && S.MAC.cur[c];
+  const PPI = "TRY~ppi";                              // sanal kod: Türkiye, yurt içi ÜFE bazlı REER (TCMB, 2020 = 100); REER ölçüleri TÜFE serisiyle aynı fonksiyonlardan geçer
+  const MAC = (c) => S.MAC && (c === PPI ? (S.MAC.trReerPpi ? { reer: S.MAC.trReerPpi } : null) : S.MAC.cur[c]);
   const mIdx = (k) => k - S.macOff;                   // rates ayı → macro ayı (aynı başlangıç: fark 0)
   const reerAt = (c, m) => { const e = MAC(c); const v = e ? e.reer[mIdx(m)] : null; return v == null ? null : v; };
   const reer12 = (c, m) => { const a = reerAt(c, m), b = reerAt(c, m - 12); return a == null || b == null ? null : (a / b - 1) * 100; };
@@ -1756,6 +1692,18 @@
     }
     el.textContent = parts.length ? L("Son gözlemler · ", "Latest observations · ") + parts.join("; ") + "." : "";
   }
+  /* Mal ticareti (macro.json expBn / impBn, 1957-01'den aylık): f = m | q | a. Çeyrek ve yıl yalnızca bütün ayları varsa toplanır. */
+  const TRADE_ODD = { ZAR: { imp: ["2007-07"] }, BRL: { imp: ["2006-02"] }, IDR: { exp: ["1992-01", "1992-12"] } };   // IMF kaynağında komşu aylardan kopuk değerler
+  function tradeSer(c, key, f) {
+    const e = MAC(c), a = (e && e[key]) || [], y0 = +S.MAC.start.slice(0, 4), n = f === "a" ? 12 : f === "q" ? 3 : 1, o = { x: [], y: [], k: [], f: f.toUpperCase() };
+    for (let i = 0; i + n <= a.length; i += n) {
+      const w = a.slice(i, i + n), y = y0 + Math.floor(i / 12), m = i % 12;
+      const p = f === "a" ? String(y) : f === "q" ? `${y}-Q${m / 3 + 1}` : `${y}-${String(m + 1).padStart(2, "0")}`;
+      o.k.push(p); o.x.push(f === "a" ? yMid(p) : f === "q" ? qMid(p) : p + "-01"); o.y.push(w.some((v) => v == null) ? null : w.reduce((s, v) => s + v, 0));
+    }
+    return o;
+  }
+  const tradeWto = (c, key) => { const o = (MAC(c) || {})[key] || {}, ys = Object.keys(o).sort(); return { x: ys.map(yMid), y: ys.map((y) => o[y]), k: ys, f: "A" }; };
   function renderMakro(k) {
     const c = k.c, [lo, hi] = range(k), A0 = iso(lo - 400), B0 = iso(hi + 400), sh = progShapes(c, k.prog);
     $("mkTitle").textContent = L(`${c} · ${nm(c)}: dış kırılganlık, büyüme, maliye ve kredi`, `${c} · ${nm(c)}: external vulnerability, growth, fiscal and credit`);
@@ -1772,7 +1720,7 @@
       let xEnd = iso(hi);                                     // tam dönemde eksen grafiğin kendi son verisine kadar (ör. haftalık rezerv)
       if (!S.range) for (const t of traces) for (let i = t.x.length - 1; i >= 0; i--) if (t.y[i] != null) { if (String(t.x[i]) > xEnd) xEnd = String(t.x[i]); break; }
       layout.xaxis.range = [iso(lo), xEnd];
-      layout.yaxis.autorange = true; layout.barmode = "relative"; layout.bargap = 0.1;
+      layout.yaxis.autorange = true; layout.barmode = opts.barmode || "relative"; layout.bargap = 0.1;
       layout.legend = { orientation: "h", x: 0, xref: "paper", yref: "container", y: 0, yanchor: "bottom", font: { size: 12 } }; layout.margin.b = 82; layout.margin.t = 18;   // lejant kutunun en altında: yıl etiketlerine binmez   // lejant altta: üstteki olay işaretleri ve program etiketleri açık kalsın
       layout.shapes = [...sh.shapes, ...(opts.shapes || [])]; layout.annotations = sh.ann;
       if (opts.y2) layout.yaxis2 = Object.assign({ overlaying: "y", side: "right", showgrid: false, zeroline: false, fixedrange: true, title: { text: opts.y2, font: { color: css("--muted"), size: 12 } } }, opts.y2x || {});
@@ -1872,6 +1820,29 @@
     // 4) ihracat ve ithalat hacmi
     draw("mkTrade", [line(clip(annS(c, "xVol")), L("İhracat hacmi (sabit fiyatlı mal ve hizmet), yıllık %", "Export volume (constant-price goods and services), % y/y"), "#1b9e4b"),
       line(clip(annS(c, "mVol")), L("İthalat hacmi, yıllık %", "Import volume, % y/y"), "#d62728")], L("Yıllık değişim, %", "Change, % y/y"), { suffix: "%" });
+    // 4b) mal ihracatı, ithalatı ve denge, milyar USD: aylık ve çeyreklik çizgi, yıllık sütun; üzerine gelince yıllık değişim ve karşılama oranı
+    {
+      const f = S.impFreq || "m", GR = css("--gain"), RD = css("--loss"), bn = L(" mlr $", " bn $"), tr = [], W = 150 * 864e5;
+      setSeg("mkImpFreq", f);
+      const X = tradeSer(c, "expBn", f), I = tradeSer(c, "impBn", f), N = { ...X, y: X.y.map((v, i) => (v != null && I.y[i] != null ? v - I.y[i] : null)) }, wX = f === "a" ? clip(tradeWto(c, "expWto")) : { x: [] }, wI = f === "a" ? clip(tradeWto(c, "impWto")) : { x: [] };
+      const add = (all, name, col, off) => {
+        const s = clip(all), at = new Map(all.k.map((p, i) => [p, all.y[i]]));
+        const text = s.k.map((p, i) => { const b = at.get(`${+p.slice(0, 4) - 1}${p.slice(4)}`), g = s.y[i] != null && b ? pct(s.y[i] / b - 1) : ""; return g && L(` · yıllık ${g}`, ` · ${g} y/y`); });
+        const ht = `${name}: %{y:,.2f}${bn}%{text}<extra></extra>`;
+        tr.push(f === "a" ? Object.assign(bar(s, name, col), { width: W, offset: off, text, textposition: "none", hovertemplate: ht })
+          : line(s, name, col, { mode: "lines", text, hovertemplate: ht, line: { color: col, width: 1.8 } }));
+      };
+      const wto = (s, name, col, off) => { if (s.x.length) tr.push(Object.assign(bar(s, name, col, bn), { width: W, offset: off, marker: { color: col, opacity: 0.4 } })); };
+      add(X, L("İhracat", "Exports"), GR, -W); add(I, L("İthalat", "Imports"), RD, 0);
+      wto(wX, L("İhracat (DTÖ, aylık veri yok)", "Exports (WTO, no monthly data)"), GR, -W); wto(wI, L("İthalat (DTÖ, aylık veri yok)", "Imports (WTO, no monthly data)"), RD, 0);
+      const n = clip(N), xk = new Map(X.k.map((p, i) => [p, I.y[i] ? X.y[i] / I.y[i] : null])), nmN = L("Denge", "Balance");
+      tr.push(line(n, nmN, css("--ink"), { mode: f === "a" ? "lines+markers" : "lines", line: { color: css("--ink"), width: 1.4 }, text: n.k.map((p, i) => (n.y[i] == null ? "" : L(` · karşılama oranı ${pct(xk.get(p))}`, ` · exports/imports ${pct(xk.get(p))}`))),
+        hovertemplate: `${nmN}: %{y:,.2f}${bn}%{text}<extra></extra>` }));
+      draw("mkImp", tr, L("Milyar USD", "USD billion"), { barmode: "overlay" });   // sütunlar offset ile yan yana; "relative" üst üste yığar
+      const oddT = [["exp", L("ihracat", "exports")], ["imp", L("ithalat", "imports")]].flatMap(([d, nm1]) => ((TRADE_ODD[c] || {})[d] || []).filter((p) => `${p}-01` >= A0 && `${p}-01` <= B0).map((p) => `${fmonth(p + "-01")} (${nm1})`));
+      $("mkImpNote").textContent = (c === "TRY" && f !== "a" ? L("Eylül ve Ekim 2026 geçici TÜİK verisidir.", "September and October 2026 are provisional TurkStat data.") : "") +
+        (oddT.length ? L(`Komşu aylardan belirgin biçimde sapan kaynak değerleri korunmuştur: ${oddT.join(", ")}.`, `Source values that differ sharply from adjacent months are unchanged: ${oddT.join(", ")}.`) : "");
+    }
     // 5) maliye
     draw("mkFisc", [bar(clip(annS(c, "pb")), L("Faiz dışı denge", "Primary balance"), "#2474b0", "% GSYH"), line(clip(annS(c, "intr")), L("Faiz gideri", "Interest expense"), "#d62728"),
       Object.assign(line(clip(annS(c, "gdebt")), L("Kamu brüt borcu (sağ eksen)", "Gross public debt (right axis)"), css("--muted")), { yaxis: "y2", line: { color: css("--muted"), width: 1.5, dash: "dot" } })],
@@ -2172,7 +2143,7 @@
     ["trNet", "TCMB net rezerv, Stand-By (milyar USD)", "CBRT net reserves, Stand-By (USD bn)", "lvl", "t", false],
     ["trExSwap", "TCMB swap hariç net rezerv, tahmin (milyar USD)", "CBRT net reserves ex swaps, estimate (USD bn)", "lvl", "t", false],
   ];
-  /* Kategoriler: Programlar'da kategori düğmeleri, Pivot satırlarında liste başlıkları. Gruba yazılmayan gösterge sona "Diğer" olarak düşer. */
+  /* Kategoriler: Programlar'da ve Pivot satırlarında gösterge listesinin başlıkları. Gruba yazılmayan gösterge sona "Diğer" olarak düşer. */
   const PV_GROUPS = [
     ["carry", "Carry ve getiri", "Carry and return", ["cum", "carry", "diff", "be", "cvr", "cvr12", "cvrD", "cvrV", "cdi"]],
     ["em", "Emsal EM’lere göre", "Versus EM peers", ["premMed", "prem", "rank", "realPrem", "infPrem", "cvrRel", "retRel", "fxRel", "reerRel"]],
@@ -2913,9 +2884,7 @@
   function renderPcCtl() {
     if (!S.pcSel) S.pcSel = (() => { try { const v = JSON.parse(safeGet("dzc-progcmp-sel") || "null"); return new Set(Array.isArray(v) ? v : S.P.map((p) => p.id)); } catch (_) { return new Set(S.P.map((p) => p.id)); } })();
     if (!PV_METRICS.some((m) => m[0] === S.pcM)) S.pcM = "cum";
-    const g = pvGroupOf(S.pcM);
-    $("pcCat").innerHTML = PV_GROUPS.map((x) => `<button type="button" role="radio" data-v="${x[0]}" aria-checked="${x === g}">${esc(isEN() ? x[2] : x[1])}</button>`).join("");
-    $("pcM").innerHTML = g[3].map((x) => pvOpt(x, S.pcM)).join("");
+    $("pcM").innerHTML = pvOptions(S.pcM);
     $("pcList").innerHTML = S.P.map((p, q) => `<label class="pv-prog"><input type="checkbox" value="${p.id}"${S.pcSel.has(p.id) ? " checked" : ""}>` +
       `<span class="swatch" style="background:${progCol(p, q)};width:12px;height:3px"></span>${esc(pLabel(p))}</label>`).join("");
     setSeg("pcScale", S.pcScale);
@@ -2983,6 +2952,17 @@
       if (endPt) traces.push({ type: "scatter", mode: "markers", x: [endPt[0]], y: [endPt[1]], showlegend: false, hoverinfo: "skip",
         marker: { symbol: p.crisis ? "x" : "circle", size: 10, color: col, line: { width: 2, color: col } } });
     });
+    // Türkiye 2023: aynı ölçü yurt içi ÜFE bazlı REER ile, kesikli çizgi
+    const pt = S.P.findIndex((p) => p.id === "TRY-2023"), ppiOn = ["reer", "reer12", "gap5", "gap10", "gapHP", "reerPct"].includes(mt[0]) && pt >= 0 && S.pcSel.has("TRY-2023") && MAC(PPI);
+    if (ppiOn) {
+      const p = S.P[pt], an = p.start.slice(0, 7), sr = pvSeries({ m: mt[0], c: PPI, an }, k, 0, S.lastDay), pts = [];
+      sr.x.forEach((d, i) => { const x = evMonths(d, an); if (x >= 0 && sr.y[i] != null) pts.push([x, sr.y[i], fdate(d)]); });
+      if (pts.length) {
+        const b0 = pts[0][1], nmP = `${pLabel(p)} · ${L("ÜFE", "PPI")}`, u = tr === "pct" || (tr === "raw" && mt[3] === "%") ? "%" : tr === "diff" && mt[3] === "%" ? L(" puan", " pp") : "";
+        traces.push({ type: "scatter", mode: "lines", name: nmP, x: pts.map((z) => z[0]), y: pts.map((z) => tf(z[1], b0)), customdata: pts.map((z) => z[2]), line: { color: progCol(p, pt), width: p.id === k.prog ? 2.4 : 1.5, dash: "dash" },
+          hovertemplate: `<b>${esc(nmP)}</b> · %{customdata} (${L("ay", "month")} %{x:.0f})<br>${esc(isEN() ? mt[2] : mt[1])}: <b>%{y:,.2f}${u}</b><extra></extra>` });
+      }
+    }
     if (!traces.length) return msg(gd, L("Seçili programlar için bu göstergede veri yok.", "No data for this metric in the selected programs."));
     clearMsg(gd);
     const posOnly = traces.every((tr) => tr.y.every((v) => v == null || v > 0));
@@ -3008,7 +2988,9 @@
       : L(`0, programın başladığı aydır. `, `Month 0 marks the start of the program. `)) +
       L(`${aft ? `Çıkıştan sonraki ${aft} ay noktalı çizgiyle gösterilir. ` : ""}✖ Krizle çıkış · ● Düzenli çıkış. Otomatik ölçekte yalnızca kümülatif endeks logaritmiktir.`,
         `${aft ? `Dotted lines cover ${aft} months after exit. ` : ""}✖ Crisis exit · ● Orderly exit. Auto uses a log scale only for the cumulative index.`) + (tr === "raw" ? "" : L(` Baz, başlangıç ayı veya ilk çeyreklik ya da yıllık gözlemdir.`, ` The base is the start month or the first quarterly or annual observation.`))
-      + (skipped.length ? L(` t0 değeri olmadığı ya da sıfırın altında olduğu için gösterilmeyen: ${skipped.join(", ")}.`, ` Not shown because t0 is missing or not positive: ${skipped.join(", ")}.`) : "");
+      + (skipped.length ? L(` t0 değeri olmadığı ya da sıfırın altında olduğu için gösterilmeyen: ${skipped.join(", ")}.`, ` Not shown because t0 is missing or not positive: ${skipped.join(", ")}.`) : "")
+      + (ppiOn ? L(" Türkiye’nin 2023 programında düz çizgi TÜFE (BIS), kesikli çizgi yurt içi ÜFE bazlı REER’i (TCMB) gösterir. İki endekste de 2020 = 100’dür.",
+        " For Türkiye’s 2023 program, the solid line shows the CPI-based REER (BIS) and the dashed line the domestic PPI-based REER (CBRT). Both indices use 2020 = 100.") : "");
   }
   /* REER başlangıç seviyesi: başta = programın başladığı ay, sonda = çıkış ayından önceki ay (çıkıştaki devalüasyon ortalamaya karışmasın).
      Çubuk iki ucu da BAŞLANGIÇTAKİ trende göre ölçer: uzunluğu programdaki reel değerlenme, yeri tarihsel seviyedir. */
@@ -3017,19 +2999,22 @@
     setSeg("rgT", S.rgT);
     const p0 = (v, d = 0) => (v == null || !isFinite(v) ? "–" : pct(v / 100, d)), sm = (s) => (s ? `<br><small class="dim">${s}</small>` : "");
     const srcT = { 1: "BIS", 2: "IMF", 3: L("TÜFE bazlı (USD)", "CPI-based (USD)"), 4: L("TÜFE bazlı (SDR sepeti)", "CPI-based (SDR basket)") };
-    const rows = S.P.map((p, q) => {
-      const c = p.cur, m0 = S.mOf[dnum(p.start)]; let m1 = p.end ? S.mOf[dnum(p.end)] - 1 : lastDataMonth((m) => reerAt(c, m));
+    const mkRow = (p, q, c) => {
+      const m0 = S.mOf[dnum(p.start)]; let m1 = p.end ? S.mOf[dnum(p.end)] - 1 : lastDataMonth((m) => reerAt(c, m));
       const tr = reerTrend(c, S.rgT), pc = reerPctl(c), r0 = reerAt(c, m0), r1 = reerAt(c, m1), t0 = tr[m0], t1 = tr[m1], first = MAC(c).reer.findIndex((v) => v != null);
       const e = MAC(c);
       return { p, q, c, m0, m1, r0, r1, g0: t0 && r0 ? (r0 / t0 - 1) * 100 : null, gx: t0 && r1 ? (r1 / t0 - 1) * 100 : null, g1: t1 && r1 ? (r1 / t1 - 1) * 100 : null,
-        ap: r0 && r1 ? (r1 / r0 - 1) * 100 : null, pc0: pc[m0], pc1: pc[m1], from: first >= 0 ? S.mIso[first - S.macOff] : null, src: r0 != null ? srcT[e.reerSrc[mIdx(m0)]] : null, n: m0 - (first - S.macOff) };
-    });
+        ap: r0 && r1 ? (r1 / r0 - 1) * 100 : null, pc0: pc[m0], pc1: pc[m1], from: first >= 0 ? S.mIso[first - S.macOff] : null, src: r0 != null && e.reerSrc ? srcT[e.reerSrc[mIdx(m0)]] : null, n: m0 - (first - S.macOff) };
+    };
+    const rows = S.P.map((p, q) => mkRow(p, q, p.cur));
     const ok = rows.filter((r) => r.g0 != null && r.gx != null), gd = $("rgChart"), names = [...ok].sort((a, b) => a.g0 - b.g0);
+    const i23 = names.findIndex((r) => r.p.id === "TRY-2023"), r23 = i23 >= 0 && MAC(PPI) ? mkRow(names[i23].p, names[i23].q, PPI) : null, hasPpi = r23 && r23.g0 != null && r23.gx != null;
+    if (hasPpi) names.splice(i23, 0, r23);              // Türkiye 2023, ÜFE bazlı: kendi satırının altında, kesikli
     if (!ok.length) msg(gd, L("Bu trend için yeterli veri yok.", "Not enough data for this trend."));
     else {
       clearMsg(gd);
-      const traces = [], lab = (r) => pLabel(r.p);
-      names.forEach((r) => traces.push({ type: "scatter", mode: "lines", x: [r.g0, r.gx], y: [lab(r), lab(r)], line: { color: progCol(r.p, r.q), width: r.p.id === k.prog ? 6 : 4 }, showlegend: false, hoverinfo: "skip" }));
+      const traces = [], lab = (r) => pLabel(r.p) + (r.c === PPI ? ` · ${L("ÜFE", "PPI")}` : "");
+      names.forEach((r) => traces.push({ type: "scatter", mode: "lines", x: [r.g0, r.gx], y: [lab(r), lab(r)], line: { color: progCol(r.p, r.q), width: r.c === PPI ? 3 : r.p.id === k.prog ? 6 : 4, dash: r.c === PPI ? "6px,4px" : "solid" }, showlegend: false, hoverinfo: "skip" }));
       const pts = (get, name, marker, txt) => ({ type: "scatter", mode: "markers", name, x: names.map(get), y: names.map(lab), marker, customdata: names.map(txt), hovertemplate: `<b>%{y}</b><br>${name}: <b>%{x:.0f}%</b><br>%{customdata}<extra></extra>` });
       const cols = names.map((r) => progCol(r.p, r.q));
       traces.push(pts((r) => r.g0, L("Başlangıçta", "At start"), { symbol: "circle", size: 11, color: "#fff", line: { width: 2.5, color: cols } }, (r) => `${fmonth(S.mIso[r.m0])} · ${L("tarihsel yüzdelik", "historical percentile")}: ${r.pc0 == null ? "–" : nf(r.pc0, 0)}`));
@@ -3053,15 +3038,11 @@
       td(r.g0, "", true) + td(r.ap, r.ap == null ? "" : sm(`${fmonth(S.mIso[r.m0])} → ${fmonth(S.mIso[r.m1])}`)) + td(r.gx, "", true) + td(r.g1) + `<td>${r.pc1 == null ? "–" : `${nf(r.pc1, 0)} · ${lvl(r.pc1)}`}</td></tr>`;
     $("rgTable").innerHTML = h + "</tbody>";
     const miss = rows.filter((r) => r.g0 == null).map((r) => pLabel(r.p));
-    $("rgMiss").textContent = miss.length ? L(`Yeterli geçmiş veri olmadığı için ${miss.join(" ve ")} gösterilmez.`, `${miss.join(" and ")} are omitted for lack of historical data.`) : "";
+    $("rgMiss").textContent = (miss.length ? L(`Yeterli geçmiş veri olmadığı için ${miss.join(" ve ")} gösterilmez.`, `${miss.join(" and ")} are omitted for lack of historical data.`) : "") +
+      (hasPpi ? L(" Kesikli çizgi Türkiye’nin 2023 programını yurt içi ÜFE bazlı REER ile gösterir.", " The dashed line shows Türkiye’s 2023 program with the domestic PPI-based REER.") : "");
   }
   function bindProgCmp() {
     $("rgT").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.rgT = b.dataset.v; safeSet("dzc-reergap", S.rgT); renderReerLevel(cfg()); });
-    $("pcCat").addEventListener("click", (e) => {           // kategoride en son bakılan gösterge, yoksa ilki
-      const b = e.target.closest("button"); if (!b) return;
-      S.pcLast = S.pcLast || {}; S.pcLast[pvGroupOf(S.pcM)[0]] = S.pcM;
-      S.pcM = S.pcLast[b.dataset.v] || PV_GROUPS.find((g) => g[0] === b.dataset.v)[3][0]; pcSave(); renderCum(cfg());
-    });
     $("pcM").addEventListener("change", (e) => { S.pcM = e.target.value; pcSave(); renderCum(cfg()); });
     $("pcList").addEventListener("change", (e) => { const v = e.target.value; if (e.target.checked) S.pcSel.add(v); else S.pcSel.delete(v); pcSave(); renderCum(cfg()); });
     $("pcAll").addEventListener("click", () => { S.pcSel = new Set(S.P.map((p) => p.id)); pcSave(); renderCum(cfg()); });
@@ -3192,6 +3173,7 @@
     bindProgCmp();
     bindEmp();
     $("mkFreq").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.mkFreq = b.dataset.v; renderAll(); });
+    $("mkImpFreq").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.impFreq = b.dataset.v; renderAll(); });
     $("mkGoldBox").addEventListener("toggle", () => { if ($("mkGoldBox").open && $("mkGold").data) Plotly.Plots.resize($("mkGold")); });   // kapalıyken çizilen grafik açılınca genişliğe otursun
     $("mkCaUnit").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.mkCaUnit = b.dataset.v; renderAll(); });
     $("lagSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.lagMul = +b.dataset.v; safeSet("dzc-lagmul", String(S.lagMul)); renderAll(); });

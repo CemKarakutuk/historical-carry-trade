@@ -20,7 +20,7 @@ Outputs (data/):
   programs.json           copied unchanged (edited by hand)
   macro.json              12-month CPI inflation (IMF CPI, earlier years IMF IFS via EconStats) for every currency,
                           REER (BIS broad, extended back with IMF REER or a CPI-based proxy), reserves in months of
-                          imports and current account % of GDP (see build_macro; raw files from fetch_macro.py)
+                          imports, monthly goods imports and exports (USD bn) and current account % of GDP (see build_macro; raw files from fetch_macro.py)
 
 Run:  python scripts/build_data.py   (from the repository root)
 No value is interpolated or carried forward. The only edit to the rates: zeros that stand in for
@@ -83,8 +83,31 @@ def dump(obj, path: Path):
     path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
 
+# IMF aylık ithalatında ölçeği bozuk gözlemler (DTÖ yıllık toplamlarıyla karşılaştırıldı, 2026-12-29)
+IMP_BAD = {"HUF": [("1960-01", "1961-12")], "BRL": [("1964-12", "1964-12"), ("1965-06", "1965-06")]}
+EXP_BAD = {"HUF": [("1960-01", "1961-12")], "BRL": [("1965-03", "1965-03")], "COP": [("1967-01", "1967-03")]}
+
+
+def supplement(frame, kind):
+    # Only fill gaps. Native source always wins on subsequent updates.
+    src = pd.read_csv(RAW / "supplement.csv")
+    rows = src.loc[src.kind == kind]
+    if rows.duplicated(["currency", "period"]).any() or not frame.index.is_unique:
+        raise ValueError("Duplicate periods in " + kind)
+    added = set()
+    for row in rows.itertuples():
+        date = row.period if kind in ("cpi", "imports", "exports") else pd.Timestamp(row.period)
+        if date not in frame.index or row.currency not in frame.columns:
+            raise ValueError("Check supplementary data: " + row.period + " " + row.currency)
+        if pd.isna(frame.at[date, row.currency]):
+            frame.at[date, row.currency] = row.value
+            added.add((row.currency, row.period))
+    return added
+
+
 def build_rates():
     r = pd.read_csv(RAW / "monthly_rates.csv", parse_dates=["date"]).set_index("date")
+    supplement(r, "rate")
     for col, (a, b) in ZERO_AS_MISSING.items():
         m = (r.index >= a) & (r.index <= pd.Timestamp(b) + pd.offsets.MonthEnd(0)) & (r[col] == 0)
         r.loc[m, col] = None
@@ -128,6 +151,7 @@ def build_rates():
 
 def build_fx():
     d = pd.read_csv(RAW / "fx_usd_daily.csv", parse_dates=["date"]).set_index("date").sort_index()
+    supplement(d, "fx")
     m = pd.read_csv(RAW / "fx_bis_monthly.csv")
     m.index = pd.to_datetime(m.pop("ay"))
     # EUR funding series reaches back with DEM at the fixed conversion rate
@@ -174,11 +198,18 @@ def build_macro(rates):
     mk = months.strftime("%Y-%m")
     rd = lambda f: pd.read_csv(RAW / f, index_col=0)
     bis, imf, cpi = rd("reer_bis_broad.csv"), rd("reer_imf.csv"), rd("cpi_imf.csv")
+    cpi_added = supplement(cpi, "cpi")
+    # Polonya 1989–95: IMF endeksi iki anlamlı basamağa yuvarlı; GUS serisi (scripts/fetch_pl_cpi.py) IMF'nin 1996 düzeyine bağlanır
+    gus = rd("cpi_pl_gus.csv")
+    gl, y96 = gus["index"].reindex(cpi.index), cpi.index.str[:4] == "1996"
+    gm = (cpi.index >= "1989-01") & (cpi.index < "1996-01")
+    cpi.loc[gm, "PLN"] = gl[gm] * float((cpi.loc[y96, "PLN"] / gl[y96]).mean())
     ifs0 = rd("cpi_ifs_econstats.csv")
     hist = rd("cpi_history.csv")                                  # scripts/fetch_reer_history.py
     EXT_REER = ("ARS", "CLP", "UYU", "MXN", "ILS", "HUF", "COP", "ZAR", "PLN")   # TRY, IDR, INR'de dolara karşı TÜFE vekili (kod 3) zaten 1957'den; BRL TÜFE'si REER'den önce başlamıyor
     res, imp, ca = rd("reserves_imf.csv"), rd("imports_imf.csv"), rd("ca_wdi.csv")
     d = pd.read_csv(RAW / "fx_usd_daily.csv", parse_dates=["date"]).set_index("date")
+    supplement(d, "fx")
     mavg = d.groupby(d.index.to_period("M")).mean()
     mavg.index = mavg.index.strftime("%Y-%m")
     bm = pd.read_csv(RAW / "fx_bis_monthly.csv", index_col=0)
@@ -190,6 +221,7 @@ def build_macro(rates):
               {"USD": .42, "EUR": .19, "JPY": .15, "FRF": .12, "GBP": .12}.items())
     out = {"start": rates["start"], "n": rates["n"], "cur": {}, "links": {}}
     tm = pd.read_csv(RAW / "wdi_reserves.csv").query("code == 'TM.VAL.MRCH.CD.WT'")
+    exp, tx = rd("exports_imf.csv"), pd.read_csv(RAW / "exports_wto.csv")
     for c in TARGETS:
         b = bis[c].reindex(mk) if c in bis else pd.Series(index=mk, dtype=float)
         s = b.copy()
@@ -213,7 +245,7 @@ def build_macro(rates):
                     s[before] = older[before] * ratio
                     src[before] = code
                     # bağlantı kalitesi: BIS dönemindeki 12 aylık değişimlerin korelasyonu
-                    ch = pd.concat([b.pct_change(12), older.pct_change(12)], axis=1).dropna()
+                    ch = pd.concat([b.pct_change(12, fill_method=None), older.pct_change(12, fill_method=None)], axis=1).dropna()
                     out["links"][c] = {"src": code, "ratio": ratio, "corr12m": round(float(ch.corr().iloc[0, 1]), 3) if len(ch) > 24 else None}
             else:
                 s, src = older.copy(), pd.Series(0, index=mk)
@@ -244,18 +276,51 @@ def build_macro(rates):
                 out["links"].setdefault(c, {})["ext"] = {"to": b0, "from": s.first_valid_index(), "corr12m": round(float(ov.corr().iloc[0, 1]), 3) if len(ov) > 24 else None}
         r = res[c].reindex(mk) if c in res else pd.Series(index=mk, dtype=float)
         im = imp[c].copy() if c in imp else pd.Series(dtype=float)
+        if c == "TRY":
+            # The native IMTS extract can stop before the two local releases.
+            extra = pd.Index(["2026-09", "2026-10"])
+            local = im.reindex(im.index.union(extra)).to_frame(name=c)
+            supplement(local, "imports")
+            im = local[c]
+        # Makro grafiği: yalnızca gerçek aylık gözlemler (impBn); ölçeği bozuk kaynak değerleri boş. DTÖ yılları ayrı (impWto).
+        imm = im.copy()
+        for a, b in IMP_BAD.get(c, []):
+            imm[(imm.index >= a) & (imm.index <= b)] = None
+        wto = {}
         # aylık ithalatı hiç olmayan yıl (CLP 1960'lar–1977, UYU 1978–79): DTÖ yıllık mal ithalatı / 12
         for y, v in tm[tm.cur == c].set_index("year").value.items():
             mm = [f"{y}-{i:02d}" for i in range(1, 13)]
             if len(im) and set(mm) <= set(im.index) and im[mm].isna().all() and im.index[im.notna()][0][:4] <= str(y):
                 im[mm] = v / 12
+                wto[str(y)] = sig(v / 1e9, 5)
+        # mal ihracatı (yalnızca Makro grafiği): aylık gözlemler ve aylık verisi hiç olmayan yıllarda DTÖ toplamı
+        ex = exp[c].copy()
+        if c == "TRY":
+            local = ex.reindex(ex.index.union(pd.Index(["2026-09", "2026-10"]))).to_frame(name=c)
+            supplement(local, "exports")
+            ex = local[c]
+        ewto = {}
+        for y, v in tx[tx.cur == c].set_index("year").value.items():
+            mm = [f"{y}-{i:02d}" for i in range(1, 13)]
+            if set(mm) <= set(ex.index) and ex[mm].isna().all() and ex.first_valid_index()[:4] <= str(y):
+                ewto[str(y)] = sig(v / 1e9, 5)
+        for a, b in EXP_BAD.get(c, []):
+            ex[(ex.index >= a) & (ex.index <= b)] = None
         im_avg = im.rolling(12, min_periods=10).mean().reindex(mk)
         cov = (r / im_avg)
         cadict = {str(y): round(float(v), 3) for y, v in ca[c].dropna().items()} if c in ca else {}
         out["cur"][c] = {"reer": [sig(v, 6) for v in s.tolist()], "reerSrc": [int(v) for v in src.tolist()],
-                         "resBn": [sig(v / 1e9, 5) for v in r.tolist()], "resM": [sig(v, 4) for v in cov.tolist()], "ca": cadict}
+                         "resBn": [sig(v / 1e9, 5) for v in r.tolist()], "resM": [sig(v, 4) for v in cov.tolist()], "ca": cadict,
+                         "impBn": [sig(v / 1e9, 5) for v in imm.reindex(mk).tolist()], "impWto": wto,
+                         "expBn": [sig(v / 1e9, 5) for v in ex.reindex(mk).tolist()], "expWto": ewto}
+    # Türkiye, yurt içi ÜFE bazlı REER (TCMB, 1994-01'den; scripts/fetch_tr_reer.py): BIS serisiyle aynı baza (2020 = 100) çevrilir
+    trp = RAW / "tr_reer_tcmb.csv"
+    if trp.exists():
+        q = pd.read_csv(trp, index_col=0)["ppi"]
+        q = q / q[[f"2020-{i:02d}" for i in range(1, 13)]].mean() * 100
+        out["trReerPpi"] = [sig(v, 6) for v in q.reindex(mk).tolist()]
     # 12-month CPI inflation (%), every target and funding currency. IMF CPI first; before it starts, IMF IFS CPI
-    # (EconStats mirror; for ARS the 2005-base line, then the 1995=100000 line). Source code: 1 IMF, 2 IFS.
+    # (EconStats mirror; for ARS the 2005-base line, then the 1995=100000 line). Source code: 1 IMF, 2 IFS, 4 GUS (PLN 1987–96).
     ifs = rd("cpi_ifs_econstats.csv")
     yoy = lambda s: (s / s.shift(12) - 1) * 100
     out["inf"], out["infSrc"] = {}, {}
@@ -269,6 +334,12 @@ def build_macro(rates):
         src = pd.Series(0, index=mk)
         src[a.notna()] = 1
         src[a.isna() & b.notna()] = 2
+        # 3 = supplementary observation in either end of the 12-month comparison.
+        m = pd.Series([(c, date) in cpi_added for date in mk], index=mk)
+        src[a.notna() & (m | m.shift(12, fill_value=False))] = 3
+        if c == "PLN":                                                # GUS'un yayımladığı 12 aylık değişim
+            g = gus["yoy"].reindex(mk).where(pd.Index(mk) < "1997-01")
+            s, src = g.combine_first(s), src.where(g.isna().values, 4)
         out["inf"][c] = [sig(v, 5) for v in s.tolist()]
         out["infSrc"][c] = [int(v) for v in src.tolist()]
     out.update(build_group_a(mk, cpi, ifs))
@@ -433,6 +504,7 @@ def build_group_a(mk, cpi, ifs):
     # çeyreklik nominal GSYH, USD: yerel para GSYH / çeyreğin ortalama kuru (IMF QNEA, cari fiyatlar)
     gn = pd.read_csv(RAW / "qnea_gdp_nominal.csv")
     fxd = pd.read_csv(RAW / "fx_usd_daily.csv", parse_dates=["date"]).set_index("date")
+    supplement(fxd, "fx")
     gdpq = {}
     for c, g in gn.groupby("cur"):
         if c not in fxd:
@@ -463,6 +535,7 @@ def build_group_a(mk, cpi, ifs):
     if ibp.exists():
         ib = pd.read_csv(ibp)
         fx = pd.read_csv(RAW / "fx_usd_daily.csv", parse_dates=["date"]).set_index("date")
+        supplement(fx, "fx")
         for c, g in ib.groupby("cur"):
             P = g.pivot_table(index="quarter", columns="measure", values="value").sort_index()
             put = lambda k, s: q.setdefault(c, {}).__setitem__(k, {kk: sig(v, 5) for kk, v in s.items() if pd.notna(v) and math.isfinite(v)})

@@ -319,3 +319,60 @@ CVR'nin 12 ay öncesine göre değişiminin kaynağı ve sonraki 365 günlük ca
 | CVR düştü | 2.846 | %3,0 | %38 | −%17 | %3,5 |
 
 Duyarlılık: sıralama 6 aylık karşılaştırmada, 182 günlük vadede, 1 yıllık oynaklık penceresinde ve ARS, BRL, ILS, PLN, RUB çıkarılınca da aynı. 3 aylık karşılaştırmada fark kayboluyor (medyan %2,5; CVR düştüğünde %2,8). Faiz farkı azalırken artan CVR'den sonra getiri daha düşük, ama büyük kayıp payı diğer artış gruplarından yüksek değil. Vadeler üst üste bindiği için işlemler bağımsız değildir; anlamlılık testi yapılmadı.
+
+## Türkiye, yurt içi ÜFE bazlı REER (2026-12-27)
+
+Kaynak: TCMB, "Domestic-PPI Based Real Effective Exchange Rate (2025 = 100)", aylık, 1994-01 – 2026-11, 395 ay, boş ay yok. `scripts/fetch_tr_reer.py` → `tr_reer_tcmb.csv` (TÜFE ve ÜFE bazlı iki seri). Sitede yalnız ÜFE serisi kullanılır ve BIS ile aynı baza (2020 ortalaması = 100) çevrilir; `macro.json` anahtarı `trReerPpi`.
+
+- TCMB'nin TÜFE bazlı endeksi 2020 = 100 bazında BIS ile hemen hemen aynı: 2023-06 78,8 ve 77,2; 2024-06 95,2 ve 95,9; 2025-06 99,7 ve 99,7. 12 aylık değişimlerin korelasyonu 0,98 (ÜFE serisiyle 0,88). İki çizginin farkı bu yüzden sepet farkından değil, TÜFE–ÜFE farkından gelir.
+- Temmuz 2023'ten bu yana reel değerlenme: TÜFE bazlı (BIS, Ekim 2026) %47,1; ÜFE bazlı (TCMB, Kasım 2026) %17,1.
+- 2026-11 değerleri ayrı bir Python hesabıyla aynı: 126,31; 12 aylık değişim %1,05; 5 yıllık ortalamadan sapma %5,73; 10 yıllık %12,34; yüzdelik 54,6. ÜFE serisinin yüzdeliği 1994'ten sonraki aylara, TÜFE serisininki daha uzun geçmişe dayanır.
+- TCMB seriyi Şubat 2025'te (2011'den itibaren) yeni ülke ağırlıklarıyla güncelledi. Mevcut makro serilerin hiçbiri değişmedi.
+
+## Boş gözlemlerin tamamlanması (2026-12-27)
+
+`data/raw/supplement.csv` yalnızca ana kaynağın boş bıraktığı hücreleri doldurur. Ana kaynak bir hücreyi sonradan verirse o değer kullanılır. Her satırın kaynağı ve bağlantısı dosyadadır.
+
+| Seri | Dönem | Kaynak |
+|---|---|---|
+| ARS bankalararası faiz | Ekim, Kasım 2026 | BCRA aylık bülteni |
+| CLP bankalararası faiz | Kasım 2026 | Şili Merkez Bankası |
+| COP günlük kur | 2017-05-24, 2021-07-28 | TRM, geçerlilik günü |
+| TÜFE (8 para birimi, 11 ay) | Eylül–Kasım 2026 | ulusal istatistik kurumları; Hindistan ve Hollanda Kasım geçici |
+| Türkiye mal ithalatı | Eylül, Ekim 2026 | TÜİK genel ticaret sistemi, geçici |
+
+- Ek TÜFE kullanan yıllık enflasyon `infSrc` içinde 3 koduyla işaretlidir.
+- Türkiye haftalık rezervleri 18 Aralık 2026'ya, swap hariç günlük tahmin 24 Aralık 2026'ya uzatıldı. Kaynak günlük sitenin EVDS verisidir.
+- `tr_kvdb.csv`: TCMB kısa vadeli dış borç stoku, Aralık 2025 – Ekim 2026, milyar USD. EVDS verisini aktaran finansver.com tablosundan alındı. Ekim 2026 değerleri (169,596 ve 236,332) TCMB bülteniyle aynı. Diğer aylar TCMB ile tek tek karşılaştırılmadı.
+- Boş bırakılanlar: ARS faizi Aralık 2001, INR faizi Haziran 1998 – Nisan 2006, IDR faizi Ocak–Nisan 1986, MXN ve UYU faizi Kasım 2026, ARS enflasyonu Ocak 2010 – Kasım 2017, USD enflasyonu Ekim 2025 ve Ekim 2026. Eşdeğer bir kaynak bulunmadı.
+- `pct_change(fill_method=None)`: boş aylar artık pandas sürümünden bağımsız olarak boş kalır.
+
+## Polonya TÜFE'si (2026-12-29)
+
+IMF'nin Polonya endeksi 1989'da iki anlamlı basamağa yuvarlı (Ocak–Mart 1989 aynı değer). Bu yüzden 1990 ve 1991 başındaki 12 aylık enflasyon yanlıştı. `scripts/fetch_pl_cpi.py` GUS'un aylık serisini indirir (`cpi_pl_gus.csv`).
+
+| 12 aylık enflasyon, % | Önce | Sonra (GUS) |
+|---|---|---|
+| Ocak 1990 | 916,7 | 1.007,6 |
+| Haziran 1990 | 1.037,5 | 1.051,2 |
+| Aralık 1990 | 247,1 | 249,3 |
+| Ocak 1991 | 118,0 | 94,9 |
+
+- Enflasyon 1987–1996'da GUS'un yayımladığı orandır (`infSrc` 4). REER uzatması (Ocak 1989 – Eylül 1990) ve reel kredi GUS'un aylık zincirini kullanır. Zincir IMF'nin 1996 düzeyine bağlanır.
+- REER'de 1990'dan sonrası neredeyse aynı. Program boyunca reel değerlenme %234 yerine %236. Artış yüksek, çünkü başlangıç ayı zlotinin Kasım 1989 – Ocak 1990 arasındaki devalüasyonlarından hemen sonradır. Çıkıştaki REER, Ocak–Ekim 1989 ortalamasının %98 üzerindedir.
+- Aynı tarama diğer para birimlerinde yapıldı. Program dönemlerini etkileyen başka bir IMF yuvarlaması görülmedi.
+
+## Mal ihracatı ve ithalatı grafiği (2026-12-29)
+
+- `macro.json` `impBn`: IMF IMTS aylık mal ithalatı (CIF), milyar USD. Aynı gün IMF'den yeniden indirilen veriyle 14 para biriminin tamamında aynı. Aylık gözlemlerin hepsi CIF.
+- Çeyreklik ve yıllık değerler ayların toplamıdır, eksik ayı olan dönem boş kalır. TRY, BRL, ZAR ve CLP son dönemleri ham CSV'den ayrıca hesaplandı, aynı çıktı.
+- `impWto`: aylık verisi olmayan yıllarda DTÖ yıllık toplamı (ithalat karşılama süresindeki yıllarla aynı).
+- Grafikte boş bırakılanlar: HUF 1960–1961 (DTÖ yıllık toplamı yaklaşık 1 milyar USD, aylık seri 1961'de 0,2 milyon USD), BRL Aralık 1964 ve Haziran 1965 (komşu ayların yaklaşık 7 ve 80 katı). İthalat karşılama süresi hesabı değiştirilmedi.
+- Değiştirilmeyen ama sapan değerler: ZAR Temmuz 2007 (komşu ayların 2 katı), BRL Şubat 2006 (yarısı). Grafiğin altında yazılıdır.
+- IMF toplamı DTÖ toplamının altında kalan dönemler: RUB çoğu yıl 0,65–0,90, IDR 1997–2007 0,72–0,85, INR 2000–2005 0,69–0,75, MXN 1980–1990 0,68–0,88, ZAR 2011 sonrası 0,87.
+- `expBn`, `expWto`: aylık mal ihracatı (IMF IMTS, FOB; `exports_imf.csv`) ve aylık verisi olmayan yıllarda DTÖ toplamı (`exports_wto.csv`). İndirme: `fetch_macro.py` `fetch_exports()`.
+- Türkiye ihracatı Eylül (25,967) ve Ekim 2026 (25,874 milyar USD) TÜİK genel ticaret sistemi, geçici. IMF Ocak–Ağustos toplamıyla birlikte 236,838, TÜİK'in Ocak–Ekim toplamı 236,837 milyar USD.
+- Boş bırakılan ihracat değerleri: HUF 1960–1961, BRL Mart 1965 (komşu ayların yaklaşık 11 katı), COP Ocak–Mart 1967 (iki ay yaklaşık sıfır, üçüncü ay birikmiş).
+- Değiştirilmeyen ama sapan ihracat değerleri: IDR Ocak ve Aralık 1992. Grafiğin altında yazılıdır.
+- IMF ihracat toplamı DTÖ toplamının altında kalan dönemler: MXN 1980–1990 0,66–0,88, INR 1981–1985 0,82–0,90, ZAR 2000 0,72, RUB 1992 0,41 ve 2001 0,81.
+- Denge ihracat (FOB) eksi ithalattır (CIF). TRY, BRL, ZAR, CLP ve MXN için aylık, çeyreklik ve yıllık son değerler ham CSV'den ayrıca hesaplandı, aynı çıktı.

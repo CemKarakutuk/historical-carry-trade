@@ -1,0 +1,21 @@
+kind,period,currency,value,source,url
+fx,2017-05-24,COP,2904.61,TRM validity date,https://dolar.wilkinsonpc.com.co/2017-05
+fx,2021-07-28,COP,3918.49,TRM validity date + Unhedged cop_trm.csv,https://trmhoy.org/trm/2021/07/
+rate,2026-10-01,ARS,21.42,BCRA interfinancieros hasta 15 dias p6,https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/BoletinEstadistico/boldat202612.pdf#page=6
+rate,2026-11-01,ARS,21.58,BCRA interfinancieros hasta 15 dias p6,https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/BoletinEstadistico/boldat202612.pdf#page=6
+rate,2026-11-01,CLP,4.5,Banco Central de Chile TIB,https://si3.bcentral.cl/Siete/ES/Siete/Cuadro/CAP_TASA_INTERES/MN_TASA_INTERES_09/TSF_23_N?id5=SI&idSerie=F022.TIB.TIP.D001.NO.Z.M
+cpi,2026-11,MXN,148.176,INEGI INPC,https://www.inegi.org.mx/app/indicesdeprecios/Estructura.aspx?ST=INPC+Nacional+%28mensual%29&idEstructura=112001700030
+cpi,2026-09,UYU,119.13,INE IPC,https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/HTML/IPC/2026/IPC%20Setiembre%202026.html
+cpi,2026-10,UYU,119.83,INE IPC,https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/HTML/IPC/2026/IPC%20Octubre%202026.html
+cpi,2026-11,UYU,120.19,INE IPC,https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/HTML/IPC/2026/IPC%20Noviembre%202026.html
+cpi,2026-11,TRY,142.33,Vergi Evi 2025=100 + Deposit 4530.70,https://vergievi.com/oranlar/tufe-endeksi-tablosu
+cpi,2026-10,INR,110.06,MoSPI combined final,https://www.mospi.gov.in/uploads/latestReleases/latest_release_1797244360891_8394876e-f412-48b4-b0b5-0ebbf643aa45_Press_Release_of_CPI_for_November_2026.pdf#page=1
+cpi,2026-11,INR,110.43,MoSPI combined provisional,https://www.mospi.gov.in/uploads/latestReleases/latest_release_1797244360891_8394876e-f412-48b4-b0b5-0ebbf643aa45_Press_Release_of_CPI_for_November_2026.pdf#page=1
+cpi,2026-11,FRF,102.72,INSEE ensemble,https://www.insee.fr/fr/statistiques/9189458
+cpi,2026-11,NLG,103.92,CBS provisional,https://www.cbs.nl/nl-nl/cijfers/detail/83136NED
+cpi,2026-11,ILS,105,CBS Israel,https://www.cbs.gov.il/en/Pages/Main-Indicators.aspx
+cpi,2026-11,GBP,144.4,ONS CPIH,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/latest
+imports,2026-09,TRY,31130000000,TUIK GTS provisional USD rounded to millions,https://veriportali.tuik.gov.tr/tr/press/58240
+imports,2026-10,TRY,32580000000,TUIK GTS via Dunya provisional USD rounded to millions,https://www.dunya.com/ekonomik-veriler/dis-ticaret-acigi-ekimde-yuzde-113-azaldi-ihracat-259-milyar-dolara-yaklasti-haberi-849324
+exports,2026-09,TRY,25967000000,TUIK GTS provisional USD rounded to millions,https://www.sbb.gov.tr/2026-yili-eylul-ayi-dis-ticaret-verileri-aciklandi/
+exports,2026-10,TRY,25874000000,TUIK GTS provisional USD rounded to millions,https://www.sbb.gov.tr/2026-yili-ekim-ayi-dis-ticaret-verileri-aciklandi/

@@ -9,6 +9,8 @@ Writes wide CSVs to data/raw/ (one column per currency code):
                        series starts (ARS_old is IFS line 64.B, base 1995=100000)
   reserves_imf.csv     IMF IL, reserves excluding gold, USD, end of month
   imports_imf.csv      IMF IMTS, goods imports from the world, USD, monthly (CIF; FOB where CIF is missing)
+  exports_imf.csv      IMF IMTS, goods exports to the world, USD, monthly (FOB)
+  exports_wto.csv      WDI TX.VAL.MRCH.CD.WT (WTO), goods exports, USD, annual; used for years without monthly data
   ca_wdi.csv           World Bank WDI BN.CAB.XOKA.GD.ZS, current account balance, % of GDP, annual (actual; no projections)
   wdi_macro.csv        World Bank WDI, annual, long (cur, year, code, value): short-term external debt and reserves, balance-of-
                        payments financing (FDI, portfolio, financial account, reserves), GDP and real expenditure components,
@@ -124,6 +126,15 @@ def imf_fad(flow: str, key: str) -> pd.DataFrame:
     return x.dropna(subset=["OBS_VALUE"])
 
 
+def fetch_exports():
+    """Aylık mal ihracatı (IMF IMTS, FOB) ve DTÖ yıllık toplamları (2026-12-29). Tek başına da çalıştırılabilir."""
+    iso3 = "+".join(ISO3)
+    wide(imf("IMTS", f"{iso3}.XG_FOB_USD.G001.M"), "COUNTRY", ISO3).to_csv(RAW / "exports_imf.csv")
+    wd = json.loads(get(f"https://api.worldbank.org/v2/country/{';'.join(ISO3)}/indicator/TX.VAL.MRCH.CD.WT?format=json&per_page=20000&date=1957:2030"))
+    rows = [(ISO3[x["countryiso3code"]], int(x["date"]), x["value"]) for x in wd[1] if x["value"] is not None]
+    pd.DataFrame(rows, columns=["cur", "year", "value"]).sort_values(["cur", "year"]).to_csv(RAW / "exports_wto.csv", index=False)
+
+
 def fetch_group_b():
     """B grubu (2026-12-14): QEDS ve çeyreklik ödemeler dengesi. IRFCL (kullanılabilir rezerv) IMF'in yeni API'sinde yok;
     Arslanalp–Tsuda yatırımcı tabanı veri seti imf.org'dan otomatik indirilemiyor (403) — aşılmaz."""
@@ -216,13 +227,14 @@ def main():
     cif = wide(m[m.INDICATOR == "MG_CIF_USD"], "COUNTRY", ISO3)
     fob = wide(m[m.INDICATOR == "MG_FOB_USD"], "COUNTRY", ISO3)
     cif.combine_first(fob).to_csv(RAW / "imports_imf.csv")
+    fetch_exports()
     # current account, % of GDP
     wd = json.loads(get("https://api.worldbank.org/v2/country/" + ";".join(v[1] for v in CODES.values()) +
                         "/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=20000&date=1960:2030"))
     rows = [(ISO3[x["countryiso3code"]], int(x["date"]), x["value"]) for x in wd[1] if x["value"] is not None]
     pd.DataFrame(rows, columns=["cur", "year", "v"]).pivot(index="year", columns="cur", values="v").sort_index().to_csv(RAW / "ca_wdi.csv")
     fetch_group_a()
-    for f in ["reer_bis_broad", "reer_imf", "cpi_imf", "cpi_ifs_econstats", "reserves_imf", "imports_imf", "ca_wdi", "wdi_macro", "bis_credit", "bis_lbs_banks", "tr_reserves"]:
+    for f in ["reer_bis_broad", "reer_imf", "cpi_imf", "cpi_ifs_econstats", "reserves_imf", "imports_imf", "exports_imf", "ca_wdi", "wdi_macro", "bis_credit", "bis_lbs_banks", "tr_reserves"]:
         x = pd.read_csv(RAW / f"{f}.csv", index_col=0)
         print(f, x.shape, x.index.min(), "->", x.index.max())
 

@@ -26,7 +26,9 @@ S bir birim fonlama parası karşılığındaki hedef para miktarıdır. G_C yat
 - BIS kurları · `data/raw/fx_usd_daily.csv`, `data/raw/fx_bis_monthly.csv`
 - Programlar ve kur bantları · `data/programs.json`, `data/fx_paths.json`
 - Makroekonomik seriler · `data/macro.json`, `scripts/fetch_macro.py`
-- Rezerv yeterliliği ve REER geçmişi · `scripts/fetch_reserves.py`, `scripts/fetch_reer_history.py`
+- Rezerv yeterliliği ve REER geçmişi · `scripts/fetch_reserves.py`, `scripts/fetch_reer_history.py`, `scripts/fetch_tr_reer.py`
+- Polonya TÜFE’si, 1987–1996 (GUS) · `scripts/fetch_pl_cpi.py`
+- Boş gözlemler için ek değerler · `data/raw/supplement.csv` (ana kaynak her zaman önceliklidir)
 
 Ham veriler güncellendiğinde JSON dosyalarını yeniden oluşturmak için aşağıdaki komutları çalıştırın.
 
