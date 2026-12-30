@@ -3159,16 +3159,24 @@
     $("dlCalc").addEventListener("click", dlCalc);
     $("dlCdi").addEventListener("click", dlCdi);
     bindPivot();
-    // ayar çubuğu yapışınca (geniş ekran) tek satıra iner: etiketler, para birimi bayrakları ve faiz varsayımları gizlenir.
-    // Altındaki içerik zıplamasın diye kaybolan yükseklik alt boşluk olarak korunur.
+    // Geniş ekranda ayar bölümü sayfayla birlikte yukarı kayar; tamamen çıkınca tek satırlık çubuk olarak üstte belirir.
+    // Kaybolan yükseklik alt boşluk olarak korunur, bu yüzden içerik yerinden oynamaz ve daralma ekranda görünmez.
     {
-      const ctl = document.querySelector(".controls"), sen = $("ctlSentinel");
-      if (ctl && sen && "IntersectionObserver" in window) new IntersectionObserver(([e]) => {
-        const stuck = !e.isIntersecting && e.boundingClientRect.top < 0 && matchMedia("(min-width: 900px)").matches;
+      const ctl = document.querySelector(".controls"), sen = $("ctlSentinel"), BAR = 50, wide = matchMedia("(min-width: 900px)");
+      const unstick = () => { ctl.classList.remove("stuck"); ctl.style.marginBottom = ""; };
+      const sync = () => {
+        const stuck = wide.matches && sen.getBoundingClientRect().top < BAR;
         if (stuck === ctl.classList.contains("stuck")) return;
-        if (stuck) { const full = ctl.offsetHeight; ctl.classList.add("stuck"); ctl.style.marginBottom = Math.max(0, full - ctl.offsetHeight) + "px"; }
-        else { ctl.classList.remove("stuck"); ctl.style.marginBottom = ""; }
-      }).observe(sen);
+        if (!stuck) return unstick();
+        const h = () => ctl.getBoundingClientRect().height, full = h();
+        ctl.classList.add("stuck");
+        ctl.style.marginBottom = Math.max(0, full - h()) + "px";
+      };
+      if (ctl && sen && "IntersectionObserver" in window) {
+        new IntersectionObserver(sync, { rootMargin: `-${BAR}px 0px 0px 0px` }).observe(sen);
+        // sekme ya da pencere genişliği değişince ayar bölümünün tam boyu da değişir: yeniden ölçülür
+        window.addEventListener("resize", () => { if (ctl.classList.contains("stuck")) { unstick(); sync(); } });
+      }
     }
     bindProgCmp();
     bindEmp();

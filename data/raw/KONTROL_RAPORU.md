@@ -343,7 +343,7 @@ Kaynak: TCMB, "Domestic-PPI Based Real Effective Exchange Rate (2025 = 100)", ay
 
 - Ek TÜFE kullanan yıllık enflasyon `infSrc` içinde 3 koduyla işaretlidir.
 - Türkiye haftalık rezervleri 18 Aralık 2026'ya, swap hariç günlük tahmin 24 Aralık 2026'ya uzatıldı. Kaynak günlük sitenin EVDS verisidir.
-- `tr_kvdb.csv`: TCMB kısa vadeli dış borç stoku, Aralık 2025 – Ekim 2026, milyar USD. EVDS verisini aktaran finansver.com tablosundan alındı. Ekim 2026 değerleri (169,596 ve 236,332) TCMB bülteniyle aynı. Diğer aylar TCMB ile tek tek karşılaştırılmadı.
+- `tr_kvdb.csv`: TCMB kısa vadeli dış borç stoku, milyar USD. 30 Aralık 2026’dan beri günlük sitenin EVDS verisinden gelir (`data/kvdb.csv`): orijinal vadeye göre Ocak 2005’ten, kalan vadeye göre Temmuz 2011’den, boş ay yok. Daha önce finansver.com’dan alınan 11 ay (Aralık 2025 – Ekim 2026) bu seriyle birebir aynı.
 - Boş bırakılanlar: ARS faizi Aralık 2001, INR faizi Haziran 1998 – Nisan 2006, IDR faizi Ocak–Nisan 1986, MXN ve UYU faizi Kasım 2026, ARS enflasyonu Ocak 2010 – Kasım 2017, USD enflasyonu Ekim 2025 ve Ekim 2026. Eşdeğer bir kaynak bulunmadı.
 - `pct_change(fill_method=None)`: boş aylar artık pandas sürümünden bağımsız olarak boş kalır.
 
