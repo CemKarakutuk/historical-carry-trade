@@ -408,6 +408,7 @@ def build_group_a(mk, cpi, ifs, inf):
       ca12, fdi12, pf12, oi12, res12, eo12   son 4 çeyrek toplamı bölü aynı 4 çeyreğin nominal GSYH'si (IMF QNEA, çeyrek
                ortalaması kurla USD), %: cari denge ve net girişler (diğer
                yatırım türevleri içerir; eo12 = net hata ve noksan, ka12 = sermaye hesabı, rest12 = ayrıştırılmamış); toplamları = −ca12
+      ca1, fdi1, pf1, oix1, res1   tek çeyrek, aynı çeyreğin GSYH'sine oran; oix: diğer yatırım + türevler
       fgnLC, fgnLCusd  yabancıların elindeki merkezi yönetim yerel para cinsi borç senetleri: payı (%) ve milyar USD
       fgnLCflow        aynı stokun kur etkisinden arındırılmış çeyreklik değişimi, milyar USD (≈ net alım; tahvil fiyatı etkisi içinde)
       fgnShare         yabancıların genel yönetim borcundaki payı, %  (IMF yatırımcı tabanı, Arslanalp–Tsuda; 2004-Q1+)
@@ -565,6 +566,9 @@ def build_group_a(mk, cpi, ifs, inf):
         q[c]["resDue"] = {k: sig(v, 5) for k, v in (r / due).items() if pd.notna(v) and math.isfinite(v)}
     # çeyreklik nominal GSYH, USD: yerel para GSYH / çeyreğin ortalama kuru (IMF QNEA, cari fiyatlar)
     gn = pd.read_csv(RAW / "qnea_gdp_nominal.csv")
+    # IMF'nin henüz yayımlamadığı çeyrek (supplement.csv, gdpq): IMF değeri gelince o kullanılır
+    sp = pd.read_csv(RAW / "supplement.csv").query("kind == 'gdpq'").rename(columns={"currency": "cur", "period": "quarter"})[["cur", "quarter", "value"]]
+    gn = pd.concat([gn, sp]).drop_duplicates(["cur", "quarter"])
     fxd = pd.read_csv(RAW / "fx_usd_daily.csv", parse_dates=["date"]).set_index("date")
     supplement(fxd, "fx")
     gdpq = {}
@@ -623,6 +627,11 @@ def build_group_a(mk, cpi, ifs, inf):
         rest4 = (-r4(W.CAB) - got).where(lambda v: v.abs() > 5e-5 * r4(W.CAB.abs()).clip(lower=1e8) * 20)
         for k, v in (("rest12", rest4 / den * 100), ("rest12U", rest4 / 1e9)):
             q.setdefault(c, {})[k] = {kk: sig(x, 5) for kk, x in v.items() if pd.notna(x) and math.isfinite(x)}
+        # Karşılaştırma sekmesi: türevler dâhil diğer yatırım (yıllık WDI tanımıyla aynı) ve tek çeyreklik oranlar
+        ox = W.O_F + W.F_F7.fillna(0)
+        one = {"ca1": W.CAB, "fdi1": -W.D_F, "pf1": -W.P_F, "oix1": -ox, "res1": -W.R_F}
+        for k, x in [("oix12", pc(-ox))] + [(k, x / gq * 100) for k, x in one.items()]:
+            q.setdefault(c, {})[k] = {kk: sig(v, 4) for kk, v in x.items() if pd.notna(v) and math.isfinite(v)}
         for k, s in items.items():
             q.setdefault(c, {})[k] = {kk: sig(v, 5) for kk, v in pc(s).items() if pd.notna(v) and math.isfinite(v)}
             # aynı son 4 çeyrek toplamı, milyar USD (GSYH'ye bölünmeden; 4 çeyreğin hepsi gerekir)

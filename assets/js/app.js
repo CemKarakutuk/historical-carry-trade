@@ -2284,6 +2284,12 @@
     ["trNet", "TCMB net rezerv, Stand-By (milyar USD)", "CBRT net reserves, Stand-By (USD bn)", "lvl", "t", false],
     ["trExSwap", "TCMB swap hariç net rezerv, tahmin (milyar USD)", "CBRT net reserves ex swaps, estimate (USD bn)", "lvl", "t", false],
   ];
+  /* Karşılaştırma: aynı göstergenin sıklıkları. M aylık, Q çeyreklik, T son dört çeyrek, A yıllık. Anahtar yıllık serinin adıdır */
+  const EW_FAM = { ca: { T: "ca12", Q: "ca1", A: "ca" }, fdi: { T: "fdi12", Q: "fdi1", A: "fdi" }, pf: { T: "pf12", Q: "pf1", A: "pf" }, oi: { T: "oix12", Q: "oix1", A: "oi" }, resUse: { T: "res12", Q: "res1", A: "resUse" },
+    gdpG: { Q: "rgdpQ", A: "gdpG" }, resStd: { A: "resStd", Q: "resStdQ" }, unR: { M: "unRM", Q: "unRQ", A: "unR" }, lu4: { M: "lu4M", Q: "lu4Q", A: "lu4" }, lfpr: { M: "lfprM", Q: "lfprQ", A: "lfpr" },
+    epr: { M: "eprM", Q: "eprQ", A: "epr" }, empN: { M: "empNM", Q: "empNQ", A: "empN" }, uneN: { M: "uneNM", Q: "uneNQ", A: "uneN" } };
+  const EW_VF = {}; for (const m in EW_FAM) for (const f in EW_FAM[m]) EW_VF[EW_FAM[m][f]] = { m, f };
+  const EW_FL = { M: ["Aylık", "Monthly"], Q: ["Çeyreklik", "Quarterly"], T: ["Son 12 ay", "TTM"], A: ["Yıllık", "Annual"] }, ewFL = (f) => (isEN() ? EW_FL[f][1] : EW_FL[f][0]);
   /* Kategoriler: Programlar'da ve Karşılaştırma'da gösterge listesinin başlıkları. Gruba yazılmayan gösterge sona "Diğer" olarak düşer. */
   const PV_GROUPS = [
     ["carry", "Carry ve getiri", "Carry and return", ["cum", "carry", "diff", "be", "cvr", "cvr12", "cvrD", "cvrV", "cdi"]],
@@ -2414,7 +2420,7 @@
       return rank ? (100 * o.filter((x) => x < v).length) / o.length : v - median(o);
     });
   }
-  const pvMeta = (key) => PV_METRICS.find((m) => m[0] === key) || PV_METRICS[0];
+  const pvMeta = (key) => PV_METRICS.find((m) => m[0] === key) || (EW_VF[key] && PV_METRICS.find((m) => m[0] === EW_VF[key].m)) || PV_METRICS[0];
   /* Serinin birimi (eksen başlığı ve lejant): % ölçeğinde seviye serileri "% değişim", oran serileri "yüzde puan fark" */
   const PV_USD = ["resbn", "resTot", "resExImf", "bankExt", "fgnLCusd", "fgnLCflow", "trStRem", "trNet", "trExSwap"];
   const pvUnit = (m, mode, k) => {
@@ -2497,6 +2503,9 @@
       case "crReal": case "cr": case "bankExt": case "ca12": case "resStdQ": case "resBis": case "resDue": case "fgnLC": case "fgnLCusd": case "fgnLCflow": case "unRQ": case "lu4Q": case "lfprQ": case "eprQ": case "empNQ": case "uneNQ": { const s = qS(c, row.m); return { x: s.x, y: s.y, f: "Q" }; }
       case "trNet": case "trExSwap": case "trStRem": { if (c !== "TRY" || !S.MAC.trres) return { x: [], y: [] }; const a = S.MAC.trres[{ trNet: "nir", trExSwap: "exSwap", trStRem: "stRem" }[row.m]]; return a ? monthly((m) => a[mIdx(m)]) : { x: [], y: [] }; }
     }
+    const vf = EW_VF[row.m];
+    if (vf && vf.f === "M") { const a = c === "TRY" && S.MAC.trLab && S.MAC.trLab[vf.m]; return a ? monthly((m) => a[mIdx(m)]) : { x: [], y: [] }; }
+    if (vf && vf.f !== "A") { const s = qS(c, row.m); return { x: s.x, y: s.y, f: "Q" }; }
     return { x: [], y: [] };
   }
   const ymN = (s) => +s.slice(0, 4) * 12 + (+s.slice(5, 7) - 1);
@@ -2507,7 +2516,7 @@
      step: gözlem aralığı (1 / 3 / 12 ay). L: seviye serisi (değişim log / %), değilse oran (değişim puan farkı). */
   const EW_A = new Set(["ca", "resExImf", "resTot", "goldSh", "resGdp", "resM2", "resStd", "fdi", "pf", "oi", "resUse", "gdpG", "xVol", "mVol", "pb", "intr", "gdebt", "unR", "lu4", "lfpr", "epr", "empN", "uneN"]);
   const EW_Q = new Set(["crReal", "cr", "bankExt", "ca12", "resStdQ", "resBis", "resDue", "fgnLC", "fgnLCusd", "fgnLCflow", "unRQ", "lu4Q", "lfprQ", "eprQ", "empNQ", "uneNQ"]);
-  const ewStep = (m) => (EW_A.has(m) ? 12 : EW_Q.has(m) ? 3 : 1);
+  const ewStep = (m) => (EW_VF[m] ? { M: 1, Q: 3, T: 3, A: 12 }[EW_VF[m].f] : EW_A.has(m) ? 12 : EW_Q.has(m) ? 3 : 1);
   const ewL = (m) => m === "cum" || !!pvMeta(m)[5];
   const ewKey = (k) => `${k.f}|${k.bps}|${k.conv}|${k.proxy}|${k.freq}|${k.win}|${k.n}|${k.ann ? 1 : 0}`;
   function ewSer(m, c, k) {
@@ -2553,13 +2562,16 @@
     }
     return (S.cache[key] = { m, c, step, L: lev, v, d, seg, peer: true });
   }
-  /* m ayında bilinen son gözlem (çeyreklik / yıllık seride en çok bir dönem geriye) */
-  const ewAt = (A, m) => { for (let j = m; j > m - A.step && j >= 0; j--) if (j < A.v.length && A.v[j] != null) return j; return -1; };
+  /* Olay zamanı: t = 0 ayını içeren dönem (ay, çeyrek, yıl) 0'dır; x ay cinsinden, dönem adımının katıdır. ewI: x konumundaki gözlemin sırası.
+     Taban her seride t = 0 dönemidir */
+  const ewX = (A, m, t0) => (Math.floor(m / A.step) - Math.floor(t0 / A.step)) * A.step;
+  const ewI = (A, t0, x) => (Math.floor(t0 / A.step) + Math.round(x / A.step)) * A.step + A.step - 1;
+  const ewBase = (A, t0) => { const j = ewI(A, t0, 0); return j < A.v.length && A.v[j] != null ? j : -1; };
   const ewChg = (A, a, b) => (a < 0 || b < 0 || A.seg[a] !== A.seg[b] ? null : A.L ? (A.v[a] > 0 ? (A.v[b] / A.v[a] - 1) * 100 : null) : A.v[b] - A.v[a]);
   const ewSd = (a) => { const u = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - u) ** 2, 0) / (a.length - 1)); };
-  /* Gösterimler: raw değer, chg baz aya göre değişim, idx baz ay = 100 (oranlar endekslenmez, puan farkı kalır) */
-  function ewTf(A, disp, base, lo, hi) {
-    const N = A.v.length, out = new Array(N).fill(null), b = ewAt(A, base), a1 = Math.min(N - 1, hi);
+  /* Gösterimler (b: taban gözlemin sırası): raw değer, chg t = 0'a göre değişim, idx t = 0 = 100 (oranlar endekslenmez, puan farkı kalır) */
+  function ewTf(A, disp, b, lo, hi) {
+    const N = A.v.length, out = new Array(N).fill(null), a1 = Math.min(N - 1, hi);
     for (let j = Math.max(0, lo); j <= a1; j++) {
       if (A.v[j] == null) continue;
       if (disp === "raw") out[j] = A.m === "cum" || (A.peer && A.L) ? (b < 0 || A.seg[j] !== A.seg[b] ? null : 100 * A.v[j] / A.v[b]) : A.v[j];
@@ -2567,14 +2579,16 @@
     }
     return out;
   }
-  const EW_DISP = [["raw", "Değer", "Value"], ["chg", "Baz aya göre değişim", "Change from base month"], ["idx", "Baz ay = 100", "Base month = 100"]];
-  const ewUnit = (m, disp, k) => ((disp === "raw" && m === "cum") || (disp === "idx" && ewL(m)) ? L("Endeks (baz ay = 100)", "Index (base month = 100)") : disp === "raw" ? pvUnit(m, "raw", k) : ewL(m) ? L("% değişim", "% change") : ["%", "pp"].includes(pvMeta(m)[3]) ? L("Puan değişim", "Change, pp") : L("Değişim", "Change"));
+  const EW_DISP = [["raw", "Değer", "Value"], ["chg", "t = 0’a göre değişim", "Change from t = 0"], ["idx", "t = 0 = 100", "t = 0 = 100"]];
+  const ewUnit = (m, disp, k) => ((disp === "raw" && m === "cum") || (disp === "idx" && ewL(m)) ? L("Endeks (t = 0 = 100)", "Index (t = 0 = 100)") : disp === "raw" ? pvUnit(m, "raw", k) : ewL(m) ? L("% değişim", "% change") : ["%", "pp"].includes(pvMeta(m)[3]) ? L("Puan değişim", "Change, pp") : L("Değişim", "Change"));
 
-  const EW_DEF = { t0: "start", m: null, pre: 24, post: 60, disp: "raw", lay: "pan", base: -1, peer: false, avg: ["ok", "bad", "all"], stat: "avg", ms: ["reer", "res", "unR", "resStd"], ps: [], cb: "UYU-1990", cn: 0 };
+  const EW_DEF = { t0: "start", m: null, pre: 24, post: 60, disp: "raw", lay: "pan", fq: {}, peer: false, avg: ["ok", "bad", "all"], stat: "avg", ms: ["reer", "res", "unR", "resStd"], ps: [], cb: "UYU-1990", cn: 0 };
   S.ew = (() => { let o = {}; try { o = JSON.parse(safeGet("dzc-olay") || "{}") || {}; } catch (_) { o = {}; }
     const s = Object.assign({}, EW_DEF, o), okM = (m) => PV_METRICS.some((q) => q[0] === m);
-    s.base = -1;                                          // baz ay her zaman programdan / olaydan önceki ay
-    s.ms = (Array.isArray(s.ms) ? s.ms : EW_DEF.ms).filter(okM).slice(0, 8); s.ps = Array.isArray(s.ps) ? s.ps : []; s.avg = Array.isArray(s.avg) ? s.avg : [];
+    delete s.base; s.fq = s.fq && typeof s.fq === "object" && !Array.isArray(s.fq) ? Object.assign({}, s.fq) : {};
+    // sıklığı adında olan gösterge (ör. ca12) göstergenin kendisine ve sıklığına ayrılır
+    s.ms = (Array.isArray(s.ms) ? s.ms : EW_DEF.ms).map((m) => { const v = EW_VF[m]; if (v && v.m !== m) { s.fq[v.m] = v.f; return v.m; } return m; }).filter((m, q, a) => a.indexOf(m) === q);
+    s.ms = s.ms.filter(okM).slice(0, 8); s.ps = Array.isArray(s.ps) ? s.ps : []; s.avg = Array.isArray(s.avg) ? s.avg : [];
     if (!EW_DISP.some((q) => q[0] === s.disp)) s.disp = "raw";
     if (!["start", "exit"].includes(s.t0) && !(s.t0 === "m" && Number.isInteger(s.m))) s.t0 = "start";
     delete s.n; delete s.W;
@@ -2588,8 +2602,19 @@
   const ewT0 = (p) => (p.m0 != null ? p.m0 : S.ew.t0 === "exit" ? ewMe(p) : ewMs(p));
   const ewMin = (p) => { const P = pair(p.cur, "USD", "m"); return P.n ? S.mOf[P.d[0]] : 0; };       // kurun başladığı ay
   const ewLab = (m) => fmonth(S.mIso[m]);
-  const ewPer = (A, m) => (A.step === 12 ? S.mIso[m].slice(0, 4) : A.step === 3 ? `${S.mIso[m].slice(0, 4)} Q${Math.floor((+S.mIso[m].slice(5, 7) - 1) / 3) + 1}` : ewLab(m));
-  const ewName = (m) => (isEN() ? pvMeta(m)[2] : pvMeta(m)[1]);
+  const ewPer = (A, m) => (EW_VF[A.m] && EW_VF[A.m].f === "T" ? `${ewPer({ step: 3 }, m)} · ${ewFL("T")}` : A.step === 12 ? S.mIso[m].slice(0, 4) : A.step === 3 ? `${S.mIso[m].slice(0, 4)} Q${Math.floor((+S.mIso[m].slice(5, 7) - 1) / 3) + 1}` : ewLab(m));
+  const ewName = (m) => { const t = isEN() ? pvMeta(m)[2] : pvMeta(m)[1]; return EW_FAM[m] ? t.replace(/, (yıllık|annual)\)/, ")").replace(/ \((yıllık|annual)\)/, "") : t; };
+  /* Göstergenin q programında kullanılacak sıklığı: seçilen, yoksa eldeki. Seçim yapılmadıysa akımlarda son dört çeyrek, öbürlerinde en sık veri.
+     resStd'de yıllık ve çeyreklik kaynakların tanımı farklıdır, biri öbürünün yerine geçmez */
+  const EW_FB = { T: ["A", "Q"], Q: ["T", "M", "A"], M: ["Q", "A"], A: ["T", "Q", "M"] };
+  const ewAuto = (m) => (m === "resStd" ? ["A", "Q"] : EW_FAM[m].T ? ["T", "A", "Q"] : ["M", "Q", "A"]);
+  function ewHas(v, q, k) { const E = S.ew, A = ewSer(v, q.cur, k), t0 = ewT0(q); if (ewBase(A, t0) < 0) return false; let n = 0; for (let x = -Math.floor(E.pre / A.step) * A.step; x <= E.post; x += A.step) { const j = ewI(A, t0, x); if (j >= 0 && j < A.v.length && A.v[j] != null) n++; } return n > 1; }
+  const ewFreqs = (m, q, k) => ["M", "Q", "T", "A"].filter((f) => EW_FAM[m][f] && ewHas(EW_FAM[m][f], q, k));
+  function ewPick(m, q, k) {
+    const F = EW_FAM[m]; if (!F) return m;
+    const w = S.ew.fq[m], o = (w && F[w] ? [w, ...(m === "resStd" ? [] : EW_FB[w])] : ewAuto(m)).filter((f) => F[f]);
+    return F[o.find((f) => ewHas(F[f], q, k)) || o[0]];
+  }
 
   function renderOlay(k) {
     const E = S.ew, p = ewProg(k), me = ewMe(p);
@@ -2609,8 +2634,7 @@
     $("ewDisp").innerHTML = EW_DISP.map((d) => `<option value="${d[0]}"${d[0] === E.disp ? " selected" : ""}>${L(d[1], d[2])}</option>`).join("");
     setSeg("ewLay", E.lay); $("ewPeer").checked = E.peer; for (const g of EW_GRP) $("ewA_" + g[0]).checked = E.avg.includes(g[0]); setSeg("ewStat", E.stat); $("ewStatCtl").hidden = !E.avg.length;
     const lay1 = E.lay === "one";
-    $("ewMs").innerHTML = E.ms.map((m, i) => `<span class="ew-chip"><i style="background:${PCOL[i % PCOL.length]}"${lay1 ? "" : " hidden"}></i>${esc(ewName(m))}<button type="button" data-rm="${m}" aria-label="${L("Kaldır", "Remove")}: ${esc(ewName(m))}">×</button></span>`).join("");
-    $("ewAdd").innerHTML = `<option value="">${L("+ Veri ekle", "+ Add data")}</option>` + PV_GROUPS.map((g) => { const o = g[3].filter((m) => !E.ms.includes(m)); return o.length ? `<optgroup label="${esc(isEN() ? g[2] : g[1])}">${o.map((m) => pvOpt(m, "")).join("")}</optgroup>` : ""; }).join("");
+    $("ewAdd").innerHTML = `<option value="">${L("+ Veri ekle", "+ Add data")}</option>` + PV_GROUPS.map((g) => { const o = g[3].filter((m) => !E.ms.includes(m) && !(EW_VF[m] && EW_VF[m].m !== m)); return o.length ? `<optgroup label="${esc(isEN() ? g[2] : g[1])}">${o.map((m) => `<option value="${m}">${esc(ewName(m))}${EW_FAM[m] ? ` · ${["M", "Q", "T", "A"].filter((f) => EW_FAM[m][f] && (f !== "M" || p.cur === "TRY")).map(ewFL).join(", ")}` : ""}</option>`).join("")}</optgroup>` : ""; }).join("");
     $("ewAdd").disabled = E.ms.length >= 8;
     $("ewPs").innerHTML = S.P.map((q, i) => (q === pm ? "" : `<label class="pv-prog"><input type="checkbox" value="${q.id}"${E.ps.includes(q.id) ? " checked" : ""}${E.t0 === "exit" && !q.end ? " disabled" : ""}><span class="swatch" style="background:${progCol(q, i)};width:12px;height:3px"></span>${esc(pLabel(q))}</label>`)).join("");
     // ── seriler ──
@@ -2618,24 +2642,32 @@
     // kur sıklığı kendiliğinden: günlük veri varsa günlük, yoksa aylık
     const PD = pair(p.cur, k.f, "d");
     k = Object.assign({}, k, { freq: (E.t0 === "m" ? PD.n && S.mOf[PD.d[0]] <= E.m - E.pre : coverage(p, k).daily) ? "d" : "m" });
+    $("ewMs").innerHTML = E.ms.map((m, i) => { const fs = EW_FAM[m] ? ewFreqs(m, pm, k) : [], cur = EW_FAM[m] && EW_VF[ewPick(m, pm, k)].f;
+      return `<span class="ew-chip"><i style="background:${PCOL[i % PCOL.length]}"${lay1 ? "" : " hidden"}></i>${esc(ewName(m))}${fs.length > 1 ? `<span class="ew-fq" role="radiogroup" aria-label="${L("Sıklık", "Frequency")}: ${esc(ewName(m))}">${fs.map((f) => `<button type="button" role="radio" data-fq="${m}" data-f="${f}" aria-checked="${f === cur}">${ewFL(f)}</button>`).join("")}</span>` : ""}<button type="button" data-rm="${m}" aria-label="${L("Kaldır", "Remove")}: ${esc(ewName(m))}">×</button></span>`; }).join("");
     renderEwChart(k, pm, PS, E.ms);
     renderEwTable(k, pm, PS);
     renderEwCmp(k, p);
   }
-  function ewX(A, m, t0) { return m - t0 - (A.step === 12 ? 5 : A.step === 3 ? 1 : 0); }          // çeyreklik ve yıllık gözlem dönemin ortasına çizilir
 
   /* Programların ortalaması, olay zamanında: her program kendi t = 0 ayına hizalanır (takvim ayına değil).
      Başarılı: krizsiz, düzenli çıkış; başarısız: krizle biten; tümü: biten bütün programlar. Süren program girmez.
      Pencerenin tamamında verisi olmayan program o göstergeye girmez (üye değişince çizgi sıçramasın). Seviye serileri baz ayda 100'e eşitlenip ortalanır. */
   const EW_GRP = [["ok", "Başarılı programlar", "Successful programs", (q) => !!q.end && !q.crisis, "#1b9e4b"], ["bad", "Başarısız programlar", "Unsuccessful programs", (q) => !!q.end && !!q.crisis, "#ef8a00"], ["all", "Tüm programlar", "All programs", (q) => !!q.end, "#1c2733"]];
   const ewGName = (g) => L(g[1], g[2]);
+  /* Sıklık: seçilen sıklıkta en az iki program varsa o, yoksa öbürleri. Seçim yoksa en çok programı kapsayan */
   function ewAvg(m, g, p, k) {
-    const E = S.ew, step = ewStep(m), lev = ewL(m), t0p = ewT0(p), P0 = Math.floor(t0p / step), off = step === 12 ? 5 : step === 3 ? 1 : 0, I = [], X = [];
-    for (let i = -Math.ceil(E.pre / step) - 1; i <= Math.ceil(E.post / step) + 1; i++) { const x = (P0 + i) * step + step - 1 - t0p - off; if (x >= -E.pre && x <= E.post) { I.push(i); X.push(x); } }
+    const F = EW_FAM[m]; if (!F) return ewAvg1(m, g, p, k, m);
+    const w = S.ew.fq[m], fs = (w && F[w] ? [w, ...(m === "resStd" ? [] : EW_FB[w])] : ewAuto(m)).filter((f) => F[f] && f !== "M"), R = fs.map((f) => ewAvg1(F[f], g, p, k, m)).map((a, q) => Object.assign(a, { f: fs[q] }));
+    if (!R.length) return Object.assign(ewAvg1(F.A, g, p, k, m), { f: "A" });
+    return w ? R.find((a) => a.n > 1) || R[0] : R.reduce((a, b) => (b.n > a.n ? b : a));
+  }
+  function ewAvg1(m, g, p, k, fam) {                      // m: seri, fam: gösterge
+    const E = S.ew, step = ewStep(m), lev = ewL(m), t0p = ewT0(p), I = [], X = [];
+    for (let i = -Math.floor(E.pre / step); i <= Math.floor(E.post / step); i++) { I.push(i); X.push(i * step); }
     const yOf = (q) => {                                 // q programının aynı olay aylarındaki değerleri; eksikse null
-      const t0 = ewT0(q), A = ewSer(m, q.cur, k), y = ewTf(A, E.disp, t0 + E.base, t0 - E.pre - 11, t0 + E.post + step), b = ewAt(A, t0 + E.base), Q0 = Math.floor(t0 / step), o = [];
+      const t0 = ewT0(q), A = ewSer(m, q.cur, k), b = ewBase(A, t0), y = ewTf(A, E.disp, b, t0 - E.pre - 11, t0 + E.post + step), o = [];
       if (lev && E.disp === "raw" && b < 0) return null;
-      for (const i of I) { let v = y[(Q0 + i) * step + step - 1]; if (v == null || !isFinite(v)) return null; if (lev && E.disp === "raw" && m !== "cum" && A.seg[(Q0 + i) * step + step - 1] !== A.seg[b]) return null; if (lev && E.disp === "raw" && m !== "cum") v = 100 * v / A.v[b]; o.push(v); }
+      for (const x of X) { const j = ewI(A, t0, x); let v = y[j]; if (v == null || !isFinite(v)) return null; if (lev && E.disp === "raw" && m !== "cum") { if (A.seg[j] !== A.seg[b]) return null; v = 100 * v / A.v[b]; } o.push(v); }
       return o;
     };
     const mem = [], out = [];
@@ -2644,7 +2676,7 @@
     }
     if (mem.length < 2) return { n: mem.length, mem, out, x: X, y: null };
     const f = E.stat === "med" ? median : mean; let y = I.map((_, i) => f(mem.map((q) => q[1][i])));
-    if (lev && E.disp === "raw" && m !== "cum") { const A = ewSer(m, p.cur, k), b = ewAt(A, t0p + E.base); if (b >= 0) y = y.map((v) => v / 100 * A.v[b]); else y = null; }   // seviye: baz ayda seçili programın değerine eşitlenir
+    if (lev && E.disp === "raw" && m !== "cum") { const A = ewSer(ewPick(fam, p, k), p.cur, k), b = ewBase(A, t0p); if (b >= 0) y = y.map((v) => v / 100 * A.v[b]); else y = null; }   // seviye: t = 0'da seçili programın değerine eşitlenir
     return { n: mem.length, mem, out, x: X, y };
   }
 
@@ -2653,41 +2685,40 @@
     const oneOk = E.lay === "one" && new Set(ms.map((m) => ewUnit(m, E.disp, k))).size <= 2, pan = !oneOk;
     S.ewData = [];
     const rows = [];                                     // panel başına gösterge
-    // kutudaki satır adı: gösterge (parantezsiz, çakışmıyorsa); birden çok programda programla birlikte, dar ekranda programı renk gösterir
-    const cutP = (m) => ewName(m).replace(/ \([^)]*\)$/, ""), shortN = (m) => (ms.some((q) => q !== m && cutP(q) === cutP(m)) ? ewName(m) : cutP(m)), peerN = L("EM medyanı", "EM median");
-    const GR = pan ? EW_GRP.filter((g) => E.avg.includes(g[0])) : [], gN = GR.map(ewGName), AV = [];
-    const hovN = (m, name) => (name === peerN || gN.includes(name) ? `${shortN(m)} · ${name}` : solo || gd.clientWidth < 620 ? shortN(m) : `${shortN(m)} · ${pan ? name : name.split(" · ").pop()}`);
+    // kutudaki satır adı: gösterge, çakışmıyorsa parantezsiz
+    const cutP = (m) => ewName(m).replace(/ \([^)]*\)$/, ""), shortN = (m) => (ms.some((q) => q !== m && cutP(q) === cutP(m)) ? ewName(m) : cutP(m));
+    const GR = pan ? EW_GRP.filter((g) => E.avg.includes(g[0])) : [], AV = [];
     ms.forEach((m) => {
       const unit = ewUnit(m, E.disp, k), before = traces.length, qi = rows.length;
       if (!units.includes(unit)) units.push(unit);
       const ax = pan ? (qi ? "y" + (qi + 1) : "y") : units.indexOf(unit) ? "y2" : "y";
       PS.forEach((q, qn) => {
-        const t0 = ewT0(q), lo = t0 - E.pre - 11, hi = t0 + E.post, put = (A, y, name, line) => {
+        const t0 = ewT0(q), lo = t0 - E.pre - 11, hi = t0 + E.post + 11, put = (A, y, name, line, col = name) => {
           const x = [], yy = [], cd = [];
           for (let j = Math.max(0, lo); j <= Math.min(hi, y.length - 1); j++) {
-            const xx = ewX(A, j, t0); if (xx < -E.pre || (A.step > 1 && y[j] == null)) continue;
+            const xx = ewX(A, j, t0); if (xx < -E.pre || xx > E.post || (A.step > 1 && y[j] == null)) continue;
             x.push(xx); yy.push(y[j]); cd.push(ewPer(A, j));
           }
           if (!yy.some((v) => v != null)) return false;
           traces.push({ type: "scatter", mode: A.step > 1 ? "lines+markers" : "lines", marker: { size: 5 }, name, x, y: yy, customdata: cd, yaxis: ax, xaxis: "x", line, connectgaps: false, showlegend: false,
-            hovertemplate: `${esc(hovN(m, name))}: <b>%{y:,.2f}</b> ${solo && A.step === 1 ? "" : ' <span style="color:#6b7682">%{customdata}</span>'}<extra></extra>` });
+            hoverinfo: "none", meta: { m, name: col, step: A.step } });
           S.ewData.push({ name: `${ewName(m)} · ${name} (${unit})`, x, y: yy }); return true;
         };
-        const A = ewSer(m, q.cur, k), col = pan ? (solo ? css("--accent") : q.m0 != null ? "#1c2733" : progCol(q, S.P.indexOf(q))) : PCOL[S.ew.ms.indexOf(m) % PCOL.length];
-        const y = ewTf(A, E.disp, t0 + E.base, lo, hi);
+        const A = ewSer(ewPick(m, q, k), q.cur, k), b0 = ewBase(A, t0), col = pan ? (solo ? css("--accent") : q.m0 != null ? "#1c2733" : progCol(q, S.P.indexOf(q))) : PCOL[S.ew.ms.indexOf(m) % PCOL.length];
+        const y = ewTf(A, E.disp, b0, lo, hi);
         const nm1 = pan ? pLabel(q) : solo ? ewName(m) : `${ewName(m)} · ${pLabel(q)}`;
-        if (!put(A, y, nm1, { color: col, width: q === p ? 2.4 : 1.6, dash: pan || !qn ? "solid" : ["dash", "dot", "dashdot"][(qn - 1) % 3] })) none.push(`${ewName(m)} (${pLabel(q)})`);
+        if (!put(A, y, nm1, { color: col, width: q === p ? 2.4 : 1.6, dash: pan || !qn ? "solid" : ["dash", "dot", "dashdot"][(qn - 1) % 3] }, pLabel(q))) none.push(`${ewName(m)} (${pLabel(q)})`);
         if (E.peer && pan && q === p) {
-          const B = ewPeer(m, q.cur, k); let yb = ewTf(B, E.disp, t0 + E.base, lo, hi);
-          if (E.disp === "raw" && B.L && m !== "cum") { const b = ewAt(A, t0 + E.base); yb = b < 0 ? yb.map(() => null) : yb.map((v) => (v == null ? null : v / 100 * A.v[b])); }   // seviye: baz ayda programın değerine eşitlenir
+          let B = ewPeer(A.m, q.cur, k); if (EW_FAM[m] && ewBase(B, t0) < 0) B = ewPeer(EW_FAM[m].A, q.cur, k); let yb = ewTf(B, E.disp, ewBase(B, t0), lo, hi);
+          if (E.disp === "raw" && B.L && m !== "cum") { yb = b0 < 0 ? yb.map(() => null) : yb.map((v) => (v == null ? null : v / 100 * A.v[b0])); }   // seviye: t = 0'da programın değerine eşitlenir
           put(B, yb, L("EM medyanı", "EM median"), { color: css("--muted"), width: 1.4, dash: "dot" });
         }
       });
       for (const g of GR) {
         const a = ewAvg(m, g, p, k), name = ewGName(g); AV.push([m, g, a]);
         if (!a.y) continue;
-        traces.push({ type: "scatter", mode: ewStep(m) > 1 ? "lines+markers" : "lines", marker: { size: 5 }, name, x: a.x, y: a.y, yaxis: ax, xaxis: "x", line: { color: g[4], width: 2, dash: "dash" }, showlegend: false,
-          hovertemplate: `${esc(hovN(m, name))}: <b>%{y:,.2f}</b>  <span style="color:#6b7682">n = ${a.n}</span><extra></extra>` });
+        traces.push({ type: "scatter", mode: (a.f ? a.f !== "M" : ewStep(m) > 1) ? "lines+markers" : "lines", marker: { size: 5 }, name, x: a.x, y: a.y, yaxis: ax, xaxis: "x", line: { color: g[4], width: 2, dash: "dash" }, showlegend: false,
+          hoverinfo: "none", meta: { m, name: g[0] === "all" ? L("Tümü", "All") : name.replace(/ (programlar|programs)$/, ""), step: a.f ? { M: 1, Q: 3, T: 3, A: 12 }[a.f] : ewStep(m) } });
         S.ewData.push({ name: `${ewName(m)} · ${name} ${E.stat === "med" ? L("medyan", "median") : L("ortalama", "mean")} (${unit})`, x: a.x, y: a.y });
       }
       if (traces.length > before) rows.push(m);
@@ -2695,10 +2726,10 @@
     const note = [];
     if (E.lay === "one" && !oneOk) note.push(L("Birimler farklı olduğu için veriler ayrı grafiklerde.", "Shown in separate charts because the units differ."));
     if (none.length) note.push(L(`Bu dönemde veri yok: ${none.join(", ")}.`, `No data for this period: ${none.join(", ")}.`));
-    if (E.disp === "idx" && ms.some((m) => !ewL(m))) note.push(L("Oranlar ve EMP endekslenmez, baz aya göre farkı gösterilir.", "Rates and EMP are not indexed. They show the change from the base month."));
+    if (E.disp === "idx" && ms.some((m) => !ewL(m))) note.push(L("Oranlar ve EMP endekslenmez, t = 0’a göre farkı gösterilir.", "Rates and EMP are not indexed. They show the change from t = 0."));
     if (E.t0 === "m" && !solo) note.push(L("Eklenen programlar kendi başlangıç ayından çizilir.", "Added programs are plotted from their own start month."));
-    if (E.peer) note.push(pan ? L("EM medyanı, diğer 13 para biriminin aynı aylardaki medyanıdır. Endeks ve tutarlarda baz ayda programın değerine eşitlenir.", "The EM median covers the other 13 currencies in the same months. For indices and amounts it equals the program’s value in the base month.") : L("EM medyanı için “Her veri ayrı” seçin.", "Choose “Separate charts” to see the EM median."));
-    if (E.avg.length) note.push(pan ? L(`Ortalamada programlar ${E.t0 === "exit" ? "çıkış" : "başlangıç"} ayına göre hizalanır. Endeks ve tutarlar baz ayda ana çizgiye eşitlenir.`, `Averages align programs by ${E.t0 === "exit" ? "exit" : "start"} month. Indices and amounts equal the main line in the base month.`) : L("Program ortalamaları için “Her veri ayrı” seçin.", "Choose “Separate charts” to see program averages."));
+    if (E.peer) note.push(pan ? L("EM medyanı, diğer 13 para biriminin aynı aylardaki medyanıdır. Endeks ve tutarlarda t = 0’da programın değerine eşitlenir.", "The EM median covers the other 13 currencies in the same months. For indices and amounts it equals the program’s value at t = 0.") : L("EM medyanı için “Her veri ayrı” seçin.", "Choose “Separate charts” to see the EM median."));
+    if (E.avg.length) note.push(pan ? L(`Ortalamada programlar ${E.t0 === "exit" ? "çıkış" : "başlangıç"} ayına göre hizalanır. Endeks ve tutarlar t = 0’da ana çizgiye eşitlenir.`, `Averages align programs by ${E.t0 === "exit" ? "exit" : "start"} month. Indices and amounts equal the main line at t = 0.`) : L("Program ortalamaları için “Her veri ayrı” seçin.", "Choose “Separate charts” to see program averages."));
     renderEwMem(AV);
     if (ms.some((m) => m === "carry" || m === "retRel")) note.push(L(`Carry getirisi, o ay açılan işlemin ${nf(k.n)} günlük getirisidir.`, `Carry return is the ${nf(k.n)}-day return on trades opened in that month.`));
     $("ewNote").textContent = note.join(" ");
@@ -2708,12 +2739,11 @@
     if (gd.style.height !== H) gd.style.height = H;
     // boş çıkan gösterge panel bırakmasın: eksen numaraları sırayla rows'a göre verildi (veri yoksa numara ilerlemez)
     const layout = baseLayout("");
-    layout.hovermode = "x unified"; layout.hoversubplots = "axis"; layout.showlegend = false; layout.dragmode = false;
+    layout.hovermode = false; layout.showlegend = false; layout.dragmode = false;
     layout.margin = { l: 62, r: pan ? 18 : 62, t: 30, b: 58 };
-    /* Açılan kutunun başlığı eksen etiketinden gelir: her ay için "Oca 2023 · t = −6". Eksendeki seyrek sayılar ve ızgara bu yüzden ayrıca çizilir. */
     const hx = Array.from({ length: E.pre + E.post + 1 }, (_, i) => i - E.pre), tn = (x) => String(x).replace("-", "−"), T0 = ewT0(p), dt = E.pre + E.post > 60 ? 12 : E.pre + E.post > 30 ? 6 : 3;
     const hLab = (x) => (solo && S.mIso[T0 + x] ? `${ewLab(T0 + x)} · t = ${tn(x)}` : `t = ${tn(x)}`);
-    layout.xaxis = { range: [-E.pre - 0.4, E.post + 0.4], fixedrange: true, tickmode: "array", tickvals: hx, ticktext: hx.map(hLab), showticklabels: false, ticks: "", showgrid: false, zeroline: false, linecolor: css("--ink-2"),
+    layout.xaxis = { range: [-E.pre - 0.4, E.post + 0.4], fixedrange: true, showticklabels: false, ticks: "", showgrid: false, zeroline: false, linecolor: css("--ink-2"),
       anchor: pan && n > 1 ? "y" + n : "y" };
     const yBase = (t) => ({ fixedrange: true, showgrid: true, gridcolor: css("--grid"), griddash: "dot", zeroline: true, zerolinecolor: css("--rule"), zerolinewidth: 1, title: { text: t, font: { color: css("--muted"), size: 11.5 } } });
     const logOf = (ax) => { if (E.disp === "chg") return false; const v = traces.filter((t) => t.yaxis === ax).flatMap((t) => t.y.filter((z) => z != null)); return v.every((z) => z > 0) && Math.max(...v) / Math.min(...v) > 20; };
@@ -2724,7 +2754,7 @@
       rows.forEach((m, i) => {
         const top = 1 - i * (h + gap), id = i ? "yaxis" + (i + 1) : "yaxis", ax = i ? "y" + (i + 1) : "y", lg = logOf(ax);
         layout[id] = Object.assign(yBase(ewUnit(m, E.disp, k) + (lg ? L(", log", ", log") : "")), { domain: [Math.max(0, top - h), top] }, lg ? LOGAX : {});
-        layout.annotations.push({ xref: "paper", yref: "paper", x: 0, y: top, xanchor: "left", yanchor: "bottom", yshift: 3, xshift: gd.clientWidth < 620 ? -52 : 0, showarrow: false, text: `<b>${esc(ewName(m))}</b>`, font: { size: gd.clientWidth < 620 ? 12 : 13, color: css("--ink") } });
+        layout.annotations.push({ xref: "paper", yref: "paper", x: 0, y: top, xanchor: "left", yanchor: "bottom", yshift: 3, xshift: gd.clientWidth < 620 ? -52 : 0, showarrow: false, text: `<b>${esc(ewName(m))}</b>${EW_FAM[m] ? ` · ${ewFL(EW_VF[ewPick(m, p, k)].f)}` : ""}`, font: { size: gd.clientWidth < 620 ? 12 : 13, color: css("--ink") } });
       });
     } else {
       units.slice(0, 2).forEach((u, i) => { const lg = logOf(i ? "y2" : "y"); layout[i ? "yaxis2" : "yaxis"] = Object.assign(yBase(u + (lg ? L(", log", ", log") : "")), i ? { overlaying: "y", side: "right", showgrid: false, zeroline: false } : {}, lg ? LOGAX : {}); });
@@ -2748,6 +2778,35 @@
       layout.margin.b = 62 + 26 * lr; gd.style.height = `${n * PH + 74 + 26 * lr}px`;
     }
     Plotly.react(gd, traces, layout, plotConfig()); Plotly.Plots.resize(gd);
+    S.ewTip = { traces, ms: ms.filter((m) => traces.some((t) => t.meta.m === m)), shortN, hLab, pre: E.pre, post: E.post, disp: E.disp }; ewTipHide(); ewTipBind(gd);
+  }
+  /* Grafikte gezinirken açılan kutu: satırlar veriler, sütunlar programlar ve ortalamalar. Yıllık ve çeyreklik seride o ayı içeren son gözlem soluk yazılır */
+  const ewTipHide = () => { $("ewTip").hidden = true; $("ewLine").hidden = true; };
+  function ewTipHtml(x) {
+    const T = S.ewTip, cols = [], ptU = (m) => T.disp !== "raw" && !ewL(m) && ["%", "pp"].includes(pvMeta(m)[3]);   // puan farkı: birim satır adında
+    for (const t of T.traces) if (!cols.some((c) => c.name === t.meta.name)) cols.push({ name: t.meta.name, t });
+    const f = (m, v) => { const u = pvMeta(m)[3], lv = ewL(m), sg = (z) => (v > 0 && /[1-9]/.test(z) ? "+" : "") + z;
+      if (T.disp === "raw") return ewFmt(v, u === "%" ? "%" : ""); if (T.disp === "idx" && lv) return nf(v, 1); return sg(lv ? ewFmt(v, "%") : ptU(m) ? ewMinus(nf(v, 1)) : ewFmt(v, "")); };
+    const row = (m) => { let any = false; const td = cols.map((c) => { const t = T.traces.find((q) => q.meta.m === m && q.meta.name === c.name); let i = -1; if (t) for (let q = 0; q < t.x.length && t.x[q] <= x; q++) if (t.y[q] != null) i = q;
+        if (i < 0 || x - t.x[i] >= t.meta.step) return '<td class="dim">–</td>'; any = true; const per = t.customdata && t.meta.step > 1 ? `<small>${esc(t.customdata[i].split(" · ")[0])}</small>` : "";
+        return `<td${t.x[i] !== x ? ' class="old"' : ""}>${f(m, t.y[i])}${per}</td>`; }).join(""); return any ? `<tr><th>${esc(T.shortN(m))}${ptU(m) ? `<small>, ${L("puan", "pp")}</small>` : ""}</th>${td}</tr>` : ""; };
+    return `<table><thead><tr><th>${esc(T.hLab(x))}</th>${cols.map((c) => `<th><i style="border-top:3px ${c.t.line.dash && c.t.line.dash !== "solid" ? "dashed" : "solid"} ${c.t.line.color}"></i>${esc(c.name)}</th>`).join("")}</tr></thead><tbody>${T.ms.map(row).join("")}</tbody></table>`;
+  }
+  function ewTipBind(gd) {
+    if (gd.__ewTip) return; gd.__ewTip = true;
+    const box = $("ewTip"), ln = $("ewLine"), move = (e) => {
+      const T = S.ewTip, fl = gd._fullLayout; if (!T || !fl || !fl.xaxis || !gd.data || !gd.data.length) return;
+      const R = gd.getBoundingClientRect(), px = e.clientX - R.left - fl._size.l, x = Math.round(fl.xaxis.p2d(px));
+      if (px < -4 || px > fl._size.w + 4 || x < -T.pre || x > T.post || e.clientY - R.top > fl._size.t + fl._size.h + 20) return ewTipHide();
+      box.innerHTML = ewTipHtml(x); box.hidden = false; ln.hidden = false;
+      const P = box.offsetParent.getBoundingClientRect(), X = R.left - P.left + fl._size.l + fl.xaxis.d2p(x), w = box.offsetWidth, h = box.offsetHeight;
+      Object.assign(ln.style, { left: `${X}px`, top: `${R.top - P.top + fl._size.t}px`, height: `${fl._size.h}px` });
+      const left = X + 14 + w <= P.width ? X + 14 : X - 14 - w >= 0 ? X - 14 - w : Math.max(0, (P.width - w) / 2);     // sağa, sığmazsa sola, o da olmazsa ortaya
+      const over = left <= X && left + w >= X, y = e.clientY + (over ? -h - 18 : -h / 2), top = Math.max(56, Math.min(window.innerHeight - h - 8, y));
+      Object.assign(box.style, { left: `${left}px`, top: `${top - P.top}px` });
+    };
+    gd.addEventListener("pointermove", move); gd.addEventListener("pointerdown", move); gd.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") ewTipHide(); });
+    window.addEventListener("scroll", ewTipHide, { passive: true });
   }
 
   /* Ortalamalara hangi programlar giriyor (açılır liste) */
@@ -2761,28 +2820,27 @@
     if (miss) h += `<p>${L("Verisi eksik olduğu için dâhil edilmeyenler:", "Excluded because of incomplete data:")}</p><ul>${miss}</ul>`;
     $("ewMemB").innerHTML = h;
   }
-  /* Önce / sonra: baz ay ile pencere uçları arasındaki değişim; sonraki değişimin aynı uzunluktaki bütün geçmiş pencereler içindeki yeri */
+  /* Önce / sonra: t = 0 ile pencere uçları arasındaki değişim; sonraki değişimin aynı uzunluktaki bütün geçmiş pencereler içindeki yeri */
   function ewRow(A, t0, E) {
-    const b = ewAt(A, t0 + E.base), a = ewAt(A, t0 - E.pre), z = ewAt(A, t0);
-    let e = ewAt(A, Math.min(t0 + E.post, S.R.n - 1)), cutT = null;
-    if (e < 0 || t0 + E.post > S.R.n - 1) { let j = Math.min(t0 + E.post, S.R.n - 1); while (j > t0 && A.v[j] == null) j--; if (j > t0) { e = j; if (t0 + E.post - j >= A.step) cutT = j - t0; } else e = -1; }
-    if (e <= Math.max(b, t0 - 1)) e = -1;
+    const N = A.v.length, at = (j) => (j >= 0 && j < N && A.v[j] != null ? j : -1), b = ewBase(A, t0), a = at(ewI(A, t0, -E.pre)), top = ewI(A, t0, Math.floor(E.post / A.step) * A.step);
+    let e = Math.min(top, N - 1), cutT = null; while (e > b && A.v[e] == null) e--;
+    if (b < 0 || e <= b) e = -1; else if (e < top) cutT = ewX(A, e, t0);
     const pre = ewChg(A, a, b), post = ewChg(A, b, e), h = e - b, hist = [];
-    if (post != null) for (let j = 0; j + h < A.v.length; j++) if (A.v[j] != null && A.v[j + h] != null) { const c = ewChg(A, j, j + h); if (c != null) hist.push(c); }
-    const avg = (x0, x1) => { const s = []; for (let j = Math.max(0, x0); j <= Math.min(x1, A.v.length - 1); j++) if (A.v[j] != null) s.push(A.v[j]); return s.length ? mean(s) : null; };
-    return { a, b, z, e, cutT, pre: a === b ? null : pre, post, n: hist.length, pc: hist.length >= Math.max(20, 60 / A.step) ? (100 * hist.filter((x) => x < post).length) / hist.length : null,
-      m0: A.L ? null : avg(t0 - E.pre, t0 - 1), m1: A.L ? null : avg(t0, t0 + E.post) };
+    if (post != null) for (let j = 0; j + h < N; j++) if (A.v[j] != null && A.v[j + h] != null) { const c = ewChg(A, j, j + h); if (c != null) hist.push(c); }
+    const avg = (x0, x1) => { const s = []; for (let j = 0; j < N; j++) { if (A.v[j] == null) continue; const x = ewX(A, j, t0); if (x >= x0 && x <= x1) s.push(A.v[j]); } return s.length ? mean(s) : null; };
+    return { a, b, e, cutT, pre, post, n: hist.length, pc: hist.length >= Math.max(20, 60 / A.step) ? (100 * hist.filter((x) => x < post).length) / hist.length : null,
+      m0: A.L ? null : avg(-E.pre, -1), m1: A.L ? null : avg(0, E.post) };
   }
   const ewMinus = (t) => t.replace(/-/g, "−");
   const ewFmt = (v, u) => ewMinus(v == null || !isFinite(v) ? "–" : u === "%" ? pct(v / 100, Math.abs(v) >= 100 ? 0 : 1) : `${nf(Math.abs(v) < 0.005 ? 0 : v, Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 || u === L("puan", "pp") ? 1 : 2)}${u ? " " + u : ""}`);
   function renderEwTable(k, p, PS) {
-    const E = S.ew, pp = L("puan", "pp"), bl = "t = −1";
-    let h = `<thead><tr><th class="l">${L("Veri", "Data")}</th>${PS.length > 1 ? `<th class="l">${L("Program", "Program")}</th>` : ""}<th>t = −${E.pre}</th><th>${L("Baz ay", "Base month")} (${bl})</th><th>t = 0</th><th>t = +${E.post}</th>` +
+    const E = S.ew, pp = L("puan", "pp");
+    let h = `<thead><tr><th class="l">${L("Veri", "Data")}</th>${PS.length > 1 ? `<th class="l">${L("Program", "Program")}</th>` : ""}<th>t = −${E.pre}</th><th>t = 0</th><th>t = +${E.post}</th>` +
       `<th>${L("t = 0 öncesi değişim", "Change before t = 0")}</th><th>${L("t = 0 sonrası değişim", "Change after t = 0")}</th><th>${L("Sonraki değişimin tarihsel yüzdeliği", "Historical percentile of the later change")}</th><th>${L("Ortalama: önce → sonra", "Mean: before → after")}</th></tr></thead><tbody>`;
     for (const m of E.ms) PS.forEach((q, i) => {
-      const A = ewSer(m, q.cur, k), t0 = ewT0(q), r = ewRow(A, t0, E), u = A.L ? "%" : ["%", "pp"].includes(pvMeta(m)[3]) ? pp : "";
+      const A = ewSer(ewPick(m, q, k), q.cur, k), t0 = ewT0(q), r = ewRow(A, t0, E), u = A.L ? "%" : ["%", "pp"].includes(pvMeta(m)[3]) ? pp : "";
       const lv = (j) => { if (j < 0) return '<td class="dim">–</td>'; const v = m === "cum" ? (r.b < 0 || A.seg[j] !== A.seg[r.b] ? null : 100 * A.v[j] / A.v[r.b]) : A.v[j]; return v == null ? '<td class="dim">–</td>' : `<td>${ewFmt(v, pvMeta(m)[3] === "%" ? "%" : "")}<br><small class="dim">${ewPer(A, j)}</small></td>`; };
-      h += `<tr${q === p && PS.length > 1 ? ' class="sel"' : ""}><td class="l">${i ? "" : `<b>${esc(ewName(m))}</b>`}</td>${PS.length > 1 ? `<td class="l">${esc(pLabel(q))}</td>` : ""}${lv(r.a)}${lv(r.b)}${lv(r.z)}${lv(r.e)}` +
+      h += `<tr${q === p && PS.length > 1 ? ' class="sel"' : ""}><td class="l">${i ? "" : `<b>${esc(ewName(m))}</b>`}</td>${PS.length > 1 ? `<td class="l">${esc(pLabel(q))}</td>` : ""}${lv(r.a)}${lv(r.b)}${lv(r.e)}` +
         `<td>${ewFmt(r.pre, u)}</td><td><b>${ewFmt(r.post, u)}</b>${r.cutT != null && r.post != null ? `<br><small class="dim">t = ${r.cutT}</small>` : ""}</td><td>${r.pc == null ? "–" : `${nf(r.pc, 0)}<br><small class="dim">n = ${nf(r.n)}</small>`}</td>` +
         `<td>${A.L ? "–" : `${ewFmt(r.m0, pvMeta(m)[3] === "%" ? "%" : "")} → ${ewFmt(r.m1, pvMeta(m)[3] === "%" ? "%" : "")}`}</td></tr>`;
     });
@@ -2904,7 +2962,7 @@
     for (const g of EW_GRP) $("ewA_" + g[0]).addEventListener("change", (e) => { E.avg = e.target.checked ? [...E.avg, g[0]] : E.avg.filter((x) => x !== g[0]); go(); });
     seg("ewStat", (v) => { E.stat = v; });
     sel("ewAdd", (v) => { if (v && !E.ms.includes(v)) E.ms.push(v); });
-    $("ewMs").addEventListener("click", (e) => { const b = e.target.closest("button[data-rm]"); if (b) { E.ms = E.ms.filter((m) => m !== b.dataset.rm); go(); } });
+    $("ewMs").addEventListener("click", (e) => { const b = e.target.closest("button[data-rm]"); if (b) { E.ms = E.ms.filter((m) => m !== b.dataset.rm); go(); } const f = e.target.closest("button[data-fq]"); if (f) { E.fq[f.dataset.fq] = f.dataset.f; go(); } });
     $("ewClr").addEventListener("click", () => { E.ms = []; go(); });
     $("ewPs").addEventListener("change", (e) => { const v = e.target.value; E.ps = e.target.checked ? [...E.ps, v] : E.ps.filter((x) => x !== v); go(); });
     $("ewPsNone").addEventListener("click", () => { E.ps = []; go(); });

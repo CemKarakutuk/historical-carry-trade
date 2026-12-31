@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=1">
-<link rel="stylesheet" href="assets/css/site.css?v=29">
+<link rel="stylesheet" href="assets/css/site.css?v=30">
 </head>
 <body>
 
@@ -441,7 +441,7 @@
     <span id="ewStatCtl" hidden><span class="seg seg-sm" role="radiogroup" id="ewStat" aria-label="Program özeti / Program summary"><button type="button" role="radio" data-v="avg" aria-checked="true"><span data-lang="tr">Ortalama</span><span data-lang="en">Mean</span></button><button type="button" role="radio" data-v="med" aria-checked="false"><span data-lang="tr">Medyan</span><span data-lang="en">Median</span></button></span></span></div>
   <details class="ew-ps"><summary><span data-lang="tr">Başka program ekle</span><span data-lang="en">Add other programs</span></summary><div class="pc-progs"><button type="button" class="mini" id="ewPsNone"><span data-lang="tr">Hiçbiri</span><span data-lang="en">None</span></button><div id="ewPs" class="pv-prog-list"></div></div></details>
   </div>
-  <div class="chart" id="ewChart"></div>
+  <div class="ew-wrap"><div class="chart" id="ewChart"></div><div class="ew-line" id="ewLine" hidden></div><div class="ew-tip" id="ewTip" hidden></div></div>
   <p class="chart-note" id="ewNote"></p>
   <details class="ew-ps ew-mem" id="ewMem" hidden><summary><span data-lang="tr">Ortalamaya dâhil programlar</span><span data-lang="en">Programs included in the averages</span></summary><div id="ewMemB"></div></details>
   <div class="toolbar"><button type="button" class="btn ghost" id="dlOlay"><span data-lang="tr">Veriyi indir (CSV)</span><span data-lang="en">Download data (CSV)</span></button></div>
@@ -556,7 +556,7 @@
     <p>Günlük faiz kullanılmayan serilerde ayın tüm günlerinde o ayın yıllık faizi (<i>r</i>, %) geçerlidir. Günlük birikim katsayısı basit faizde <span class="mx">1 + <i>r</i> / (100 × <i>B</i>)</span>, efektif faizde <span class="mx">(1 + <i>r</i>/100)<sup>1/365</sup></span> olur. <i>B</i> USD, EUR, CHF, FRF ve NLG için 360, diğer para birimleri için 365’tir.</p>
     <p>Selic, Mart 1991’e kadar Arjantin para piyasası faizi (Mart dâhil), İsrail hazine bonosu ve Uruguay mevduat faizi yıllık efektif oranlardır. Diğer serilerde varsayılan oran basittir. Efektif serilerde “Basit yıllık” seçilirse %100’ü aşan faizler geçersiz sayılır. Her iki para birimi için de vade boyunca faiz verisi gerekir.</p>
     <p>Günlük faiz TRY’de TCMB gecelik borçlanma faizi (Şubat 2002’den), BRL’de Selic (Haziran 1986’dan), ARS’de 15 güne kadar vadeli bankalararası faizdir (Nisan 1991’den). Selic iş günlerinde, diğerleri takvim günlerinde bileşik işler. “Faiz türü” ayarından aylık faiz veya TLREF (2019’dan) seçilebilir. Faiz farkı ve CVR aylık faizle hesaplanır.</p>
-    <p>İstatistikler, seçilen dönemde açılan ve vadesi dolan işlemleri kapsar, grafiğin tarih aralığından bağımsızdır. Program ortalamalarına en az altı ayı programda geçen yıllar ve tümü programda kalan çeyrekler girer.</p>
+    <p>İstatistikler, seçilen dönemde açılan ve vadesi dolan işlemleri kapsar, grafiğin tarih aralığından bağımsızdır. Program ortalamalarına en az altı ayı programda geçen yıllar ve tümü programda kalan çeyrekler girer. Karşılaştırma sekmesinde taban, t = 0 ayını içeren ay, çeyrek veya yıldır.</p>
     <p>İşlem, vade sonunu izleyen 10 gün (aylık veride 31 gün) içindeki ilk kurla kapanır. Kur yoksa hesaplanmaz. USD dışındaki fonlamada aylık kur, iki para biriminin de gözlendiği son güne aittir.</p>
     <p>Arjantin’de 3 Aralık 2001 – 10 Ocak 2002 arasında bankalararası işlem yapılmadı, mevduat faizi kullanıldı. Mevduat kısıtlaması sırasında resmî kurla kapanan işlemlerin getirisi varsayımsaldır.</p>
     <p>Zarar borcu aşarsa yıllık getiri tanımsızdır. Bu işlemler ortalamaya girmez, medyan ve VaR’da en düşük sonuç sayılır.</p>
@@ -630,7 +630,7 @@
     <p>Without daily data, each day uses the annual rate <i>r</i> (%) for that month. The daily factor is <span class="mx">1 + <i>r</i> / (100 × <i>B</i>)</span> for simple rates and <span class="mx">(1 + <i>r</i>/100)<sup>1/365</sup></span> for effective rates. <i>B</i> is 360 for USD, EUR, CHF, FRF and NLG, and 365 otherwise.</p>
     <p>Default effective annual rates include Brazil’s Selic, Argentina’s money market rate through March 1991 and the Israeli Treasury bill and Uruguayan deposit proxies. Other rates default to simple annual rates. If “Simple annual” is applied to effective series, rates above 100% are treated as invalid. Both legs require rate data throughout the trade.</p>
     <p>Daily rates are the CBRT overnight borrowing rate for TRY (from February 2002), Selic for BRL (from June 1986) and the interbank rate for terms of up to 15 days for ARS (from April 1991). Selic compounds on business days, the others on calendar days. Monthly rates or TLREF (from 2019) can be selected under “Rate convention”. The interest rate differential and CVR use monthly rates.</p>
-    <p>Statistics cover trades opened in the chosen period that have matured, regardless of the chart’s date range. Program averages include years with at least six months in the program and quarters entirely within it.</p>
+    <p>Statistics cover trades opened in the chosen period that have matured, regardless of the chart’s date range. Program averages include years with at least six months in the program and quarters entirely within it. In the Comparison tab, the base is the month, quarter or year containing t = 0.</p>
     <p>A trade closes at the first FX quote within 10 days of maturity, or 31 days in monthly data. Without a quote it is not calculated. For non-USD funding, the monthly rate is from the last day both currencies are observed.</p>
     <p>Argentina’s interbank market did not trade from 3 December 2001 to 10 January 2002, and the deposit rate is used instead. Returns on trades closing at the official rate while deposits were frozen are hypothetical.</p>
     <p>The annualised return is undefined when the loss exceeds the debt. These trades are left out of the mean and ranked lowest in the median and VaR.</p>
@@ -734,6 +734,6 @@
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=81"></script>
+<script src="assets/js/app.js?v=82"></script>
 </body>
 </html>

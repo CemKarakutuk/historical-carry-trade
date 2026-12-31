@@ -152,6 +152,7 @@ IMF IMTS, aylık. İhracat FOB, ithalat CIF. Aylık verisi olmayan yıllarda DT�
 - Dört çeyreğinin tümü yayımlanmamış kalem boştur, sıfır sayılmaz. Yayımlanan kısmı “ayrıştırılmamış finansman”dadır.
 - Finansal türevler TRY’de 1998, MXN’de 1994, INR ve ZAR’da 1997, IDR’de 2010’da başlar. WDI ayırmadığı için yıllık veride diğer yatırımdadır.
 - Rezerv kullanımı IMF’nin rezerv varlıkları kalemidir.
+- TRY 2026 Q3 GSYH’si IMF’de henüz yoktur, TÜİK’in açıkladığı değer kullanılır (`supplement.csv`).
 - Cari denge hareketlerinin %0,1’inden küçük kimlik farkları ayrıca gösterilmez. En büyüğü 12,4 milyon USD’dir (INR 2009 Q3).
 - TRY’de 1984–1985 portföy verisi yoktur. Polonya’nın 1985–1989 oranında arşiv GSYH’si kullanıldı.
 
