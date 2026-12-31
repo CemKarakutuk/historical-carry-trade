@@ -1,5 +1,5 @@
 {
- "note": "Dates are approximate: the announcement of the exchange-rate anchor (start) and the day the regime ended (end). Edit freely; the site reads this file as is. end = null means the program is ongoing. 'controls' summarises capital controls, checked against the sources in 'controlsSrc' (2026-12-14). Returns assume an investor not bound by them.",
+ "note": "Dates approximate the start of the exchange rate anchor and the end of the regime. A null end date indicates an ongoing program. Capital controls are historical context and are excluded from returns.",
  "programs": [
   {
    "id": "ARS-1978",
@@ -10,13 +10,13 @@
     "country": "Arjantin",
     "regime": "Sürünen parite (tablita)",
     "outcome": "Kur krizi",
-    "controls": "1977 reformu sermaye hareketlerinin önündeki engelleri büyük ölçüde kaldırdı. Dış borç hızla arttı."
+    "controls": "1977 reformuyla sermaye hareketleri büyük ölçüde serbestleşti."
    },
    "en": {
     "country": "Argentina",
     "regime": "Crawling peg (tablita)",
     "outcome": "Currency crisis",
-    "controls": "The 1977 reform removed most capital controls. External debt rose rapidly."
+    "controls": "The 1977 reform lifted most capital controls."
    },
    "crisis": true,
    "controlsSrc": [
@@ -67,13 +67,13 @@
     "country": "Şili",
     "regime": "Sürünen parite → sabit kur",
     "outcome": "Bankacılık ve kur krizi",
-    "controls": "1976–1982’de dış borçlanmada asgari vade iki yıldı. Bankaların dış yükümlülüklerine aylık artış sınırı uygulandı. 1979–1981’de orta ve uzun vadeli girişler kolaylaştı ve girişler arttı."
+    "controls": "1976–82’de dış borçlanmada asgari vade iki yıldı. Bankaların dış yükümlülük artışına aylık sınır getirildi. Orta ve uzun vadeli girişler 1979–81’de kolaylaştı."
    },
    "en": {
     "country": "Chile",
     "regime": "Crawling peg → fixed rate",
     "outcome": "Banking and currency crisis",
-    "controls": "Foreign borrowing required a minimum two-year term in 1976–82. Banks faced monthly limits on foreign liabilities. Restrictions on medium- and long-term inflows eased in 1979–81 and inflows rose."
+    "controls": "In 1976–82, foreign loans had a two-year minimum maturity. Banks faced monthly caps on increases in foreign liabilities. Restrictions on longer-term inflows eased in 1979–81."
    },
    "crisis": true,
    "controlsSrc": [
@@ -128,7 +128,7 @@
     "country": "Uruguay",
     "regime": "Sürünen parite (tablita)",
     "outcome": "Kur krizi",
-    "controls": "Cari işlemler ve sermaye hareketleri 1974’te serbestleştirildi."
+    "controls": "Cari işlemler ve sermaye hareketleri 1974’te serbestleşti."
    },
    "en": {
     "country": "Uruguay",
@@ -175,13 +175,13 @@
     "country": "İsrail",
     "regime": "Sabit kur → sürünen bant",
     "outcome": "Düzenli çıkış",
-    "controls": "Döviz ve sermaye kontrolleri 1980’lerin sonunda gevşemeye başladı. Yerleşik olmayanlara yönelik kısıtlar Nisan–Mayıs 1998’de kaldırıldı."
+    "controls": "1980’lerin sonunda döviz ve sermaye kontrolleri gevşedi. Yurt dışı yerleşiklere yönelik kısıtlar Nisan–Mayıs 1998’de kalktı."
    },
    "en": {
     "country": "Israel",
     "regime": "Fixed rate → crawling band",
     "outcome": "Orderly exit",
-    "controls": "Israel began easing exchange and capital controls in the late 1980s. Restrictions on non-residents ended in April–May 1998."
+    "controls": "Israel eased exchange and capital controls in the late 1980s and lifted restrictions on non-residents in April–May 1998."
    },
    "crisis": false,
    "controlsSrc": [
@@ -236,13 +236,13 @@
     "country": "Meksika",
     "regime": "Sabit kur → sürünen bant",
     "outcome": "1994 kur krizi",
-    "controls": "Başlangıçta portföy girişleri sınırlıydı. Yabancı yatırımcılar 1990 sonunda devlet tahvili ve para piyasası araçlarına erişim kazandı."
+    "controls": "Yurt dışı yerleşikler 1990 sonunda devlet tahvili ve para piyasası araçlarına erişim kazandı."
    },
    "en": {
     "country": "Mexico",
     "regime": "Fixed rate → crawling band",
     "outcome": "1994 currency crisis",
-    "controls": "Portfolio inflows were initially restricted. Non-residents gained access to government bonds and money market instruments in late 1990."
+    "controls": "Non-residents gained access to government bonds and money market instruments in late 1990."
    },
    "crisis": true,
    "controlsSrc": [
@@ -283,13 +283,13 @@
     "country": "Polonya",
     "regime": "Sabit kur → sürünen parite → kur bandı",
     "outcome": "Düzenli çıkış",
-    "controls": "Zloti 1 Ocak 1990’da cari işlemlerde konvertibl oldu. Döviz kredileri için merkez bankasının izni gerekiyordu. Döviz mevzuatı 1999’da değişti."
+    "controls": "Zloti 1 Ocak 1990’da cari işlemlerde konvertibl oldu. Döviz kredileri merkez bankası iznine bağlıydı."
    },
    "en": {
     "country": "Poland",
     "regime": "Fixed rate → crawling peg → band",
     "outcome": "Orderly exit",
-    "controls": "The zloty became convertible for current transactions on 1 January 1990. Foreign currency loans required central bank approval. Exchange rules changed in 1999."
+    "controls": "The zloty became convertible for current transactions on 1 January 1990. Foreign currency loans required central bank approval."
    },
    "crisis": false,
    "controlsSrc": [
@@ -354,13 +354,13 @@
     "country": "Uruguay",
     "regime": "Sürünen bant",
     "outcome": "2002 krizi",
-    "controls": "Sermaye hareketleri 1974’te serbestleştirildi. 1990’lardaki uygulamalar ayrıca doğrulanmadı."
+    "controls": "Sermaye hareketleri 1974’te serbestleşti."
    },
    "en": {
     "country": "Uruguay",
     "regime": "Crawling band",
     "outcome": "2002 crisis",
-    "controls": "Uruguay liberalised capital flows in 1974. Restrictions in the 1990s have not been independently verified."
+    "controls": "Uruguay liberalised capital flows in 1974."
    },
    "crisis": true,
    "controlsSrc": [
@@ -480,15 +480,15 @@
    "end": "1999-01-13",
    "tr": {
     "country": "Brezilya",
-    "regime": "Yönetilen kur → sürünen bant",
+    "regime": "Yönetimli dalgalanma → sürünen bant",
     "outcome": "1999 kur krizi",
-    "controls": "Sermaye girişlerine IOF vergisi ve başka kısıtlar uygulandı. Yatırımcılar alternatif yollar bulunca önlemlerin etkisi birkaç ayla sınırlı kaldı."
+    "controls": "Sermaye girişlerine IOF vergisi ve ek kısıtlar uygulandı."
    },
    "en": {
     "country": "Brazil",
-    "regime": "Managed rate → crawling band",
+    "regime": "Managed float → crawling band",
     "outcome": "1999 currency crisis",
-    "controls": "Brazil taxed and restricted inflows, including through the IOF. The measures lost effectiveness within months as investors found alternatives."
+    "controls": "Brazil imposed the IOF tax and other restrictions on capital inflows."
    },
    "crisis": true,
    "controlsSrc": [
@@ -539,13 +539,13 @@
     "country": "Macaristan",
     "regime": "Sürünen parite",
     "outcome": "Düzenli çıkış",
-    "controls": "Kısa vadeli sermaye hareketleri en son serbestleştirildi. Süreç 2001–2004 döneminde tamamlandı."
+    "controls": "Sermaye hareketleri 2001–04’te tamamen serbestleşti. Son kısıtlar kısa vadeli giriş ve çıkışlardaydı."
    },
    "en": {
     "country": "Hungary",
     "regime": "Crawling peg",
     "outcome": "Orderly exit",
-    "controls": "Hungary completed liberalisation in 2001–04. Restrictions on short-term flows were the last to go."
+    "controls": "Hungary completed liberalisation in 2001–04, lifting restrictions on short-term flows last."
    },
    "crisis": false,
    "controlsSrc": [
@@ -596,13 +596,13 @@
     "country": "Rusya",
     "regime": "Kur koridoru",
     "outcome": "1998 krizi",
-    "controls": "Yabancılar GKO’ları Şubat 1996’dan itibaren birincil, Ağustos 1996’dan itibaren ikincil piyasada alabildi. İşlemler S hesapları üzerinden yapıldı. Fon transferlerinde limit ve vadeli işlem koşulları vardı."
+    "controls": "Yurt dışı yerleşikler Şubat 1996’da GKO ihalelerine, ağustosta ikincil piyasaya erişti. S hesaplarından transferler limite ve vadeli işlem koşullarına tabiydi."
    },
    "en": {
     "country": "Russia",
-    "regime": "Exchange-rate corridor",
+    "regime": "Exchange rate corridor",
     "outcome": "1998 crisis",
-    "controls": "Non-residents gained access to primary GKO auctions in February 1996 and secondary trading in August. S-accounts, transfer limits and FX forwards governed repatriation."
+    "controls": "Non-residents gained access to GKO auctions in February 1996 and secondary trading in August. Repatriation via S-accounts was subject to transfer limits and FX forward requirements."
    },
    "crisis": true,
    "controlsSrc": [
@@ -655,13 +655,13 @@
    "end": "2001-02-22",
    "tr": {
     "country": "Türkiye",
-    "regime": "Yönetilen kur → sürünen parite",
+    "regime": "Yönetimli dalgalanma → sürünen parite",
     "outcome": "2001 krizi",
-    "controls": "Ağustos 1989’da 32 sayılı Karar ile sermaye hareketleri serbestleştirildi."
+    "controls": "Ağustos 1989’da 32 sayılı Karar ile sermaye hareketleri serbestleşti."
    },
    "en": {
     "country": "Türkiye",
-    "regime": "Managed rate → crawling peg",
+    "regime": "Managed float → crawling peg",
     "outcome": "2001 crisis",
     "controls": "Decree No. 32 liberalised capital flows in August 1989."
    },
@@ -711,16 +711,16 @@
    "start": "2023-07-01",
    "end": null,
    "tr": {
-    "country": "Türkiye (güncel)",
-    "regime": "Yönetilen kur",
+    "country": "Türkiye",
+    "regime": "Yönetilen kur, enflasyonun altında değer kaybı",
     "outcome": "Sürüyor",
-    "controls": "BDDK, 2018–2020’de yurt dışı yerleşiklerle yapılan TL swaplarına bankaların özkaynaklarına bağlı sınırlar getirdi. Güncel limitler doğrulanmadı."
+    "controls": "BDDK, 2018–20’de yurt dışı yerleşiklerle yapılan TL swaplarını banka özkaynaklarının belirli bir oranıyla sınırladı."
    },
    "en": {
-    "country": "Türkiye (current)",
-    "regime": "Managed exchange rate",
+    "country": "Türkiye",
+    "regime": "Managed exchange rate with depreciation below inflation",
     "outcome": "Ongoing",
-    "controls": "In 2018–20, the BRSA limited lira swaps with non-residents based on bank equity. Current limits have not been verified."
+    "controls": "In 2018–20, the BRSA capped banks’ lira swaps with non-residents as a share of bank equity."
    },
    "crisis": false,
    "controlsSrc": [

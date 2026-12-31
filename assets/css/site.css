@@ -37,8 +37,10 @@ table.data td.l, table.data th.l { text-align: left; white-space: normal; }
 .tag.crisis { color: var(--loss); } .tag.ok { color: var(--gain); } .tag.on { color: var(--accent); }
 .dim { color: var(--muted); }
 .prose h2 { margin-top: 24px; }
-.prose pre { font: .86rem/1.55 ui-monospace, Menlo, Consolas, monospace; background: #f3f5f7; padding: 10px 14px; border-radius: var(--radius); overflow-x: auto; }
-.prose code { font-size: .86em; background: #f3f5f7; padding: 0 4px; border-radius: 3px; }
+.eq { font: 400 1.35rem/1.4 "STIX Two Text", Cambria, "Times New Roman", serif; word-spacing: .08em; color: var(--ink) !important; margin: 14px 0 16px; padding-left: 18px; border-left: 3px solid var(--rule); font-variant-numeric: lining-nums; }
+.eq sub, .eq sup, .mx sub, .mx sup { font-size: .68em; line-height: 0; }
+.fr { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; line-height: 1.3; margin: 0 3px; } .fr > span:first-child { border-bottom: 1px solid currentColor; padding: 0 5px 2px; } .fr > span:last-child { padding: 2px 5px 0; }
+.mx { font-family: "STIX Two Text", Cambria, "Times New Roman", serif; font-size: 1.08em; color: var(--ink); white-space: nowrap; }
 .stats { margin-top: 12px; }
 .kpis.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .kpis.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -46,7 +48,7 @@ table.data td.l, table.data th.l { text-align: left; white-space: normal; }
 #tailKpis .kpi-v.neg { color: var(--loss); } #tailKpis .kpi-v.pos { color: var(--gain); }
 @media (max-width: 700px) { .kpis.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* CVR ısı haritası (günlük sitenin risk sayfasıyla aynı düzen) */
+/* CVR ısı haritası */
 .heat-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-bottom: 6px; }
 .heat-head .chart-note { margin: 0; }
 .chart-heat { height: 380px; }
@@ -55,7 +57,7 @@ table.data td.l, table.data th.l { text-align: left; white-space: normal; }
 .heat-slider b { font-variant-numeric: tabular-nums; min-width: 6.5em; text-align: right; }
 input[type=month] { font: inherit; font-size: .92rem; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 7px; min-height: 36px; }
 
-/* Bayraklı para birimi seçimi (günlük sitenin risk sayfasıyla aynı) */
+/* Bayraklı para birimi seçimi */
 .ctl-curs { flex-basis: 100%; }
 .cur-checks { display: flex; flex-wrap: wrap; gap: 4px 14px; min-height: 36px; align-items: center; font-size: .92rem; }
 .cur-checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
@@ -70,33 +72,7 @@ input[type=month] { font: inherit; font-size: .92rem; padding: 6px 8px; border: 
 .w-row { display: flex; gap: 6px; }
 .w-row input, input.sm { width: 5.2em; }
 
-/* Pivot sekmesi */
-.pv-rows { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 6px; }
-.pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: var(--chart-bg); border: 1px solid var(--rule-soft); border-radius: var(--radius); }
-.pv-row select { max-width: 26em; }
-.pv-row .mini { font-size: .85rem; padding: 3px 9px; }
-.pv-tools { align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-.pv-al { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-left: 6px; border-left: 1px solid var(--rule-soft); }
 .pv-al-l { font-size: .85rem; color: var(--muted); }
-.pv-al input[type=month] { width: 9.5em; }
-.pv-al select { max-width: 13em; }
-.pv-sh { font-size: .82rem; color: var(--accent); font-variant-numeric: tabular-nums; }
-.pv-ev { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
-.pv-ev input { width: 5em; }
-/* Pivot: TradingView tarzı */
-.pv-wrap { position: relative; }
-.pv-wrap .chart-main { cursor: crosshair; }
-.pv-leg { position: absolute; inset: 0; pointer-events: none; }
-.pv-leg-p { position: absolute; font-size: 12px; line-height: 1.45; background: rgba(255,255,255,0.72); padding: 2px 6px; border-radius: 4px; max-width: 70%; }
-.pv-leg-h { font-weight: 600; color: var(--ink); }
-.pv-leg-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
-.pv-leg-d { color: var(--muted); font-size: 11px; }
-.pv-scales { display: inline-flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.pv-sc { display: inline-flex; align-items: center; gap: 5px; }
-.pv-range button[aria-checked] { }
-.pv-vline { position: absolute; width: 0; border-left: 1px dashed var(--muted); }
-.pv-xlab { position: absolute; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
-.pv-wrap.pv-active .chart-main { box-shadow: 0 0 0 2px var(--accent); }
 /* Programlar tablosu: sade ilk görünüm, açılan ayrıntı */
 .prog-table .caret { color: var(--muted); display: inline-block; width: 1em; }
 .prog-table tr.prog-detail { background: #fafbfc; cursor: default; }
@@ -123,43 +99,34 @@ input[type=month] { font: inherit; font-size: .92rem; padding: 6px 8px; border: 
 .prog-table th:nth-child(2) { width: 34%; } .prog-table th:nth-child(5) { width: 11%; }
 .prog-table .prog-pick { white-space: nowrap; overflow-wrap: normal; }
 .evdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-.mk-table td { white-space: nowrap; }
+.mk-table { width: 100%; font-size: .9rem; } .mk-table td { white-space: normal; } .mk-table td, .mk-table th { padding-left: 7px; padding-right: 7px; }
 
-/* Getiri grafiği: gösterim ve tarih ekseni düğmeleri grafiğin üstünde yan yana (üst üste binmesin) */
+/* Grafik üstündeki düğmeler yan yana */
 .chart-ctl-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 6px; }
 .chart-ctl-row .chart-mode { position: static; }
 /* Programlar tablosu: sütunlar sabit genişlikte, uzun (İngilizce) başlıklar yan sütuna taşmasın, alt satıra geçsin */
 .prog-table thead th { white-space: normal; overflow-wrap: normal; vertical-align: bottom; line-height: 1.3; }
 
-/* Pivot: program karşılaştırması paneli */
-.pv-progs { margin: 4px 0 10px; }
-.pv-prog-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 8px; }
-.pv-prog-ctl select { max-width: 24em; }
 .pv-prog-list { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .pv-prog { display: inline-flex; align-items: center; gap: 5px; font-size: .9rem; cursor: pointer; white-space: nowrap; }
-.pv-rowsbox > summary { cursor: pointer; font-weight: 500; padding: 6px 2px; }
-/* Pivot: satırda yalnız gösterge ve ülke; panel ve hizalama "Ayarlar" altında; panel birimi lejantta */
-.pv-adv { display: inline-block; }
-.pv-adv > summary { cursor: pointer; font-size: .85rem; color: var(--accent); list-style: none; padding: 3px 8px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
-.pv-adv > summary::-webkit-details-marker { display: none; }
-.pv-adv[open] > summary { background: var(--chart-bg); }
-.pv-adv-b { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: 8px; }
-.pv-leg-u { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
 .seg button:disabled { opacity: .4; cursor: not-allowed; }
 /* Yapışkan ayar çubuğu aşağıda tek satır (app.js .stuck) */
 html { overflow-anchor: none; }   /* çubuk daralırken Chrome ve Opera kaydırmayı geri itmesin */
 .controls:not(.stuck) { position: static; }
+/* Makro: yalnız ülke ve tarih aralığı; Programlar: program, fonlama ve vade */
+.controls.only-p .not-pr, .controls.only-c .not-mk, .controls:not(.only-c) .mk-only { display: none !important; }
 .controls.stuck { padding: 5px 0; }
-.controls.stuck .controls-inner { flex-wrap: nowrap; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: thin; }
+.controls.stuck .controls-inner { flex-wrap: nowrap; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; } .controls.stuck .controls-inner::-webkit-scrollbar { display: none; }
 .controls.stuck .ctl { gap: 0; flex: 0 0 auto; }
 .controls.stuck .ctl-label, .controls.stuck .ctl-curs, .controls.stuck .adv, .controls.stuck .range-reset { display: none !important; }
 .controls.stuck select, .controls.stuck input[type=number], .controls.stuck input[type=date] { font-size: .85rem; padding-top: 4px; padding-bottom: 4px; }
 .controls.stuck .seg button, .controls.stuck .range-reset { font-size: .82rem; padding-top: 4px; padding-bottom: 4px; }
-.controls.stuck #prog { max-width: 16em; }
-.controls.stuck #target, .controls.stuck #fund { max-width: 12em; }
-/* Günlük siteye bağlantı kutusu: başlıkta alt başlığın yanında (günlük sitedeki kutunun aynısı) */
-.head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
-.head-row .subtitle { flex: 1 1 420px; margin: 0; }
+.controls.stuck #prog { max-width: 13em; }
+.controls.stuck #target, .controls.stuck #fund { max-width: 9.5em; } .controls.stuck .days { width: 4.6em; } .controls.stuck .range-row { flex-wrap: nowrap; }
+/* Günlük siteye bağlantı kutusu: başlıkta alt başlığın yanında */
+.head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: 6px; }
+.head-row .subtitle { margin: 0; }
+@media (min-width: 900px) { .head-row { flex-wrap: nowrap; padding-right: 98px; } .masthead .head-txt h1 { padding-right: 0; } }   /* sağda dil düğmesinin yeri */
 .cta { display: inline-grid; grid-template-columns: auto auto; column-gap: 14px; align-items: center;
   padding: 8px 14px; max-width: 100%; border: 1px solid var(--accent); border-radius: 8px; background: #f4f8fc; color: var(--accent-dark, var(--accent)); text-decoration: none; }
 .cta-main { font-weight: 600; font-size: .95rem; }
@@ -167,14 +134,35 @@ html { overflow-anchor: none; }   /* çubuk daralırken Chrome ve Opera kaydırm
 .cta-arrow { grid-column: 2; grid-row: 1 / span 2; font-size: 1.3rem; color: var(--accent); }
 .cta:hover { background: var(--accent); color: #fff; }
 .cta:hover .cta-sub, .cta:hover .cta-arrow { color: #fff; }
-.cta-side { flex: 0 0 auto; }
-.mk-table thead th { white-space: normal; min-width: 7.5em; vertical-align: bottom; line-height: 1.3; }
+.cta-side { flex: 0 0 auto; padding: 14px 22px; column-gap: 24px; } .cta-side .cta-main { font-size: 1.12rem; } .cta-side .cta-sub { font-size: .86rem; line-height: 1.4; letter-spacing: 0; margin-top: 3px; max-width: 21.5em; } .cta-side .cta-arrow { font-size: 1.6rem; }
+.mk-table thead th { white-space: normal; min-width: 0; vertical-align: bottom; line-height: 1.3; }
 /* Programlar: kategori düğmeleri, etiketli ayarlar, program kutuları */
 .pc-ctl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; margin: 0 0 12px; }
 .pc-ctl .ctl { max-width: 100%; }
 .pc-ctl select { min-width: min(20em, 100%); max-width: 100%; }
 .pc-progs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 10px; }
-/* Dar ekranda sayfa yana kaymasın: sekme satırı sığar, Pivot ayarları satıra iner */
+/* Dar ekranda sayfa yana kaymasın: sekme satırı sığar */
 @media (min-width: 601px) and (max-width: 900px) { .tabs { gap: 2px; } .tabs a { padding: 10px clamp(6px, 1.6vw, 14px); font-size: 1.02rem; } }
-.pv-adv, .pv-adv-b, .pv-row select { max-width: 100%; }
-@media (max-width: 600px) { .pv-adv-b { margin: 6px 0 0; } .pv-al { flex-shrink: 1; min-width: 0; max-width: 100%; } }
+@media (max-width: 600px) { .tabs { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; } .tabs a { flex: none; white-space: nowrap; } }
+/* Karşılaştırma */
+.ew-box { padding: 12px 14px 4px; margin: 0 0 12px; background: var(--chart-bg); border: 1px solid var(--rule-soft); border-radius: var(--radius); }
+.ew-t0, .ew-mo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .ew-mo { flex-wrap: nowrap; gap: 4px; }
+.ew-mo select { width: auto; min-width: 0; } .ew-mo .btn { padding: 0 11px; min-height: 38px; font-size: 1.1rem; line-height: 1; } .ew-mo .btn:disabled { opacity: .4; }
+.ew-ln { display: inline-block; width: 16px; border-top: 2px dashed; }
+.ew-mem p, .ew-mem ul { margin: 4px 0; font-size: .88rem; color: var(--ink-2); } .ew-mem ul { padding-left: 1.2em; }
+.ew-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 10px; } .ew-row select { max-width: 13em; } .ew-chips { display: contents; }
+.ew-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; border: 1px solid var(--rule); border-radius: 999px; background: #fff; font-size: .88rem; }
+.ew-chip i[hidden] { display: none; } .ew-chip i { width: 9px; height: 9px; border-radius: 50%; flex: none; } .ew-chip button { border: 0; background: none; color: var(--muted); font-size: 1.05rem; line-height: 1; padding: 3px 7px; cursor: pointer; } .ew-chip button:hover { color: var(--loss); }
+.ew-ps { margin: 0 0 10px; } .ew-ps summary { cursor: pointer; font-size: .9rem; color: var(--accent); padding: 4px 0; } .ew-ps .pc-progs { margin-top: 6px; }
+.ew-g th { padding-top: 18px; color: var(--accent); font-size: .92rem; background: none; }
+/* Veri ve yöntem: kaynak ve kapsam tabloları */
+#tab-yontem .source-table th[scope=row] {width:23%; min-width:7.2rem; vertical-align:top; font-weight:600; background:transparent; color:var(--ink); text-transform:none; letter-spacing:normal}
+#tab-yontem .source-table td {line-height:1.48; padding-block:9px; vertical-align:top}
+#covTable .cov-group th {color:var(--accent); background:var(--chart-bg); font-weight:600; padding-top:13px}
+#covTable summary {cursor:pointer; color:var(--accent)}
+#covTable td {vertical-align:top; font-variant-numeric:tabular-nums}
+#covTable .cov-parts {font-size:.92em; line-height:1.65; margin-top:5px}
+@media (max-width: 760px) { .mk-table { min-width: 640px; } }
+#rollTable { font-size: .84rem; } #rollTable th { white-space: normal; vertical-align: bottom; } #rollTable th, #rollTable td { padding-left: 6px; padding-right: 6px; }
+@media (max-width: 1180px) { .controls.stuck #prog { max-width: 11em; } .controls.stuck #target, .controls.stuck #fund { max-width: 6.6em; } .controls.stuck .controls-inner { gap: 6px; } }
+@media (max-width: 760px) { .mx { white-space: normal; } }

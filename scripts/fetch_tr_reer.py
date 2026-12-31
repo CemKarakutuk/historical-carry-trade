@@ -1,4 +1,4 @@
-"""TCMB reel efektif döviz kuru (2026-12-27) → data/raw/tr_reer_tcmb.csv (month, cpi, ppi; 2025 = 100, 1994-01'den).
+"""TCMB reel efektif döviz kuru → data/raw/tr_reer_tcmb.csv (month, cpi, ppi; 2025 = 100, 1994-01'den).
 
 TCMB'nin REER sayfasından "Data - <ay>" alt sayfasına, oradan CPI.xlsx ve Domestic-PPI.xlsx dosyalarına gider.
 Site yalnız ÜFE bazlı seriyi gösterir; TÜFE bazlı seri BIS ile karşılaştırma içindir.

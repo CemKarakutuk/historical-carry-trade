@@ -1,4 +1,4 @@
-"""REER geçmişi için eski aylık TÜFE (2026-12-26) → data/raw/cpi_history.csv (month, ARS, UYU; düzeyler keyfi ölçekte).
+"""REER geçmişi için eski aylık TÜFE → data/raw/cpi_history.csv (month, ARS, UYU; düzeyler keyfi ölçekte).
 
 IFS satırları (cpi_ifs_econstats.csv) bu iki ülkede 1980 öncesinde beş ondalığa yuvarlı, ARS 1978 öncesinde sıfır.
   UYU  INE, IPC genel endeksi, 1937-07'den (Base Octubre 2022 = 100).

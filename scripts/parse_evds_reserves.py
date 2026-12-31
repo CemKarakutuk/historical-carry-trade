@@ -14,7 +14,7 @@ Net reserves are converted to USD with the daily USD/TRY series this site alread
 that day. Against the daily site's own conversion (CBRT buying rate set on the balance-sheet
 date) over 2019-2026 the median gap is 0.27% and the 95th percentile 0.77%; the weekly EVDS rate
 gives 2.3% at the 95th percentile, so it is not used. Gross reserves and TP.AB.N06 match the
-daily site exactly on the 414 overlapping weeks (checked 2026-12-15).
+daily site exactly on the 414 overlapping weeks.
 
 Run:  python scripts/parse_evds_reserves.py ~/Downloads/EVDS_15-12-2026.xlsx
       (then python scripts/build_data.py)

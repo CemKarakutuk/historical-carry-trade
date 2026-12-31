@@ -1,4 +1,4 @@
-"""Rezerv yeterliliği verileri (13 program için boşluk doldurma, 2026-12-26). Yazdığı dosyalar (data/raw/):
+"""Rezerv yeterliliği verileri (13 program için boşluk doldurma). Yazdığı dosyalar (data/raw/):
 
   wdi_archive_stdebt.csv  Kısa vadeli dış borç (DT.DOD.DSTC.CD, USD), Dünya Bankası "WDI Database Archives" (kaynak 57).
                           Bugünkü WDI yüksek gelirli olan ülkeleri yayımlamıyor; değerler ülkenin yer aldığı son sürümden alınır.

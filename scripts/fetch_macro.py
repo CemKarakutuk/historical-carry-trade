@@ -127,7 +127,7 @@ def imf_fad(flow: str, key: str) -> pd.DataFrame:
 
 
 def fetch_exports():
-    """Aylık mal ihracatı (IMF IMTS, FOB) ve DTÖ yıllık toplamları (2026-12-29). Tek başına da çalıştırılabilir."""
+    """Aylık mal ihracatı (IMF IMTS, FOB) ve DTÖ yıllık toplamları. Tek başına da çalıştırılabilir."""
     iso3 = "+".join(ISO3)
     wide(imf("IMTS", f"{iso3}.XG_FOB_USD.G001.M"), "COUNTRY", ISO3).to_csv(RAW / "exports_imf.csv")
     wd = json.loads(get(f"https://api.worldbank.org/v2/country/{';'.join(ISO3)}/indicator/TX.VAL.MRCH.CD.WT?format=json&per_page=20000&date=1957:2030"))
@@ -136,7 +136,7 @@ def fetch_exports():
 
 
 def fetch_group_b():
-    """B grubu (2026-12-14): QEDS ve çeyreklik ödemeler dengesi. IRFCL (kullanılabilir rezerv) IMF'in yeni API'sinde yok;
+    """B grubu: QEDS ve çeyreklik ödemeler dengesi. IRFCL (kullanılabilir rezerv) IMF'in yeni API'sinde yok;
     Arslanalp–Tsuda yatırımcı tabanı veri seti imf.org'dan otomatik indirilemiyor (403) — aşılmaz."""
     iso3 = ";".join(v[1] for v in CODES.values())
     rows = []
@@ -157,7 +157,7 @@ def fetch_group_b():
 
 
 def fetch_group_a():
-    """Kriz/normalleşme makro verileri, A grubu (2026-12-14)"""
+    """Kriz/normalleşme makro verileri, A grubu"""
     iso3 = ";".join(v[1] for v in CODES.values())
     rows = []
     for code in WDI_CODES:

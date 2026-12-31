@@ -1,4 +1,4 @@
-"""Polonya aylık TÜFE'si (2026-12-29) → data/raw/cpi_pl_gus.csv (month, index, yoy; 1987-01'den).
+"""Polonya aylık TÜFE'si → data/raw/cpi_pl_gus.csv (month, index, yoy; 1987-01'den).
 
 Kaynak: GUS (Polonya istatistik kurumu), "Miesięczne wskaźniki cen towarów i usług konsumpcyjnych od 1982 roku".
 IMF'nin 1989 endeksi iki anlamlı basamağa yuvarlı olduğu için 1990 enflasyonu yanlış çıkıyordu.
