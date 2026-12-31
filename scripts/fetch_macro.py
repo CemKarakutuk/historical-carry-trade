@@ -117,7 +117,10 @@ def econstats_cpi(page: str) -> dict:
 WDI_CODES = ["DT.DOD.DSTC.CD", "FI.RES.XGLD.CD", "BN.CAB.XOKA.CD", "BN.KLT.DINV.CD", "BN.KLT.PTXL.CD", "BN.FIN.TOTL.CD",
              "BN.RES.INCL.CD", "NY.GDP.MKTP.CD", "NY.GDP.MKTP.CN", "NY.GDP.MKTP.KN", "NY.GDP.MKTP.KD.ZG", "NE.CON.PRVT.KN",
              "NE.CON.GOVT.KN", "NE.CON.TOTL.KN", "NE.GDI.TOTL.KN", "NE.GDI.FTOT.KN", "NE.EXP.GNFS.KN", "NE.IMP.GNFS.KN", "GC.NLD.TOTL.GD.ZS",
-             "GC.XPN.INTP.CN", "GC.DOD.TOTL.GD.ZS", "FS.AST.PRVT.GD.ZS"]
+             "GC.XPN.INTP.CN", "GC.DOD.TOTL.GD.ZS", "FS.AST.PRVT.GD.ZS",
+             # büyümeye katkı ağırlıkları (cari fiyatlarla GSYH payı); sermaye hesabı ve net hata
+             "NE.CON.PRVT.ZS", "NE.CON.GOVT.ZS", "NE.CON.TOTL.ZS", "NE.GDI.TOTL.ZS", "NE.GDI.FTOT.ZS", "NE.EXP.GNFS.ZS", "NE.IMP.GNFS.ZS",
+             "BN.TRF.KOGT.CD", "BN.KAC.EOMS.CD"]
 UA = {"User-Agent": "dezenflasyon-carry-data/1.0"}
 
 
@@ -147,6 +150,9 @@ def fetch_group_b():
     iso = "+".join(v[1] for v in CODES.values())
     b = pd.read_csv(io.BytesIO(get(f"https://api.imf.org/external/sdmx/2.1/data/IMF.STA,BOP/{iso}.NETCD_T+NNAFANIL_T.CAB+FAB+D_F+P_F+O_F+F_F7+EO+KAB.USD.Q", CSV_HDR | UA)), low_memory=False)
     b = b.dropna(subset=["OBS_VALUE"])
+    # rezerv varlıkları (R_F): varlık artışı pozitif
+    f = pd.read_csv(io.BytesIO(get(f"https://api.imf.org/external/sdmx/2.1/data/IMF.STA,BOP/{iso}.A_T.R_F.USD.Q", CSV_HDR | UA)), low_memory=False)
+    b = pd.concat([b, f.dropna(subset=["OBS_VALUE"])])
     pd.DataFrame({"cur": b.COUNTRY.map(ISO3), "quarter": b.TIME_PERIOD, "code": b.INDICATOR, "value": b.OBS_VALUE}).to_csv(RAW / "bop_q.csv", index=False)
     g = pd.read_csv(io.BytesIO(get(f"https://api.imf.org/external/sdmx/2.1/data/IMF.STA,QNEA/{iso}.B1GQ.Q.NSA.XDC.Q", CSV_HDR | UA)), low_memory=False)
     g = g.dropna(subset=["OBS_VALUE"])

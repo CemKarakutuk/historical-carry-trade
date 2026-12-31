@@ -4,7 +4,7 @@ Serilerin kaynağı, kapsamı, düzeltmeleri ve eksikleri. Getiri ve gösterge t
 
 ## Faizler
 
-`monthly_rates.csv` · aylık, yıllık yüzde. Faizler ay ortalamasıdır, TRY ay sonu değeridir. HUF, ILS ve RUB dışındaki serilerin 2010 öncesi değerleri IMF IFS ile yuvarlama dışında aynıdır.
+`monthly_rates.csv` · aylık, yıllık yüzde. Faizler ay ortalamasıdır. TRY 2010’dan itibaren ay sonu değeridir. HUF, ILS ve RUB dışındaki serilerin 2010 öncesi değerleri IMF IFS ile yuvarlama dışında aynıdır.
 
 | Para birimi | Başlangıç | Kaynak |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Serilerin kaynağı, kapsamı, düzeltmeleri ve eksikleri. Getiri ve gösterge t
 | HUF | 1992-01 | OECD gecelik faiz |
 | IDR | 1983-01 | IMF. Mart 2017’den Bank Indonesia INDONIA |
 | ILS | 1992-12 | OECD gecelik faiz |
-| INR | 1957-01 | IMF. Kasım 2009’dan RBI ağırlıklı ortalama çağrı faizi |
+| INR | 1957-01 | IMF. Nisan 1990’dan RBI ağırlıklı ortalama çağrı faizi (`inr_call_rbi.csv`) |
 | MXN | 1981-04 | IMF |
 | PLN | 1990-12 | IMF. Mayıs 2026’dan OECD |
 | RUB | 1995-01 | IMF. Temmuz 2024’ten Rusya Merkez Bankası RUONIA |
@@ -30,6 +30,18 @@ Serilerin kaynağı, kapsamı, düzeltmeleri ve eksikleri. Getiri ve gösterge t
 
 Kaynak değişiminde iki serinin son 36 ortak ayındaki medyan mutlak farkın 0,25 puanı aşmaması arandı.
 
+**Günlük faizler.** Getiri hesabında aylık serinin yerine kullanılır.
+
+| Para birimi | Başlangıç | Seri | Dosya |
+| --- | --- | --- | --- |
+| TRY | 2002-02-20 | TCMB gecelik borçlanma faizi, yürürlük tarihiyle | `tr_on_rates.csv` |
+| TRY | 2019-01-02 | TLREF (EVDS, 24 boş iş günü Borsa İstanbul) | `tr_tlref.csv` |
+| BRL | 1986-06-04 | Selic (BCB, SGS 11), iş günü başına % | `br_selic_daily.csv` |
+| ARS | 1991-04-01 | Bankalararası, 15 güne kadar (BCRA, `diar_cal.xls`, `cal12`) | `ars_call_daily.csv` |
+
+- Selic yayımlandığı iş gününe yazılır. TRY ve ARS’de iş günü olmayan günlerde son faiz günlük bileşik işler. Üç günlük basit faizle farkı en çok 0,07 puandır.
+- Diğer para birimlerinde ay içi faiz değişimi, 30 ve 91 günlük işlemlerin %99’unda getiriyi 0,05 puandan az etkiler.
+
 **Alternatif seriler**
 
 | Para birimi | Dönem | Seri |
@@ -37,21 +49,33 @@ Kaynak değişiminde iki serinin son 36 ortak ayındaki medyan mutlak farkın 0,
 | CLP | 1977-01 – 1999-11 | IMF mevduat faizi |
 | UYU | 1976-07 – 1991-11, 1992-01 – 1993-11 | IMF mevduat faizi |
 | ILS | 1984-06 – 1992-11 | IMF IFS hazine bonosu faizi |
-| ARS | 1978-01 – 1979-02 | IMF IFS mevduat faizi |
+| MXN | 1975-08 – 1981-03 | OECD kısa vadeli faiz (Nisan 1981’de piyasa faizinden 1,8 puan düşük) |
+| ARS | 1978-01 – 1979-02, 2001-12 | IMF IFS mevduat faizi |
 | PLN | 1989-12 – 1990-11 | IMF IFS refinansman faizi |
 | IDR | 1984-04 – 1984-12 | IMF IFS mevduat faizi |
 | CHF, FRF | 1985–1987’de üçer ay | OECD gecelik faiz |
 
+**Arjantin, Aralık 2001.** 3 Aralık 2001 – 10 Ocak 2002 arasında mevduat kısıtlaması nedeniyle bankalararası işlem yoktur, mevduat faizi kullanılır (%7,42). Bu faiz %0 veya %80,84 alındığında kârlılık değişmez, ortalama en çok 0,3 puan değişir. BIS kuru 10 Ocak – 11 Şubat 2002 arasında boştur.
+
+Arjantin 1991 programı, 365 gün:
+
+| Hesap | İşlem | Kârlı | Ortalama |
+| --- | --- | --- | --- |
+| Sitedeki hesap | 2.459 | %90,6 | −%1,6 |
+| Kısıtlamada resmî kurla kapanan 25 işlem hariç | 2.434 | %90,5 | −%1,9 |
+| Senaryo: eksik 17 işlem 12 Şubat 2002’de kapanır | 2.476 | %89,9 | −%1,8 |
+| Senaryo: 25 işlem de 12 Şubat 2002’de kapanır | 2.476 | %88,9 | −%2,5 |
+
 **Efektif oranlar.** Selic, Mart 1991’e kadar ARS, ILS hazine bonosu ve UYU mevduat faizi yıllık efektif oran sayıldı. Faizin %40’ı aştığı aylarda diğer yorum, anlamsız derecede yüksek reel faiz verir. Diğer seriler basit yıllık orandır.
 
-**Boş aylar.** INR Haziran 1998 – Nisan 2006, IDR Ocak–Nisan 1986, ARS Aralık 2001, MXN ve UYU Kasım 2026. Kaynaktaki sıfırlar eksik veri sayıldı. CHF’nin 2009 başındaki sıfırları korundu.
+**Boş aylar.** IDR Ocak–Nisan 1986, MXN ve UYU Kasım 2026. Kaynaktaki sıfırlar eksik veri sayıldı. CHF’nin 2009 başındaki sıfırları korundu.
 
 **Sınırlamalar**
 
 - TRY serisi piyasa faizi değildir. TLREF’in ortalama 2 puan altında kalır ve carry getirisini düşük gösterir.
 - MXN Mart 1995’te, ZAR Eylül 2001’de, CHF Kasım 1989’da kaynak değiştirir.
 - GBP faizi 1975–1977’de ortalama %4,6 ile Bank Rate’in (%10,3) çok altındadır.
-- INR’nin 2010 öncesi tanımı doğrulanamadı.
+- INR’nin 1990 öncesi tanımı doğrulanamadı.
 
 ## Döviz kurları
 
@@ -64,6 +88,8 @@ BIS WS_XRU, USD karşısında günlük kur. Çapraz kurlar yalnızca iki kurun d
 
 İlan edilen kur patikaları ve kaynakları `data/fx_paths.json` dosyasındadır. Meksika bandının tavanı 19 Aralık 1994’teki yaklaşık 3,47’den geriye hesaplandı. Bant dönemindeki 765 gözlemin tamamı bandın içindedir. Rusya’nın 1995 ve 1997 koridorları ile Meksika’nın 1988 sabit kuru doğrulanamadığı için eklenmedi.
 
+Aylık çapraz kur, iki para biriminin de gözlendiği son günden hesaplanır.
+
 ## Enflasyon
 
 IMF TÜFE, önceki yıllar IMF IFS. Seçilen kaynak `macro.json` içinde `infSrc` ile işaretlidir.
@@ -74,15 +100,21 @@ IMF TÜFE, önceki yıllar IMF IFS. Seçilen kaynak `macro.json` içinde `infSrc
 
 ## Reel efektif döviz kuru
 
-BIS geniş sepetli REER, 1994’ten. Önceki dönem IMF endeksi veya TÜFE bazlı reel kurla tamamlandı.
+BIS geniş sepeti, 1994’ten. UYU’da BIS serisi yoktur, IMF kullanılır. 1994 öncesi:
 
-- Geriye uzatmada 1986–1990 SDR ağırlıkları kullanıldı: USD 42, DEM 19, JPY 15, FRF 12, GBP 12. Uzatma, REER’in ilk 12 ayındaki ortalama orana bağlanır.
-- İlk 10 yılda REER ile uzatmanın 12 aylık değişimleri arasındaki korelasyon ARS’de 0,80, HUF’ta 0,77, diğer ülkelerde 0,89–0,99’dur.
-- UYU’nun eski TÜFE’si INE’den alındı. ARS’de 1968–1981 için Mendoza’nın aylık seyri ulusal yıllık düzeye oranlandı.
+| Seri | Para birimi |
+| --- | --- |
+| OECD (`reer_oecd.csv`) | TRY, IDR, INR 1970’ten. BIS ile 12 aylık değişim korelasyonu 0,99, 1,00 ve 0,86 |
+| IMF | ILS, ZAR 1979 başından. BRL, CLP, COP, MXN, UYU Aralık 1979’dan. HUF, PLN Ekim 1990’dan. RUB Kasım 1993’ten |
+| TÜFE bazlı reel kur, 1986–1990 SDR ağırlıklarıyla | IMF serisinden öncesi: UYU, ZAR 1957’den, CLP 1963’ten, MXN 1969’dan, COP, ILS 1970’ten, HUF 1985’ten, PLN 1989’dan. ARS 1968–1993 |
+
+- SDR ağırlıkları: USD 42, DEM 19, JPY 15, FRF 12, GBP 12. İlk 10 ortak yılda 12 aylık değişim korelasyonu ARS’de 0,80, HUF’ta 0,77, diğerlerinde 0,89–0,99’dur.
+- HUF 1985’te başlar. IMF nominal efektif kuruyla yapılan ikinci hesaptan 1985–1990’da %3–11, öncesinde %7–40 sapar.
+- MXN’de IMF ve OECD, çoklu kur döneminde %36’ya kadar ayrışır (Haziran 1985). IMF kullanılır.
+- UYU’nun eski TÜFE’si INE’dendir. ARS’de 1968–1981 için Mendoza’nın aylık seyri ulusal yıllık düzeye oranlandı.
 - ARS, CLP ve UYU’da 1960’lar ve 1970’lerin paralel kurları yansıtılmaz.
 - Polonya ve Rusya programlarından önceki geçmiş, trend hesabı için yetersizdir.
-
-Türkiye için TCMB’nin Yİ-ÜFE bazlı endeksi de gösterilir (`tr_reer_tcmb.csv`, Ocak 1994’ten). TCMB’nin TÜFE bazlı endeksi BIS ile uyumludur, 12 aylık değişimlerin korelasyonu 0,98’dir. İki çizgi arasındaki fark bu nedenle fiyat endeksinden kaynaklanır.
+- Türkiye için TCMB’nin Yİ-ÜFE bazlı endeksi de gösterilir (`tr_reer_tcmb.csv`, 1994’ten). TCMB’nin TÜFE bazlı endeksiyle BIS’in korelasyonu 0,98’dir.
 
 ## Rezervler ve dış borç
 
@@ -100,7 +132,7 @@ Türkiye için TCMB’nin Yİ-ÜFE bazlı endeksi de gösterilir (`tr_reer_tcmb.
 - WDI arşivi ile QEDS farklı tanımlar kullandığı için birleştirilmedi. UYU’da iki kaynağın oranı 2,8 ile 19,7 arasında değişir.
 - İsrail için Dünya Bankası verisi 1998’de başlar. 1985–1997’de yalnızca BIS ölçüsü vardır.
 - Aylık ithalatı bulunmayan yıllarda karşılama süresi DTÖ yıllık ithalatıyla hesaplandı.
-- TCMB net rezervi bilanço günündeki USD/TRY ile dolara çevrildi.
+- TCMB net rezervi bilanço günündeki TCMB alış kuruyla çevrildi (`tr_usd_buy.csv`).
 - IMF’nin henüz yayımlamadığı aylarda Türkiye rezervi TCMB’nin ayın son haftalık döviz rezervidir. Ay sonunun cumaya geldiği Ekim 2026’da iki kaynak aynıdır (56,1 milyar USD).
 - Türkiye dışında net veya swap hariç rezerv bulunmaz. Oranlar brüt rezerve dayanır.
 
@@ -115,7 +147,13 @@ IMF IMTS, aylık. İhracat FOB, ithalat CIF. Aylık verisi olmayan yıllarda DT�
 
 ## Ödemeler dengesi ve büyüme
 
-Çeyreklik veriler IMF BOP ve QNEA’dan, yıllık veriler WDI’dan alındı. Kalemlerin toplamı cari dengenin ters işaretlisine eşittir.
+Çeyreklik veriler IMF BOP ve QNEA’dan, yıllık veriler WDI’dan alındı. Finansman kalemlerinin toplamı cari dengenin ters işaretlisine eşittir.
+
+- Dört çeyreğinin tümü yayımlanmamış kalem boştur, sıfır sayılmaz. Yayımlanan kısmı “ayrıştırılmamış finansman”dadır.
+- Finansal türevler TRY’de 1998, MXN’de 1994, INR ve ZAR’da 1997, IDR’de 2010’da başlar. WDI ayırmadığı için yıllık veride diğer yatırımdadır.
+- Rezerv kullanımı IMF’nin rezerv varlıkları kalemidir.
+- Cari denge hareketlerinin %0,1’inden küçük kimlik farkları ayrıca gösterilmez. En büyüğü 12,4 milyon USD’dir (INR 2009 Q3).
+- TRY’de 1984–1985 portföy verisi yoktur. Polonya’nın 1985–1989 oranında arşiv GSYH’si kullanıldı.
 
 **Çeyreklik GSYH tahmini.** Nominal GSYH’nin yayımlanmadığı dönemlerde yıllık USD GSYH, çeyreklik TÜFE/kur oranına göre dağıtıldı. Tahminin bittiği ilk dört çeyreklik dönem:
 
@@ -130,14 +168,28 @@ IMF IMTS, aylık. İhracat FOB, ithalat CIF. Aylık verisi olmayan yıllarda DT�
 
 Verinin yayımlandığı yıllarda tahminin medyan sapması 12 para biriminde %0,3–0,8, INR ve ZAR’da yaklaşık %4’tür. IDR’de geçişteki düzey farkı %9’dur.
 
-**Büyümeye katkılar.** UYU’da 2016, ARS’de 1993 yılına kadar hanehalkı ve kamu tüketimi ayrılamaz, toplam tüketim gösterilir. Polonya’nın 1990 öncesi GSYH’si WDI arşivindendir.
+**Büyümeye katkılar.** Önceki yılın cari fiyatlı GSYH payı × reel büyüme. Sabit fiyatlı düzeyler farklı baz yıllarına zincirlendiği için toplanamaz.
+
+- Yatırım, sabit sermaye yatırımıdır. Toplam sermaye oluşumuyla farkı yaklaşık stok değişimi ve değerli eşyadır.
+- Bu ayrım, toplam/sabit yatırım oranının sabit ve cari fiyatlı değerleri uyumluysa yapılır (oranları 0,5–2 arasında, yıllık değişimi en çok %25). IDR uymaz, TRY’de veri yoktur.
+- MXN 1965 INEGI’dendir (`mx_inegi_1965.csv`, Estadísticas históricas de México 2009, bölüm 7).
+- UYU’da 2016, ARS’de 1993 yılına kadar yalnızca toplam tüketim vardır.
+
+Kalan fark 752 gözlemin 47’sinde 3 puanı aşar. Sınıflar nedeni kanıtlamaz.
+
+| Durum | Gözlem | En büyükleri |
+| --- | --- | --- |
+| Stok ayrılamıyor | 15 | RUB 2000, CLP 1974–1975, TRY 2020–2022 |
+| Cari fiyatlı harcamalar GSYH’den en az %2 sapıyor | 23 | ZAR 1983, INR 1965, INR 2007 |
+| Enflasyon %50’nin üzerinde | 4 | UYU 1983, BRL 1990 |
+| Diğer | 5 | INR 2021, CLP 1966 |
 
 ## Kamu maliyesi, kredi ve yabancı yatırımcılar
 
 - Faiz dışı denge ve faiz gideri IMF Fiscal Monitor’dan, önceki yıllar WDI merkezi yönetim verisinden alındı. Kaynak geçişinde kapsam değişebilir. Tahmin yılları kullanılmadı.
 - BRL 1994–2000 verileri konsolide kamu kesimine aittir (Giambiagi, 2002, IPEA, Tablo 1).
 - Kamu borcu için sırasıyla IMF Fiscal Monitor, Historical Public Debt ve WDI kullanıldı.
-- Özel kredi BIS verisidir ve TÜFE ile reelleştirildi. UYU’da WDI’ın kredi/GSYH oranı kullanılır.
+- Özel kredi BIS verisidir ve enflasyon grafiğindeki 12 aylık TÜFE değişimiyle reelleştirildi. UYU’da WDI’ın kredi/GSYH oranı kullanılır.
 - Sınır ötesi banka alacakları BIS yerleşik bankacılık istatistiklerindendir, 1977’den.
 - Yabancı payı IMF yatırımcı tabanı veri setinin 11 Aralık 2026 sürümündendir. 2004 Q1 – 2026 Q2 dönemini kapsar, İsrail yoktur.
 

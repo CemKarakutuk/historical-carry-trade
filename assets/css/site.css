@@ -15,7 +15,7 @@ input[type=date], input[type=number] { font: inherit; font-size: .92rem; padding
 .adv summary { cursor: pointer; font-size: .85rem; color: var(--accent); padding: 8px 4px; list-style: none; }
 .adv summary::-webkit-details-marker { display: none; }
 .adv summary::before { content: "⚙ "; }
-.adv-body { display: flex; flex-direction: column; gap: 8px; padding: 8px 0 2px; max-width: 34em; }
+.adv-body { display: flex; flex-direction: column; gap: 8px; padding: 8px 0 2px; max-width: 34em; } .adv-body .seg { align-self: flex-start; }
 .chk { font-size: .85rem; color: var(--ink-2); display: flex; gap: 6px; align-items: flex-start; }
 .ctl-inline { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -125,7 +125,7 @@ html { overflow-anchor: none; }   /* çubuk daralırken Chrome ve Opera kaydırm
 .controls.stuck #target, .controls.stuck #fund { max-width: 9.5em; } .controls.stuck .days { width: 4.6em; } .controls.stuck .range-row { flex-wrap: nowrap; }
 /* Günlük siteye bağlantı kutusu: başlıkta alt başlığın yanında */
 .head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: 6px; }
-.head-row .subtitle { margin: 0; }
+.head-row .subtitle { margin: 0; font-size: .95rem; line-height: 1.45; text-wrap: pretty; } .head-row h1 { font-size: clamp(1.4rem, 2.1vw, 1.75rem); text-wrap: balance; }
 @media (min-width: 900px) { .head-row { flex-wrap: nowrap; padding-right: 98px; } .masthead .head-txt h1 { padding-right: 0; } }   /* sağda dil düğmesinin yeri */
 .cta { display: inline-grid; grid-template-columns: auto auto; column-gap: 14px; align-items: center;
   padding: 8px 14px; max-width: 100%; border: 1px solid var(--accent); border-radius: 8px; background: #f4f8fc; color: var(--accent-dark, var(--accent)); text-decoration: none; }
@@ -166,3 +166,4 @@ html { overflow-anchor: none; }   /* çubuk daralırken Chrome ve Opera kaydırm
 #rollTable { font-size: .84rem; } #rollTable th { white-space: normal; vertical-align: bottom; } #rollTable th, #rollTable td { padding-left: 6px; padding-right: 6px; }
 @media (max-width: 1180px) { .controls.stuck #prog { max-width: 11em; } .controls.stuck #target, .controls.stuck #fund { max-width: 6.6em; } .controls.stuck .controls-inner { gap: 6px; } }
 @media (max-width: 760px) { .mx { white-space: normal; } }
+.st-sc { margin: 0 0 8px; max-width: 100%; width: fit-content; align-self: flex-start; justify-self: start; } .st-sc button:disabled { opacity: .4; cursor: default; }

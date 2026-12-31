@@ -371,13 +371,23 @@
    ],
    "events": [
     {
-     "d": "2002-06",
+     "d": "2001-06",
      "type": "band",
-     "tr": "Kur bandı %3’ten %6’ya, paritenin değişim hızı iki katına çıkarıldı",
-     "en": "Band widened from 3% to 6%, crawl doubled",
+     "tr": "Kur bandının genişliği %3’ten %6’ya, yıllık değer kaybı hızı %15’e çıkarıldı",
+     "en": "Band width raised from 3% to 6%, annual rate of crawl doubled to 15%",
      "src": {
-      "label": "IMF, Uruguay LOI 2002",
-      "url": "https://www.imf.org/external/np/loi/2002/ury/03/index.htm"
+      "label": "IMF, Uruguay LOI (03.2002)",
+      "url": "https://www.imf.org/external/np/loi/2002/ury/01/index.htm"
+     }
+    },
+    {
+     "d": "2002-01",
+     "type": "band",
+     "tr": "Kur bandının toplam genişliği %12’ye, yıllık değer kaybı hızı %33’e çıkarıldı",
+     "en": "Total band width raised to 12%, annual rate of crawl doubled to 33%",
+     "src": {
+      "label": "IMF, Uruguay LOI (03.2002)",
+      "url": "https://www.imf.org/external/np/loi/2002/ury/01/index.htm"
      }
     },
     {

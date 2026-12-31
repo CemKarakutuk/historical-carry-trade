@@ -47,7 +47,9 @@
     ? +s.slice(8, 10) + " " + MONTHS_EN[+s.slice(5, 7) - 1] + " " + s.slice(0, 4)
     : s.slice(8, 10) + "." + s.slice(5, 7) + "." + s.slice(0, 4);
   const fmonth = (s) => (isEN() ? MONTHS_EN : MONTHS_TR)[+s.slice(5, 7) - 1] + " " + s.slice(0, 4);
-  const annualize = (r, n) => (r == null || n <= 0) ? null : 1 + r <= 0 ? -1 : Math.pow(1 + r, 365 / n) - 1;
+  /* Zarar borcu aşarsa (R < −%100) yıllık getiri tanımsızdır: negatif sayının kesirli kuvveti alınamaz */
+  const annualize = (r, n, N = 365) => (r == null || n <= 0 || 1 + r < 0) ? null : Math.pow(1 + r, N / n) - 1;
+  const x100 = (v) => (v == null ? null : v * 100);
   const median = (v) => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
   const mean = (v) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
 
@@ -101,7 +103,10 @@
   const PROG_COL = { "TRY-2023": "#e30a17", "CLP-1978": "#bcbd22" };
   const progCol = (p, q) => PROG_COL[p.id] || PCOL[q % PCOL.length];
 
-  const S = { cache: {}, range: null, tab: "getiri", syncing: false, shOff: new Set() };
+  /* Faiz verisi: day = günlük (TRY: TCMB gecelik borçlanma, BRL: Selic, ARS: bankalararası faiz, öbürleri aylık);
+     mon = aylık seri, ay boyunca sabit; tlref = TRY'de TLREF (2019'dan), gerisi day.
+     Seçim yalnız Getiri ve Risk'tedir, öbür sekmeler day kullanır. Her seçimin önbelleği ayrıdır. */
+  const S = { _c: { day: {}, mon: {}, tlref: {} }, tryRate: "day", get cache() { return this._c[tryMode()]; }, range: null, tab: "getiri", syncing: false, shOff: new Set() };
   /* CDI şimdilik kapalı. Kod duruyor; açmak için true yapın:
      sekme, Programlar ayrıntısındaki CDI, Karşılaştırma'daki CDI göstergesi ve "aynı program ayı" tablosundaki CDI sütunu geri gelir. */
   const CDI_ON = false;
@@ -119,7 +124,7 @@
     bps: parseInt($("margin").value, 10) || 0,
     freq: segVal("freqSeg"), ann: segVal("annSeg") === "ann", conv: segVal("convSeg"), proxy: $("useProxy").checked,
     win: parseInt(segVal("winSeg"), 10) || 91,
-  }, S.tab === "makro" ? { f: "USD", bps: 0, freq: "m", proxy: true } : S.tab === "olay" ? { n: 365, bps: 0, freq: "d", conv: "mix", proxy: true, win: 91 } : S.tab === "programlar" ? { bps: 0, freq: "d", conv: "mix", proxy: true, win: 91 } : null);
+  }, S.tab === "makro" ? { f: "USD", ann: false, bps: 0, freq: "m", proxy: true } : S.tab === "olay" ? { n: 365, ann: false, bps: 0, freq: "d", conv: "mix", proxy: true, win: 91 } : S.tab === "programlar" ? { ann: false, bps: 0, freq: "d", conv: "mix", proxy: true, win: 91 } : null);
   const chosen = () => S.tab === "olay" || S.tab === "programlar" ? TARGETS.slice() : TARGETS.filter((c) => { const x = $("ck_" + c); return x && x.checked; });
   /* Risk grafiklerinde çizilecekler: hedef her zaman başta, sonra seçili olanlar */
   const riskCurs = (k) => [k.c, ...chosen().filter((c) => c !== k.c)];
@@ -141,7 +146,37 @@
     for (let k = 0; k < R.n; k++) for (let d = S.mStart[k]; d < S.mStart[k + 1]; d++) S.mOf[d] = k;
   }
   /* k ayının faizi (yıllık %) ve alternatif seriden gelip gelmediği */
+  const tryMode = () => (S.tab === "getiri" || S.tab === "risk" ? S.tryRate : "day");
+  /* TRY'nin d günündeki faizi (yıllık %); günlük veri yoksa null */
+  const tryDay = (d) => { const D = S.TRYD, q = tryMode(); if (!D || q === "mon") return null; const t = q === "tlref" ? D.tlref[d] : NaN; return !isNaN(t) ? t : isNaN(D.on[d]) ? null : D.on[d]; };
+  function loadTryDaily(J) {
+    const f = (rows) => { const a = new Float64Array(S.ND).fill(NaN); let j = -1; for (let d = dnum(rows[0][0]); d < S.ND; d++) { while (j + 1 < rows.length && dnum(rows[j + 1][0]) <= d) j++; a[d] = rows[j][1]; } return a; };
+    S.TRYD = { on: f(J.on), tlref: f(J.tlref) };
+    // TLREF'in aylık ortalaması (grafik, faiz farkı ve CVR için)
+    S.TRYD.tlM = S.mIso.map((_, k) => { let s = 0, n = 0; for (let d = S.mStart[k]; d < S.mStart[k + 1] && d < S.ND; d++) { const v = S.TRYD.tlref[d]; if (isNaN(v)) return null; s += v; n++; } return n ? s / n : null; });
+  }
+  /* daily_rates.json → gecelik Selic. lg: faiz yayımlandığı iş gününe yazılır, iş günü olmayan günlerde sıfırdır; an: yıllık efektif oran (252 iş günü) */
+  function loadDaily(J) {
+    const lg = new Float64Array(S.ND).fill(NaN), an = new Float64Array(S.ND).fill(NaN), Q = J.selic;
+    for (let q = 0; q < Q.length; q++) {
+      const a = dnum(Q[q][0]), b = q + 1 < Q.length ? dnum(Q[q + 1][0]) : S.ND, l = Math.log1p(Q[q][1] / 100);
+      for (let d = a; d < b && d < S.ND; d++) { lg[d] = d === a ? l : 0; an[d] = Math.expm1(252 * l) * 100; }
+    }
+    S.SEL = { lg, an };
+    // Arjantin: bankalararası faiz (yıllık %, basit); px: işlem yapılmayan günlerde mevduat faizi
+    const r = new Float64Array(S.ND).fill(NaN), px = new Uint8Array(S.ND), A = J.ars;
+    for (let q = 0; q < A.length; q++) for (let d = dnum(A[q][0]), e = q + 1 < A.length ? dnum(A[q + 1][0]) : S.ND; d < e && d < S.ND; d++) { r[d] = A[q][1]; px[d] = A[q][2]; }
+    S.ARSD = { r, px };
+  }
+  /* d gününün faizi (yıllık %); günlük veri kullanılmıyorsa null. Selic yalnızca efektif esasta günlük işler */
+  function dayRate(c, d, k) {
+    if (c === "TRY") return tryDay(d);
+    if (c === "ARS") return !S.ARSD || tryMode() === "mon" || !(d < S.ND) || isNaN(S.ARSD.r[d]) || (S.ARSD.px[d] && !k.proxy) ? null : S.ARSD.r[d];
+    if (c !== "BRL" || !S.SEL || tryMode() === "mon" || !(d < S.ND) || isNaN(S.SEL.an[d])) return null;
+    return convFor(c, false, k.conv, S.mOf[d]) === "eff" ? S.SEL.an[d] : null;
+  }
   function rateM(c, k, proxy) {
+    if (c === "TRY" && S.TRYD && tryMode() === "tlref" && S.TRYD.tlM[k] != null) return [S.TRYD.tlM[k], false];
     const e = S.R.cur[c];
     const v = e.rate[k];
     if (v != null) return [v, false];
@@ -162,36 +197,60 @@
     const d = S.mIso[m].slice(0, 7);
     return (!e[0] || d >= e[0]) && (!e[1] || d <= e[1]);
   };
-  const convFor = (c, px, conv, m) => (conv === "mix" ? (effBySource(c, m, px) ? "eff" : "simple") : conv);
+  /* "forced": bileşik yıllık yayımlanan faiz kullanıcı seçimiyle basit yıllık sayılıyor. %100'ün üstünde geçersizdir, faiz yeniden bileşiklenir (NaN) */
+  const convFor = (c, px, conv, m) => (conv === "mix" ? (effBySource(c, m, px) ? "eff" : "simple") : conv === "simple" && effBySource(c, m, px) ? "forced" : conv);
+  const badConv = (r, conv) => conv === "forced" && r > 100;
   const isEff = (c, r, conv) => conv === "eff";
-  const dayLog = (c, r, conv) => (isEff(c, r, conv) ? Math.log1p(r / 100) / 365 : Math.log1p(r / 100 / basis(c)));
+  const dayLog = (c, r, conv) => (badConv(r, conv) ? NaN : isEff(c, r, conv) ? Math.log1p(r / 100) / 365 : Math.log1p(r / 100 / basis(c)));
   /* Sürekli bileşik ACT/365 (yüzde): CVR'nin pay kısmı */
-  const ccRate = (c, r, conv) => (isEff(c, r, conv) ? 100 * Math.log1p(r / 100) : 100 * 365 * Math.log1p(r / 100 / basis(c)));
+  const ccRate = (c, r, conv) => (badConv(r, conv) ? NaN : isEff(c, r, conv) ? 100 * Math.log1p(r / 100) : 100 * 365 * Math.log1p(r / 100 / basis(c)));
   /* Takvim günü birikim endeksi (log), boşluk sayacı ve alternatif faizli gün sayacı */
   function accr(c, bps, k) {
     const key = `a|${c}|${bps}|${k.conv}|${k.proxy}`;
     if (S.cache[key]) return S.cache[key];
-    const N = S.ND, Lg = new Float64Array(N + 1), G = new Int32Array(N + 1), PX = new Int32Array(N + 1);
-    let lastK = -2, step = 0, ok = false, px = false;
+    const N = S.ND, Lg = new Float64Array(N + 1), G = new Int32Array(N + 1), PX = new Int32Array(N + 1), BD = new Int32Array(N + 1);   // BD: geçersiz faiz günleri
+    let lastK = -2, step = 0, ok = false, px = false, bd = false;
+    const daily = c === "TRY" || c === "BRL" || c === "ARS";
     for (let d = 0; d < N; d++) {
       const m = S.mOf[d];
       if (m !== lastK) {
         lastK = m;
         const [r, p] = m < 0 ? [null, false] : rateM(c, m, k.proxy);
         ok = r != null && isFinite(r);
-        px = p;
-        if (ok) { const rr = r + bps / 100; step = dayLog(c, rr, convFor(c, p, k.conv, m)); if (!isFinite(step)) ok = false; }
+        px = p; bd = false;
+        if (ok) { const rr = r + bps / 100; step = dayLog(c, rr, convFor(c, p, k.conv, m)); if (!isFinite(step)) { ok = false; bd = true; } }
       }
-      Lg[d + 1] = Lg[d] + (ok ? step : 0);
-      G[d + 1] = G[d] + (ok ? 0 : 1);
-      PX[d + 1] = PX[d] + (ok && px ? 1 : 0);
+      let st = step, k1 = ok, p1 = px, b1 = bd;
+      const v = daily && m >= 0 ? dayRate(c, d, k) : null;
+      if (v != null) { st = c === "BRL" ? S.SEL.lg[d] : dayLog(c, v + bps / 100, convFor(c, false, k.conv, m)); k1 = isFinite(st); p1 = c === "ARS" && S.ARSD.px[d] > 0; b1 = false; }
+      Lg[d + 1] = Lg[d] + (k1 ? st : 0);
+      G[d + 1] = G[d] + (k1 ? 0 : 1);
+      PX[d + 1] = PX[d] + (k1 && p1 ? 1 : 0);
+      BD[d + 1] = BD[d] + (b1 ? 1 : 0);
     }
-    return (S.cache[key] = { Lg, G, PX });
+    return (S.cache[key] = { Lg, G, PX, BD });
   }
   const USDACC = (bps, k) => accr("USD", bps, k);
   const growth = (A, a, b) => (b > S.ND || a < 0 || A.G[a] !== A.G[b] ? null : Math.exp(A.Lg[b] - A.Lg[a]));
 
+  /* Hedef para bakiyesinin fonlama birimi cinsinden değeri (borç = 1). Logaritmayla hesaplanır, ara çarpım taşmaz.
+     null: faiz eksik, NaN: geçersiz faiz esası (badConv) */
+  function gross(P, A, i, j) {
+    const a = P.d[i], b = P.d[j];
+    if (b > S.ND || a < 0) return null;
+    const g = A.G[b] - A.G[a], x = A.BD[b] - A.BD[a];
+    return g > x ? null : x ? NaN : Math.exp(A.Lg[b] - A.Lg[a] + Math.log(P.s[i] / P.s[j]));
+  }
+
   // ── Kur serileri ──────────────────────────────────────────────────────
+  /* Ay → iki kurun da gözlendiği son günün sırası (günlük dizide) */
+  function lastCommon(c, f) {
+    const key = `lc|${c}|${f}`;
+    if (S.cache[key]) return S.cache[key];
+    const o = [], a = S.FX[c], b = S.FX[f];
+    for (let q = 0; q < S.days.length; q++) if (a[q] > 0 && b[q] > 0) o[S.mOf[S.days[q]]] = q;
+    return (S.cache[key] = o);
+  }
   /* Hedef c, fonlama f: fonlama birimi başına c. Yalnızca iki kurun da gözlendiği günler. */
   function pair(c, f, freq) {
     const key = `p|${c}|${f}|${freq}`;
@@ -203,7 +262,8 @@
     } else { days = S.days; xc = S.FX[c]; xf = f === "USD" ? null : S.FX[f]; }
     const d = [], s = [], avg = [];
     for (let i = 0; i < days.length; i++) {
-      const a = xc[i], b = xf ? xf[i] : 1;
+      let a = xc[i], b = xf ? xf[i] : 1;
+      if (freq === "m" && xf && !avgSet.has(i)) { const q = lastCommon(c, f)[i]; if (q == null) continue; a = S.FX[c][q]; b = S.FX[f][q]; }   // iki bacak aynı günün kuru
       if (a == null || b == null || !(a > 0) || !(b > 0)) continue;
       d.push(days[i]); s.push(a / b); avg.push(avgSet ? avgSet.has(i) : false);
     }
@@ -214,23 +274,25 @@
   const lastAtOrBefore = (P, day) => firstAtOrAfter(P, day + 1) - 1;
 
   // ── İşlemler ───────────────────────────────────────────────────────
+  const closeSlack = (freq) => (freq === "m" ? 31 : 10);      // vade sonundan sonra kapanış kuru için en çok beklenen gün
   /* Her açılış gözlemi için n günlük işlem. Kapanış: açılış + n günden sonraki ilk gözlem.
      Kur verisinde boşluk yüzünden vade çok uzarsa (günlükte 10, ay sonunda 31 günden fazla) işlem atlanır. */
   function positions(k) {
     const key = `pos|${k.c}|${k.f}|${k.freq}|${k.bps}|${k.n}|${k.conv}|${k.proxy}`;
     if (S.cache[key]) return S.cache[key];
     const P = pair(k.c, k.f, k.freq), AC = accr(k.c, 0, k), AF = accr(k.f, k.bps, k), out = [];
-    const slack = k.freq === "m" ? 31 : 10;
+    const slack = closeSlack(k.freq), bad = out.bad = [], miss = out.miss = [];    // açılış günleri. bad: geçersiz sonuç, miss: vade sonunda kur ya da vade boyunca faiz yok
     let j = 1;
     for (let i = 0; i < P.n - 1; i++) {
       const t = P.d[i] + k.n;
       j = Math.max(j, i + 1);
       while (j < P.n && P.d[j] < t) j++;
       if (j >= P.n) break;
-      if (P.d[j] - t > slack) continue;
-      const gc = growth(AC, P.d[i], P.d[j]), gf = growth(AF, P.d[i], P.d[j]);
-      if (gc == null || gf == null) continue;
-      const r = P.s[i] / P.s[j] * gc - gf, nd = P.d[j] - P.d[i];
+      if (P.d[j] - t > slack) { miss.push(P.d[i]); continue; }
+      const gr = gross(P, AC, i, j), gc = growth(AC, P.d[i], P.d[j]), gf = growth(AF, P.d[i], P.d[j]);
+      if (gr == null || gf == null) { miss.push(P.d[i]); continue; }
+      if (isNaN(gr)) { bad.push(P.d[i]); continue; }
+      const r = gr - gf, nd = P.d[j] - P.d[i];
       const proxy = AC.PX[P.d[j]] - AC.PX[P.d[i]] > 0 || AF.PX[P.d[j]] - AF.PX[P.d[i]] > 0;
       out.push({ i, j, r, ann: annualize(r, nd), nd, fx: P.s[j] / P.s[i] - 1, gc, gf, proxy, avg: P.avg[i] || P.avg[j] });
     }
@@ -248,9 +310,9 @@
     const sg = Math.sqrt((ss * 365) / (P.d[j] - P.d[a])), nMin = Math.max(30, Math.min(k.n > 365 ? k.n / 4 : 91, (sg * N / 0.15) ** 2 / 365));
     for (let i = rows[rows.length - 1].i + 1; i < j; i++) {
       const nd = P.d[j] - P.d[i]; if (nd >= k.n) continue; if (nd < nMin) break;
-      const gc = growth(AC, P.d[i], P.d[j]), gf = growth(AF, P.d[i], P.d[j]); if (gc == null || gf == null) continue;
-      const v = P.s[i] / P.s[j] * gc - gf;
-      out.push({ i, j, r: v, sc: 1 + v <= 0 ? -1 : Math.pow(1 + v, N / nd) - 1, nd, fx: P.s[j] / P.s[i] - 1, gc, gf });
+      const gc = growth(AC, P.d[i], P.d[j]), gf = growth(AF, P.d[i], P.d[j]); const gr = gross(P, AC, i, j); if (gr == null || isNaN(gr) || gf == null) continue;
+      const v = gr - gf;
+      out.push({ i, j, r: v, sc: annualize(v, nd, N), nd, fx: P.s[j] / P.s[i] - 1, gc, gf });
     }
     return out;
   }
@@ -272,8 +334,8 @@
   const inRange = (rows, P, lo, hi) => rows.filter((p) => P.d[p.i] >= lo && P.d[p.i] <= hi);
   /* i'de açılan işlemin t'deki değeri */
   function mtm(P, AC, AF, i, t) {
-    const gc = growth(AC, P.d[i], P.d[t]), gf = growth(AF, P.d[i], P.d[t]);
-    return gc == null || gf == null ? null : P.s[i] / P.s[t] * gc - gf;
+    const gr = gross(P, AC, i, t), gf = growth(AF, P.d[i], P.d[t]);
+    return gr == null || isNaN(gr) || gf == null ? null : gr - gf;
   }
 
   // ── Volatilite ve CVR ─────────────────────────────────────────────────
@@ -306,7 +368,8 @@
       if (t + 1 < P.n && S.mOf[P.d[t + 1]] === m) continue;    // ayın son gözlemi değil
       const [rc, pc] = rateM(k.c, m, k.proxy), [rf, pf] = rateM(k.f, m, k.proxy);
       const v = V[t];
-      const carry = rc == null || rf == null ? null : ccRate(k.c, rc, convFor(k.c, pc, k.conv, m)) - ccRate(k.f, rf + k.bps / 100, convFor(k.f, pf, k.conv, m));
+      let carry = rc == null || rf == null ? null : ccRate(k.c, rc, convFor(k.c, pc, k.conv, m)) - ccRate(k.f, rf + k.bps / 100, convFor(k.f, pf, k.conv, m));
+      if (!isFinite(carry)) carry = null;
       const peg = !isNaN(v) && v < PEG;
       out.push({ t, m, day: P.d[t], carry, vol: isNaN(v) ? null : v, y: carry != null && !isNaN(v) && !peg ? carry / (v * 100) : null,
         rc, rf, proxy: pc || pf, peg });
@@ -456,6 +519,17 @@
   }
 
   // ── Aralık ────────────────────────────────────────────────────────────
+  /* İstatistiklerin dönemi, grafiğin gösterdiği aralıktan bağımsız (açılış tarihine göre):
+     prog program dönemi · prog12 öncesi ve sonrasıyla ±12 ay · all tüm tarih · view grafikteki aralık.
+     İki bölümün seçimi ayrıdır. Varsayılan: Getiri istatistikleri (stats) program seçiliyse prog, değilse all; Risk dağılımı (tailScope) all */
+  const STSC = [["prog", "Program dönemi", "Program period"], ["prog12", "Program ±12 ay", "Program ±12 months"], ["all", "Tüm tarih", "Full history"], ["view", "Grafikteki aralık", "Chart range"]];
+  function statWin(k, box) {
+    const p0 = progById(k.prog), p = p0 && p0.cur === k.c ? p0 : null;
+    const cur = S.stSc && S.stSc[box], sc = cur && (p || !cur.startsWith("prog")) ? cur : p && box === "stats" ? "prog" : "all", q = STSC.find((x) => x[0] === sc);
+    const [lo, hi] = sc === "prog" ? [dnum(p.start), pEnd(p)] : sc === "prog12" ? progRange(p) : sc === "all" ? fullRange(k) : range(k);
+    return { sc, p, lo, hi, txt: L(q[1], q[2]) + (sc === "prog" ? ` · ${pLabel(p)}` : "") };
+  }
+  const scopeSeg = (w) => `<div class="seg seg-sm st-sc" role="radiogroup" aria-label="${L("İstatistik dönemi", "Statistics period")}">` + STSC.map((q) => `<button type="button" role="radio" data-sc="${q[0]}" aria-checked="${q[0] === w.sc}"${!w.p && q[0].startsWith("prog") ? " disabled" : ""}>${L(q[1], q[2])}</button>`).join("") + "</div>";
   function progRange(p) { const a = dnum(p.start), b = pEnd(p); return [a - 365, Math.min(S.lastDay, b + 365)]; }
   /* Para biriminin faiz verisinin (açıksa alternatif seri dâhil) başladığı ve bittiği gün */
   function rateSpan(c, proxy) {
@@ -529,6 +603,25 @@
     if (k.freq === "d" && !pair(k.c, k.f, "d").n) parts.push(`<span class="warn">${L("Günlük kur yok. Aylık veriyi seçin.", "No daily quotes. Select monthly FX.")}</span>`);
     $("progNote").innerHTML = parts.join("<br>");
   }
+  /* p programında (yoksa tüm tarihte) f ile fonlama yapılabilir mi: kur ve iki faiz en az iki ay sonunda birlikte var */
+  function fundOk(c, f, p) {
+    const key = `fo|${c}|${f}|${p ? p.id : ""}`;
+    if (S.cache[key] != null) return S.cache[key];
+    const P = pair(c, f, "m"), a = p ? dnum(p.start) : 0, b = p ? pEnd(p) : S.lastDay;
+    let n = 0;
+    for (let i = 0; i < P.n && P.d[i] <= b; i++) { const m = S.mOf[P.d[i]]; if (P.d[i] >= a && m >= 0 && rateM(c, m, true)[0] != null && rateM(f, m, true)[0] != null) n++; }
+    return (S.cache[key] = n >= 2);
+  }
+  /* Verisi olmayan program–fonlama birleşimleri seçilemez */
+  function syncFund() {
+    if (S.tab === "makro") return;
+    const own = progById($("prog").value), p = S.tab === "olay" ? ewProg(cfg()) : own && own.cur === $("target").value ? own : null, c = p ? p.cur : $("target").value;
+    if (!fundOk(c, $("fund").value, p)) $("fund").value = "USD";
+    const f = $("fund").value, tag = L(" (veri yok)", " (no data)");
+    const mark = (o, ok) => { o.disabled = !ok; const t = o.textContent.replace(/ \((veri yok|no data)\)$/, ""); o.textContent = ok ? t : t + tag; };
+    for (const o of $("fund").options) mark(o, fundOk(c, o.value, p));
+    for (const o of $("prog").options) if (o.value) { const q = progById(o.value); mark(o, fundOk(q.cur, f, q)); }
+  }
   function coverage(p, k) {
     const a = dnum(p.start), b = pEnd(p), m0 = S.mOf[a], m1 = S.mOf[Math.min(b, S.ND - 1)];
     let n = 0, r = 0, px = 0;
@@ -549,7 +642,7 @@
   function resetMain() { const p = progById($("prog").value); S.range = p ? progRange(p) : null; renderAll(); }
   const mainConfig = () => Object.assign(plotConfig(), { doubleClick: false,
     modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d", "zoomIn2d", "zoomOut2d", "resetScale2d"],
-    modeBarButtonsToAdd: [{ name: L("Program dönemi", "Program window"), icon: Plotly.Icons.home, click: resetMain },
+    modeBarButtonsToAdd: [{ name: L("Program ±12 ay", "Program ±12 months"), icon: Plotly.Icons.home, click: resetMain },
       { name: L("Tüm dönem", "Full period"), icon: Plotly.Icons.autoscale, click: () => { S.range = null; renderAll(); } }] });
   /* Aynı birikimi veren sabit oran (yıllık %, basit, esas B) */
   const avgRate = (g, nd, B) => (g == null || nd <= 0 ? null : (Math.pow(g, 1 / nd) - 1) * B * 100);
@@ -570,7 +663,7 @@
     const gap = k.freq === "m" ? 62 : 20;
     rows.forEach((p, q) => {
       if (q && P.d[p.i] - P.d[rows[q - 1].i] > gap) { x.push(P.iso[p.i]); y.push(null); cd.push(null); px.push(false); idx.push(-1); }
-      x.push(P.iso[p.i]); y.push((k.ann ? p.ann : p.r) * 100); idx.push(q); px.push(p.proxy);
+      x.push(P.iso[p.i]); y.push(x100(k.ann ? p.ann : p.r)); idx.push(q); px.push(p.proxy);
       const ac = avgRate(p.gc, p.nd, basis(k.c)), af = avgRate(p.gf, p.nd, basis(k.f));
       cd.push([pct(p.r, 2), pct(p.ann, 2), fdate(P.iso[p.j]), nf(p.nd), rateTxt(ac), rateTxt(af), pct(p.fx, 2), pct(p.gc - 1, 2),
         (p.avg ? L(" · aylık ortalama kur", " · monthly-average FX") : "") + (p.proxy ? L(" · alternatif faiz", " · proxy rate") : "")]);
@@ -603,7 +696,7 @@
       const joined = P.d[OP[0].i] - P.d[lastR.i] <= gap;                             // düz çizginin son noktasından başlar
       S.mainOpenCurve = traces.length; S.mainOpenOff = joined ? 1 : 0;
       traces.push({ type: "scatter", mode: "lines", name: "open", line: { color: css("--accent"), width: 2, dash: "dash" }, connectgaps: false,
-        x: [...(joined ? [P.iso[lastR.i]] : []), ...OP.map((p) => P.iso[p.i])], y: [...(joined ? [(k.ann ? lastR.ann : lastR.r) * 100] : []), ...OP.map((p) => p.sc * 100)],
+        x: [...(joined ? [P.iso[lastR.i]] : []), ...OP.map((p) => P.iso[p.i])], y: [...(joined ? [x100(k.ann ? lastR.ann : lastR.r)] : []), ...OP.map((p) => x100(p.sc))],
         text: [...(joined ? [""] : []), ...OP.map((p) => `<b>${yearly ? L("Yıllıklandırılmış", "Annualised") : L(`${nf(k.n)} güne ölçeklenmiş`, `Scaled to ${nf(k.n)} days`)}: ${pct(p.sc, 2)}</b><br>${fdate(P.iso[p.j])} ${L("itibarıyla", "to date")}: ${pct(p.r, 2)} (${nf(p.nd)} ${L("gün", "days")})<br>` +
           `${L(`${k.c} getirisi`, `${k.c} return`)}: ${pct(p.gc - 1, 2)} · ${k.f}/${k.c}: ${pct(p.fx, 2)}`)],
         hoverinfo: joined ? ["skip", ...OP.map(() => "text")] : "text" });
@@ -612,7 +705,7 @@
     const lastOpen = P.d[OP.length ? OP[OP.length - 1].i : lastR.i], dataEnd = P.d[P.n - 1];
     if (!S.range) { lo = Math.max(lo, P.d[rows[0].i]); hi = Math.max(lastOpen, Math.min(hi, dataEnd)); }
     if (lastOpen - lo > 30) hi = Math.min(hi, lastOpen);     // eksen son çizilen açılışta biter
-    const vis = rows.filter((p) => { const d = P.d[p.i]; return d >= lo && d <= hi; }).map((p) => (k.ann ? p.ann : p.r) * 100).concat(OP.filter((p) => P.d[p.i] >= lo && P.d[p.i] <= hi).map((p) => p.sc * 100)).filter((v) => isFinite(v));
+    const vis = rows.filter((p) => { const d = P.d[p.i]; return d >= lo && d <= hi; }).map((p) => x100(k.ann ? p.ann : p.r)).concat(OP.filter((p) => P.d[p.i] >= lo && P.d[p.i] <= hi).map((p) => x100(p.sc))).filter((v) => v != null && isFinite(v));
     let mn = Math.min(...vis), mx = Math.max(...vis);
     if (!vis.length) { mn = -1; mx = 1; }
     const pad = Math.max((mx - mn) * 0.08, 0.05);
@@ -643,10 +736,11 @@
     }
 
     const fx = fxKind(k.c, k.f, k.freq, lo, hi).t;
+    const rTxt = k.c === "ARS" && S.tryRate !== "mon" ? ["BCRA bankalararası faizi, Nisan 1991’den günlük", "BCRA interbank rate, daily from April 1991"] : k.c === "BRL" && S.tryRate !== "mon" && k.conv !== "simple" ? ["Selic, günlük", "Selic, daily"] : k.c !== "TRY" || S.tryRate === "mon" ? ["Aylık faiz", "Monthly rates"] : S.tryRate === "tlref" ? ["TLREF, 2019 öncesi TCMB gecelik faizi", "TLREF, CBRT overnight rate before 2019"] : ["TCMB gecelik borçlanma faizi, günlük", "CBRT overnight borrowing rate, daily"];
     $("mainCaption").textContent = L(
-      `${k.f} bazında getiri · Aylık faiz · ${fx}${OP.length ? ` · Kesikli çizgi: vadesi dolmamış işlemler, ${yearly ? "yıllıklandırılmış" : `${nf(k.n)} güne ölçeklenmiş`}` : ""}`,
-      `Returns in ${k.f} · Monthly rates · ${fx}${OP.length ? ` · Dashed line: open trades, ${yearly ? "annualised" : `scaled to ${nf(k.n)} days`}` : ""}`);
-    renderStats(k, rows, P, lo, hi);
+      `${k.f} bazında getiri · ${rTxt[0]} · ${fx}${OP.length ? ` · Kesikli çizgi: vadesi dolmamış işlemler, ${yearly ? "yıllıklandırılmış" : `${nf(k.n)} güne ölçeklenmiş`}` : ""}`,
+      `Returns in ${k.f} · ${rTxt[1]} · ${fx}${OP.length ? ` · Dashed line: open trades, ${yearly ? "annualised" : `scaled to ${nf(k.n)} days`}` : ""}`);
+    renderStats(k, rows, P);
   }
   // Tek tık hesaplamayı o günden başlatır; çift tık program dönemine döner
   let clickTimer = null, ignoreUntil = 0;
@@ -665,18 +759,27 @@
       $("hesap").scrollIntoView({ behavior: "smooth", block: "start" });
     }, 330);
   }
+  /* Yıllık getirisi tanımsız işlem (null) sıralamada en kötü sonuçtur: oran ve medyanda sayılır, ortalamaya giremez */
   function describe(vals) {
-    const v = vals.filter((x) => x != null && isFinite(x));
-    if (!v.length) return null;
-    const s = [...v].sort((a, b) => a - b), m = s.length >> 1;
-    return { n: v.length, pos: v.filter((x) => x > 0).length / v.length, med: s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2,
-      mean: v.reduce((a, b) => a + b, 0) / v.length, min: s[0], max: s[s.length - 1] };
+    const n = vals.length, v = vals.filter((x) => x != null);
+    if (!n) return null;
+    const s = vals.map((x) => (x == null ? -Infinity : x)).sort((a, b) => a - b), m = s.length >> 1;
+    return { n, und: n - v.length, pos: v.filter((x) => x > 0).length / n, med: s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2, mean: mean(v), min: s[0], max: s[n - 1] };
   }
-  /* İstatistikler: üç ana gösterge, görünen aralık ve iki özet satırı */
-  function renderStats(k, rows, P, lo, hi) {
-    const inR = inRange(rows, P, lo, hi);
-    if (!inR.length) { $("stats").innerHTML = ""; return; }
-    const main = describe(inR.map((p) => (k.ann ? p.ann : p.r)));
+  /* İstatistikler: dönem seçimi, üç ana gösterge ve özet satırları */
+  /* Mevduatın dondurulduğu, resmî kurun ise değişmediği günlerde kapanan işlemler: getiri nakde çevrilemezdi.
+     Arjantin: 3 Aralık 2001'de çekim kısıtı, 9 Ocak 2002 sabit parite kurunun son gözlemi */
+  const FROZEN = { ARS: ["2001-12-03", "2002-01-09"] };
+  const badIn = (rows, w) => (rows.bad || []).filter((d) => d >= w.lo && d <= w.hi).length;
+  function renderStats(k, rows, P) {
+    const w = statWin(k, "stats"), inR = inRange(rows, P, w.lo, w.hi);
+    if (!inR.length) { $("stats").innerHTML = scopeSeg(w) + `<div class="scope"><b>${w.txt}</b> · ${L("tamamlanmış işlem yok", "no completed trades")}</div>`; return; }
+    const main = describe(inR.map((p) => (k.ann ? p.ann : p.r))), nBad = badIn(rows, w), nUnd = k.ann ? main.und : 0;
+    // hesaplanamayanlar: yalnız ilk ve son hesaplanan açılış arasındakiler (verinin hiç başlamadığı yıllar sayılmaz)
+    const m0 = P.d[rows[0].i], m1 = P.d[rows[rows.length - 1].i], nMiss = (rows.miss || []).filter((d) => d >= w.lo && d <= w.hi && d > m0 && d < m1).length;
+    const fz = FROZEN[k.c], fr = fz ? inR.filter((p) => P.iso[p.j] >= fz[0] && P.iso[p.j] <= fz[1]) : [], rest = fr.length ? describe(inR.filter((p) => !fr.includes(p)).map((p) => (k.ann ? p.ann : p.r))) : null;
+    const excl = (rest ? `<div class="row"><span>${L(`Mevduat kısıtlamasında kapanan ${nf(fr.length)} işlem hariç`, `Excluding ${nf(fr.length)} trades closed during the deposit freeze`)}: ${L("kârlı", "profitable")} <b>${pct(rest.pos)}</b>, ${L("ortalama", "mean")} <b>${pct(rest.mean)}</b></span></div>` : "") + (nMiss ? `<div class="row"><span>${L(`Veri eksikliği nedeniyle hesaplanamayan işlem: ${nf(nMiss)}`, `Trades not calculated (missing data): ${nf(nMiss)}`)}</span></div>` : "") + (nBad ? `<div class="row"><span>${L(`Faiz türü geçersiz olduğu için hariç tutulan işlem: ${nf(nBad)}`, `Trades excluded (invalid rate convention): ${nf(nBad)}`)}</span></div>` : "") +
+      (nUnd ? `<div class="row"><span>${L(`Yıllık getirisi tanımsız işlem: ${nf(nUnd)}`, `Trades with undefined annualised return: ${nf(nUnd)}`)}</span></div>` : "");
     const unit = k.ann ? L("yıllıklandırılmış getiri", "annualised return") : L(`${nf(k.n)} günlük getiri`, `${nf(k.n)}-day return`);
     const sign = (x) => (x < 0 ? " neg" : x > 0 ? " pos" : "");
     const kpis = !main ? "" : `<div class="kpis">` +
@@ -688,21 +791,12 @@
       `<div class="row"><span class="k">${label}</span><span>${L("Pozitif", "Positive")}: <b>${share(st.pos)}</b></span>` +
       `<span>${L("Medyan", "Median")}: <b>${pct(st.med)}</b></span><span>${L("Ortalama", "Mean")}: <b>${pct(st.mean)}</b></span>` +
       `<span>${L("En düşük", "Min")}: <b>${pct(st.min)}</b></span><span>${L("En yüksek", "Max")}: <b>${pct(st.max)}</b></span></div>`;
-    // kapsam: istatistikler programa mı, görünen aralığa (tüm tarihe) mı ait — grafiğin hemen altında açıkça
-    const p = progById(k.prog), whole = !S.range;
-    const pa = p ? dnum(p.start) : null, pb = p ? pEnd(p) : null, onProg = p && Math.abs(lo - pa) <= 45 && Math.abs(hi - pb) <= 45;
-    const scopeTxt = onProg ? L("Seçili program", "Selected program") : whole ? L("Tüm dönem", "Full period") : L("Seçili dönem", "Selected period");
-    const pR = p && p.cur === k.c ? describe(inRange(rows, P, pa, pb).map((q) => (k.ann ? q.ann : q.r))) : null;
-    const scope = `<div class="scope"><span><b>${scopeTxt}</b> · ${fdate(P.iso[inR[0].i])} – ${fdate(P.iso[inR[inR.length - 1].i])} · ${nf(inR.length)} ${L("işlem", "trades")}</span>` +
-      (p && !onProg ? ` <button type="button" class="mini" id="scopeProg">${L("Yalnızca seçili program", "Selected program only")}</button>` : "") + `</div>`;
+    const scope = scopeSeg(w) + `<div class="scope"><span><b>${w.txt}</b> · ${fdate(P.iso[inR[0].i])} – ${fdate(P.iso[inR[inR.length - 1].i])} · ${nf(inR.length)} ${L("işlem", "trades")}</span></div>` + excl;
     $("stats").innerHTML = scope + kpis +
-      (pR && !onProg ? row(esc(pLabel(p)), pR) : "") +
       `<div class="row"><span>${L("Ortalama kur değişimi", "Mean FX change")}: <b>${pct(mean(inR.map((p) => p.fx)))}</b></span></div>` +
       `<details class="rolls"><summary>${L("Getiri istatistikleri", "Return statistics")}</summary>` +
       row(L("Dönem getirisi", "Holding period return"), describe(inR.map((p) => p.r))) +
       row(L("Yıllıklandırılmış", "Annualised"), describe(inR.map((p) => p.ann))) + "</details>";
-    const sp = $("scopeProg");
-    if (sp) sp.addEventListener("click", () => { const pp = progById($("prog").value); if (pp) { S.range = progRange(pp); renderAll(); } });
   }
   /* 12 aylık TÜFE enflasyonu (macro.json → inf; 1 IMF, 2 IMF IFS) */
   const infAt = (c, m) => { const a = S.MAC && S.MAC.inf && S.MAC.inf[c]; const v = a ? a[mIdx(m)] : null; return v == null ? null : v; };
@@ -777,14 +871,19 @@
     const amt = Math.max(1, parseFloat($("cAmount").value) || 1);
     const n = Math.max(1, Math.min(7300, Math.round(parseFloat($("cDays").value) || 365)));
     $("cStart").min = P.iso[0]; $("cStart").max = P.iso[P.n - 2];
-    let d = $("cStart").value ? dnum($("cStart").value) : range(k)[0];   // boşsa görünen aralığın başı
-    d = Math.max(P.d[0], Math.min(P.d[P.n - 2], d));
-    const i = firstAtOrAfter(P, d);
+    // seçilen gün verinin dışındaysa başka bir tarihe kaydırılmaz
+    const stop = (t) => { $("cards").innerHTML = ""; $("rollTable").innerHTML = ""; $("calcNote").textContent = t; };
+    const slack = closeSlack(k.freq), set = $("cStart").value, d = set ? dnum(set) : Math.max(P.d[0], range(k)[0]), i = firstAtOrAfter(P, d);   // boşsa görünen aralığın başı
+    if (i > P.n - 2 || (set && P.d[i] - d > slack)) return stop(L(`Seçilen tarihte ${k.c}/${code} kur verisi yok. Veri aralığı: ${fdate(P.iso[0])} – ${fdate(P.iso[P.n - 1])}.`, `No ${k.c}/${code} FX data on the selected date. Data range: ${fdate(P.iso[0])} – ${fdate(P.iso[P.n - 1])}.`));
     $("cStart").value = P.iso[i];
+    // kapanış kuralı grafikle aynı (positions)
     let j = firstAtOrAfter(P, P.d[i] + n);
     const open = j >= P.n;
     if (open) j = P.n - 1;
-    const AC = accr(k.c, 0, k), AF = accr(k.f, k.bps, k), nd = P.d[j] - P.d[i];
+    if (open && S.lastDay - P.d[j] > 100) return stop(L(`${k.c}/${code} kur verisi vade dolmadan bitiyor (${fdate(P.iso[j])}).`, `${k.c}/${code} FX data end before maturity (${fdate(P.iso[j])}).`));
+    if (!open && P.d[j] - P.d[i] - n > slack) return stop(L(`Vade sonunu izleyen ${slack} gün içinde kur gözlemi yok. İlk gözlem ${fdate(P.iso[j])}. İşlem hesaplanmadı.`, `No FX observation within ${slack} days after maturity. The next observation is ${fdate(P.iso[j])}. The trade is not calculated.`));
+    const AC = accr(k.c, 0, k), AF = accr(k.f, k.bps, k), nd = P.d[j] - P.d[i], gr = gross(P, AC, i, j);
+    if (gr != null && isNaN(gr)) return stop(L("“Basit yıllık” bu dönemde geçersizdir. “Kaynağa göre” seçin.", "“Simple annual” is not valid for this period. Select “By source”."));
     const gc = growth(AC, P.d[i], P.d[j]), gf = growth(AF, P.d[i], P.d[j]), s0 = P.s[i], s1 = P.s[j], fx = s1 / s0 - 1;
     const card = (t, v, sub, klass = "", primary = false) =>
       `<div class="card${primary ? " primary" : ""}"><h4>${t}</h4><div class="v ${klass}">${v}</div><div class="s">${sub}</div></div>`;
@@ -806,7 +905,7 @@
       // döküm
       const rows = [];
       for (let t = i; t <= j; t++) {
-        const m = S.mOf[P.d[t]], [rc] = rateM(k.c, m, k.proxy), [rf] = rateM(k.f, m, k.proxy);
+        const m = S.mOf[P.d[t]], [rm] = rateM(k.c, m, k.proxy), [rf] = rateM(k.f, m, k.proxy), rd = dayRate(k.c, P.d[t], k), rc = k.c === "BRL" && rd != null && S.SEL.lg[P.d[t]] === 0 ? null : rd == null ? rm : rd;   // Selic yayımlanmayan gün: faiz işlemez
         const g1 = growth(AC, P.d[i], P.d[t]), g2 = growth(AF, P.d[i], P.d[t]);
         const bal = g1 == null ? null : c0 * g1, value = bal == null ? null : bal / P.s[t], db = g2 == null ? null : amt * g2;
         rows.push({ date: P.iso[t], day: P.d[t] - P.d[i], rc, rf: rf == null ? null : rf + k.bps / 100, s: P.s[t], bal, value, debt: db,
@@ -823,10 +922,11 @@
       $("rollTable").innerHTML = head + "<tbody>" + body + "</tbody>";
     }
     if (gc == null || gf == null) $("rollTable").innerHTML = "";
+    if (gr != null && gf != null && gr - gf < -1) notes.push(L("Zarar borcu aştığı için yıllık getiri tanımsızdır.", "The annualised return is undefined because the loss exceeds the debt."));
     if (open) notes.push(L(`Vade henüz dolmadı. Son değerleme tarihi ${fdate(P.iso[j])}.`,
       `The trade has not matured. Last valuation date: ${fdate(P.iso[j])}.`));
     if (P.avg[i] || P.avg[j]) notes.push(L("* BIS aylık ortalama kuru.", "* BIS monthly average exchange rate."));
-    if (AC.PX[P.d[j]] - AC.PX[P.d[i]] > 0) { const lb = S.R.cur[k.c].proxyLabel || "", TR = { "IMF IFS Treasury bill rate": "IMF IFS hazine bonosu", "IMF deposit rate": "IMF mevduat faizi", "IMF IFS deposit rate": "IMF IFS mevduat faizi", "IMF IFS refinancing rate": "IMF IFS refinansman faizi", "OECD call money rate": "OECD gecelik faizi" };
+    if (AC.PX[P.d[j]] - AC.PX[P.d[i]] > 0) { const lb = S.R.cur[k.c].proxyLabel || "", TR = { "IMF IFS Treasury bill rate": "IMF IFS hazine bonosu", "IMF deposit rate": "IMF mevduat faizi", "IMF IFS deposit rate": "IMF IFS mevduat faizi", "IMF IFS refinancing rate": "IMF IFS refinansman faizi", "OECD short-term rate": "OECD kısa vadeli faiz", "OECD call money rate": "OECD gecelik faizi" };
       notes.push(L(`Alternatif seri · ${lb.split("; ").map((x) => TR[x] || x).join("; ")}.`, `Proxy rate · ${lb}.`)); }
     $("calcNote").textContent = notes.join(" ");
   }
@@ -985,7 +1085,7 @@
       for (const c of members) {
         const [r, px] = rateM(c, m, k.proxy);
         if (r == null) continue;
-        const v = ccRate(c, r, convFor(c, px, k.conv, m)) - fcc;
+        const v = ccRate(c, r, convFor(c, px, k.conv, m)) - fcc; if (!isFinite(v)) continue;
         if (!isFinite(v)) continue;
         car[c] = v; prx[c] = px || pf; sum += v; n++;
       }
@@ -1141,7 +1241,9 @@
     const rows = positions(k), P = pair(k.c, k.f, k.freq), [lo, hi] = range(k);
     let h = `<thead><tr><th class="l">${L("Açılış dönemi", "Opening window")}</th><th>${L("İşlem", "Trades")}</th><th>${L("Medyan başabaş eşiği", "Median break-even threshold")}</th>` +
       `<th>${L("Medyan kur değişimi", "Median FX change")}</th><th>${L("Eşiği aşan işlemlerin payı", "Share of trades above threshold")}</th><th>${L("En büyük aşım", "Largest excess")}</th></tr></thead><tbody>`;
-    h += beRow(L(`Görünen aralık (${fdate(iso(lo))} – ${fdate(iso(hi))})`, `Visible range (${fdate(iso(lo))} – ${fdate(iso(hi))})`), inRange(rows, P, lo, hi), P);
+    const [f0, f1] = fullRange(k), nmR = (tr, en, a, b) => L(`${tr} (${fdate(iso(a))} – ${fdate(iso(b))})`, `${en} (${fdate(iso(a))} – ${fdate(iso(b))})`);
+    h += beRow(nmR("Tüm tarih", "Full history", f0, f1), inRange(rows, P, f0, f1), P);
+    if (S.range) h += beRow(nmR("Grafikteki aralık", "Chart range", lo, hi), inRange(rows, P, lo, hi), P);
     for (const p of S.P.filter((q) => q.cur === k.c)) h += beRow(esc(pLabel(p)), inRange(rows, P, dnum(p.start), pEnd(p)), P);
     $("beTable").innerHTML = h + "</tbody>";
     $("beNote").textContent = L(
@@ -1160,11 +1262,12 @@
     return (S.cache[key] = out);
   }
   function renderTail(k) {
-    const gd = $("tailChart"), [lo, hi] = range(k), P = pair(k.c, k.f, k.freq), rows = tailRows(k, lo, hi);
-    if (rows.length < 20) { $("tailKpis").innerHTML = ""; $("tailNote").textContent = ""; return msg(gd, L("Bu aralık ve vade için yeterli tamamlanmış işlem yok.", "Not enough completed trades for this range and holding period.")); }
+    const gd = $("tailChart"), w0 = statWin(k, "tailScope"), P = pair(k.c, k.f, k.freq), rows = tailRows(k, w0.lo, w0.hi);
+    $("tailScope").innerHTML = scopeSeg(w0) + `<div class="scope"><b>${w0.txt}</b>${rows.length ? ` · ${fdate(P.iso[rows[0].i])} – ${fdate(P.iso[rows[rows.length - 1].i])} · ${nf(rows.length)} ${L("işlem", "trades")}` : ""}</div>`;
+    if (rows.length < 20) { $("tailKpis").innerHTML = ""; $("tailNote").textContent = ""; return msg(gd, L("Bu dönem ve vade için yeterli tamamlanmış işlem yok.", "Not enough completed trades for this period and holding period.")); }
     clearMsg(gd);
     k = Object.assign({}, k, { ann: segVal("tailAnnSeg") === "ann" });
-    const val = (p) => (k.ann ? p.ann : p.r), rs = rows.map(val).sort((a, b) => a - b);
+    const val = (p) => (k.ann ? p.ann : p.r), rs = rows.map((p) => (val(p) == null ? -Infinity : val(p))).sort((a, b) => a - b), nUnd = rs.filter((v) => !isFinite(v)).length;
     const kq = Math.max(1, Math.ceil(0.05 * rs.length)), varq = rs[kq - 1], es = rs.slice(0, kq).reduce((a, b) => a + b, 0) / kq;
     let w = rows[0];
     for (const p of rows) if (p.mae < w.mae) w = p;
@@ -1176,8 +1279,8 @@
       tile(L("Beklenen kayıp (ES)", "Expected shortfall (ES)"), es, L(`En düşük ${nf(kq)} getirinin ortalaması${annTxt}`, `average of the worst ${nf(kq)} trades${annTxt}`)) +
       tile(L("Vade içi en büyük zarar (MAE)", "Maximum adverse excursion (MAE)"), w.mae, L(`${fdate(P.iso[w.i])} açılış, kapanış ${pct(w.r)} · medyan MAE ${pct(medMae)}`, `opened ${fdate(P.iso[w.i])}, closed ${pct(w.r)} · median MAE ${pct(medMae)}`));
     // histogram: sıfır her zaman kutu sınırı; %0,5–%99,5 dışı kenar kutularında
-    const xs = rows.map((p) => val(p) * 100), xsS = [...xs].sort((a, b) => a - b), q = (v, z) => v[Math.min(v.length - 1, Math.max(0, Math.floor(z * (v.length - 1))))];
-    const lo0 = Math.min(q(xsS, 0.005), es * 100, 0), hi0 = Math.max(q(xsS, k.ann && k.n < 365 ? 0.95 : 0.995), 0);
+    const xs = rows.map(val).filter((v) => v != null).map((v) => v * 100), fin = (v, z) => (isFinite(v) ? v : z), xsS = [...xs].sort((a, b) => a - b), q = (v, z) => v[Math.min(v.length - 1, Math.max(0, Math.floor(z * (v.length - 1))))];
+    const lo0 = Math.min(q(xsS, 0.005), fin(es, 0) * 100, 0), hi0 = Math.max(q(xsS, k.ann && k.n < 365 ? 0.95 : 0.995), 0);
     const raw = Math.max((hi0 - lo0) / 70, 1e-6), mag = Math.pow(10, Math.floor(Math.log10(raw)));
     const size = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((v) => v >= raw) || raw;
     const start = Math.floor(lo0 / size) * size, nb = Math.max(1, Math.ceil((hi0 - start) / size + 1e-9)), cnt = new Array(nb).fill(0);
@@ -1188,17 +1291,17 @@
     Object.assign(layout, { hovermode: "closest", showlegend: false, dragmode: false });
     layout.xaxis = { showgrid: false, zeroline: true, zerolinecolor: css("--ink"), fixedrange: true, ticksuffix: "%", exponentformat: "none", separatethousands: true, linecolor: css("--ink-2"),
       title: { text: k.ann ? L("Yıllıklandırılmış getiri", "Annualised return") : L(`${nf(k.n)} günlük getiri`, `${nf(k.n)}-day return`), font: { color: css("--muted"), size: 12 } } };
-    layout.shapes = [[vq, css("--loss"), "dash"], [es * 100, "#9b1c1c", "dot"]].map(([x, c, d]) => ({ type: "line", xref: "x", yref: "paper", x0: x, x1: x, y0: 0, y1: 1, line: { color: c, width: 1.4, dash: d } }));
+    layout.shapes = [[vq, css("--loss"), "dash"], [es * 100, "#9b1c1c", "dot"]].filter(([x]) => isFinite(x)).map(([x, c, d]) => ({ type: "line", xref: "x", yref: "paper", x0: x, x1: x, y0: 0, y1: 1, line: { color: c, width: 1.4, dash: d } }));
     // ad ve değer çizginin üstünde: VaR sağda, ES solda (yakın olduklarında çakışmasın); üst boşluk getiri ölçüsü düğmesi için
     layout.margin.t = 80;
-    layout.annotations = [[vq, L("%95 VaR", "95% VaR"), css("--loss"), "left", -4], [es * 100, "ES", "#9b1c1c", "right", 4]].map(([x, t, c, xanchor, xshift]) => ({ x, y: 1, xref: "x", yref: "paper", xanchor, xshift, yanchor: "bottom", showarrow: false,
+    layout.annotations = [[vq, L("%95 VaR", "95% VaR"), css("--loss"), "left", -4], [es * 100, "ES", "#9b1c1c", "right", 4]].filter(([x]) => isFinite(x)).map(([x, t, c, xanchor, xshift]) => ({ x, y: 1, xref: "x", yref: "paper", xanchor, xshift, yanchor: "bottom", showarrow: false,
       text: `<b>${t}</b> ${pct(x / 100, 1)}`, font: { size: 12, color: c } }));
     Plotly.react(gd, [{ type: "bar", x: ctr, y: cnt, width: size * 0.92, marker: { color: col },
       customdata: ctr.map((c) => [pct((c - size / 2) / 100), pct((c + size / 2) / 100)]),
       hovertemplate: L("%{customdata[0]} – %{customdata[1]}: %{y} işlem<extra></extra>", "%{customdata[0]} – %{customdata[1]}: %{y} trades<extra></extra>") }], tidyAnn(layout), plotConfig());
     $("tailNote").textContent = L(
-      `MAE yıllıklandırılmaz. Vadeler örtüşebilir.`,
-      `MAE is not annualised. Holding periods may overlap.`);
+      `MAE yıllıklandırılmaz. Vadeler örtüşebilir.${nUnd ? ` Yıllık getirisi tanımsız işlem: ${nf(nUnd)}.` : ""}`,
+      `MAE is not annualised. Holding periods may overlap.${nUnd ? ` Trades with undefined annualised return: ${nf(nUnd)}.` : ""}`);
   }
 
   // ── CVR ısı haritası (satırlar fonlama, sütunlar hedef, renk sınırı ±1,5) ──
@@ -1569,7 +1672,7 @@
   const reerCum = (c, m0, m1) => { const a = reerAt(c, m0), b = reerAt(c, m1); return a == null || b == null ? null : (b / a - 1) * 100; };
   const resMAt = (c, m) => { const e = MAC(c); const v = e ? e.resM[mIdx(m)] : null; return v == null ? null : v; };
   const caAt = (c, m) => { const e = MAC(c); if (!e) return null; const v = e.ca[S.mIso[m].slice(0, 4)]; return v == null ? null : v; };
-  const SRC = (c, m) => { const e = MAC(c); const v = e ? e.reerSrc[mIdx(m)] : 0; return v === 1 ? "BIS" : v === 2 ? "IMF" : v >= 3 ? L("TÜFE bazlı", "CPI proxy") : ""; };
+  const SRC = (c, m) => { const e = MAC(c); const v = e ? e.reerSrc[mIdx(m)] : 0; return v === 1 ? "BIS" : v === 2 ? "IMF" : v === 3 ? "OECD" : v === 4 ? L("TÜFE bazlı", "CPI proxy") : ""; };
   /* Aylık CDI: ayın son günlük değeri */
   function cdiMonthly(c, k, cc, pit = false) {
     const X = cdiSeries(c, k, cc, cc.win, pit), y = cdiOf(X, cc.ver), P = X.R.P, out = new Array(S.R.n).fill(null);
@@ -1690,7 +1793,7 @@
   }
   const tradeWto = (c, key) => { const o = (MAC(c) || {})[key] || {}, ys = Object.keys(o).sort(); return { x: ys.map(yMid), y: ys.map((y) => o[y]), k: ys, f: "A" }; };
   /* Lejantta kaynak: serinin adının sonuna kısa kaynak adı eklenir; üzerine gelince çıkan kutuda yalnız ad kalır */
-  const SRCN = { imf: ["IMF", "IMF"], wb: ["Dünya Bankası", "World Bank"], bis: ["BIS", "BIS"], tc: ["TCMB", "CBRT"], tu: ["TÜİK", "TurkStat"], ilo: ["ILO", "ILO"], wto: ["DTÖ", "WTO"], gus: ["GUS", "GUS"],
+  const SRCN = { imf: ["IMF", "IMF"], wb: ["Dünya Bankası", "World Bank"], bis: ["BIS", "BIS"], tc: ["TCMB", "CBRT"], tu: ["TÜİK", "TurkStat"], ilo: ["ILO", "ILO"], wto: ["DTÖ", "WTO"], gus: ["GUS", "GUS"], oecd: ["OECD", "OECD"],
     nso: ["ulusal istatistik kurumu", "national statistics office"], bcb: ["Brezilya Merkez Bankası", "Central Bank of Brazil"], calc: ["hesaplama", "own calculation"] };
   const srcT = (tr, ...k) => { const n = [...new Set(k.filter(Boolean))].map((x) => SRCN[x][isEN() ? 1 : 0]).join(", "); if (n) tr.name = /\)$/.test(tr.name) ? tr.name.replace(/\(([^()]*)\)$/, `(${n}, $1)`) : `${tr.name} (${n})`; return tr; };
 
@@ -1727,7 +1830,9 @@
         if (rows > 2 && gd.clientHeight > 150) { layout.margin.b = 82 + 20 * (rows - 2); gd.style.height = `${gd.clientHeight + 20 * (rows - 2)}px`; }
       }
       periodHover(layout, traces);
-      S.syncing = true; Plotly.react(gd, traces, tidyAnn(layout), plotConfig()); S.syncing = false;
+      S.syncing = true; Plotly.react(gd, traces, tidyAnn(layout), plotConfig());
+      if (gd.offsetHeight > 150 && Math.abs(gd._fullLayout.height - gd.offsetHeight) > 1) Plotly.Plots.resize(gd);     // kutu yüksekliği değiştiyse grafik de uyar
+      S.syncing = false;
       bindZoom(gd);
       lastObsNote(gd, traces);
     };
@@ -1746,7 +1851,7 @@
       const mi0 = Math.max(0, S.mOf[Math.max(0, lo - 400)]), mi1 = S.mOf[Math.min(hi, S.ND - 1)], ix = [], iy = [], ip = [], ppi = c === "TRY" && MAC(PPI);
       for (let m = mi0; m <= mi1; m++) { ix.push(S.mIso[m]); iy.push(reerAt(c, m)); if (ppi) ip.push(reerAt(PPI, m)); }
       const rS = ((MAC(c) || {}).reerSrc || []).slice(mIdx(mi0), mIdx(mi1) + 1);
-      const tr = [srcT(line({ x: ix, y: iy }, ppi ? L("REER, TÜFE bazlı", "REER, CPI-based") : "REER", css("--accent"), { mode: "lines" }), rS.includes(1) && "bis", rS.includes(2) && "imf", rS.some((v) => v >= 3) && "calc")];
+      const tr = [srcT(line({ x: ix, y: iy }, ppi ? L("REER, TÜFE bazlı", "REER, CPI-based") : "REER", css("--accent"), { mode: "lines" }), rS.includes(1) && "bis", rS.includes(2) && "imf", rS.includes(3) && "oecd", rS.includes(4) && "calc")];
       if (ppi) tr.push(line({ x: ix, y: ip }, L("REER, Yİ-ÜFE bazlı (TCMB)", "REER, domestic PPI-based (CBRT)"), "#ef8a00", { mode: "lines", line: { color: "#ef8a00", width: 2, dash: "dash" } }));
       draw("mkReer", tr, L("Endeks", "Index"));
       $("mkReerNote").textContent = ppi ? L("Her iki seride 2020 = 100.", "Both series use 2020 = 100.") : "";
@@ -1803,26 +1908,32 @@
         L("Kat", "Ratio (×)"), { shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, yref: "y", y0: 1, y1: 1, line: { color: css("--loss"), width: 1, dash: "dash" } }] });
     }
     // 2) cari denge ve finansmanı (% GSYH): çubuklar net girişler, çizgi cari açık
-    const fin = [["fdi", L("Doğrudan yatırım", "FDI"), "#1b9e4b"], ["pf", L("Portföy", "Portfolio"), "#2474b0"], ["oi", L("Diğer yatırım", "Other investment"), "#ef8a00"],
-      ["resUse", L("Rezerv kullanımı", "Reserve use"), "#d62728"], ["eo", L("Net hata ve noksan", "Errors and omissions"), "#9aa3ad"]];
+    const fin = [["fdi", L("Doğrudan yatırım", "FDI"), "#1b9e4b"], ["pf", L("Portföy", "Portfolio"), "#2474b0"], ["oi", L("Diğer yatırım", "Other investment"), "#ef8a00"], ["der", L("Finansal türevler", "Financial derivatives"), "#c2185b"],
+      ["resUse", L("Rezerv kullanımı", "Reserve use"), "#d62728"], ["ka", L("Sermaye hesabı", "Capital account"), "#5bb5c5"], ["eo", L("Net hata ve noksan", "Errors and omissions"), "#9aa3ad"]];
     // birim: % GSYH (varsayılan) ya da değer, milyar USD (grafiğin sol üstündeki seçim; veri anahtarlarının sonunda "U")
     const usd = S.mkCaUnit === "usd", U = usd ? "U" : "", uTxt = usd ? L(" milyar USD", " bn USD") : L(" % GSYH", " % of GDP");
     setSeg("mkCaUnit", usd ? "usd" : "pct");
     const q12 = Object.keys(QQ(c, "ca12")).length > 0, use12 = S.mkFreq !== "ann" && q12;
     setSeg("mkFreq", use12 ? "q" : "ann");
     const lineU = (s, name) => line(s, name, css("--ink"), { mode: use12 ? "lines" : "lines+markers", line: { color: css("--ink"), width: 2 }, hovertemplate: `${name}: %{y:,.2f}${uTxt}<extra></extra>` });
+    // ayrı yayımlanmamış kalemler tek sütunda (yıllık rest, çeyreklik rest12); yalnız görünen aralıkta varsa
+    const restBar = (s, src) => (s.y.some((v) => v != null) ? [srcT(bar(s, L("Ayrıştırılmamış finansman", "Financing not broken down"), "#8c6d46", uTxt), src)] : []);
     if (use12) {
-      const ca12 = clip(qS(c, "ca12" + U));
-      draw("mkCa", [...fin.map(([kk, name, col]) => srcT(Object.assign(bar(clip(qS(c, (kk === "resUse" ? "res" : kk) + "12" + U)), name, col, uTxt), { width: 80 * 864e5 }), "imf")),
-        srcT(lineU({ x: ca12.x, y: ca12.y.map((v) => (v == null ? null : -v)), f: "Q" }, L("Cari açık, son dört çeyrek", "Current account deficit, last four quarters")), "imf")],
+      // est: oranın yayımlanmış çeyreklik GSYH'ye dayandığı ilk çeyrek; öncesinde yıllık GSYH çeyreklere dağıtılmıştır (noktalı çizgi)
+      const ca12 = clip(qS(c, "ca12" + U)), est = (S.MAC.gdpFrom || {})[c] || "", caS = (ok) => ({ x: ca12.x, y: ca12.y.map((v, i) => (v == null || !ok(ca12.k[i]) ? null : -v)), k: ca12.k, f: "Q" });
+      draw("mkCa", [...fin.map(([kk, name, col]) => srcT(Object.assign(bar(clip(qS(c, (kk === "resUse" ? "res" : kk) + "12" + U)), name, col, uTxt), { width: 80 * 864e5 }), "imf")), ...restBar(clip(qS(c, "rest12" + U)), "imf").map((t) => Object.assign(t, { width: 80 * 864e5 })),
+        ...(!usd && ca12.k.some((q, i) => q < est && ca12.y[i] != null) ? [Object.assign(srcT(lineU(caS((q) => q <= est), L("Cari açık, tahmini çeyreklik GSYH", "Current account deficit, estimated quarterly GDP")), "imf"), { line: { color: css("--ink"), width: 1.6, dash: "dot" } })] : []),
+        srcT(lineU(caS((q) => usd || q >= est), L("Cari açık, son dört çeyrek", "Current account deficit, last four quarters")), "imf")],
         usd ? L("Son 12 ay, milyar USD (pozitif = net giriş)", "Last 12 months, USD bn (positive = net inflow)") : L("Son 12 ay, % GSYH (pozitif = net giriş)", "Last 12 months, % of GDP (positive = net inflow)"));
     }
-    const caLine = (() => { const o = {}; for (const [kk] of fin) { const s = ANN(c, kk + U); for (const y in s) o[y] = (o[y] || 0) + s[y]; } const ys = Object.keys(o).sort().filter((y) => yMid(y) >= A0 && yMid(y) <= B0); return { x: ys.map(yMid), y: ys.map((y) => o[y]), f: "A" }; })();
-    if (!use12) draw("mkCa", [...fin.map(([kk, name, col]) => srcT(bar(clip(annS(c, kk + U)), name, col, uTxt), "wb")),
+    // yıllık çizgi doğrudan cari denge serisidir, kalemlerin toplamı değil (eksik kalem işareti değiştirir)
+    const caO = usd ? ANN(c, "caU") : (MAC(c) && MAC(c).ca) || {}, caY = Object.keys(caO).sort(), caLine = clip({ x: caY.map(yMid), y: caY.map((y) => -caO[y]), k: caY, f: "A" });
+    if (!use12) draw("mkCa", [...fin.map(([kk, name, col]) => srcT(bar(clip(annS(c, kk + U)), name, col, uTxt), "wb")), ...restBar(clip(annS(c, "rest" + U)), "wb"),
       srcT(lineU(caLine, L("Yıllık cari açık", "Annual current account deficit")), "wb")],
       usd ? L("Milyar USD (pozitif = net giriş)", "USD bn (positive = net inflow)") : L("% GSYH (pozitif = net giriş)", "% of GDP (positive = net inflow)"), { suffix: "" });
     // 3) büyüme ve harcama bileşenlerinin katkısı
-    const gc = [["cTot", L("Toplam tüketim (hanehalkı + kamu)", "Total consumption (household + government)"), "#7fb2dc"], ["cCons", L("Hanehalkı tüketimi", "Household consumption"), "#2474b0"], ["cGov", L("Kamu tüketimi", "Government consumption"), "#6a3fb5"], ["cInv", L("Yatırım", "Investment"), "#ef8a00"], ["cNx", L("Net ihracat", "Net exports"), "#1b9e4b"]];
+    const gc = [["cTot", L("Toplam tüketim (hanehalkı + kamu)", "Total consumption (household + government)"), "#7fb2dc"], ["cCons", L("Hanehalkı tüketimi", "Household consumption"), "#2474b0"], ["cGov", L("Kamu tüketimi", "Government consumption"), "#6a3fb5"], ["cInv", L("Sabit sermaye yatırımı", "Fixed investment"), "#ef8a00"], ["cNx", L("Net ihracat", "Net exports"), "#1b9e4b"], ["cStk", L("Stok ve değerli eşya (yaklaşık)", "Inventories and valuables (approx.)"), "#c9a227"],
+      ["cRes", Object.keys(ANN(c, "cStk")).length ? L("İstatistiki fark", "Statistical discrepancy") : L("Stok, değerli eşya ve istatistiki fark", "Inventories, valuables and discrepancy"), "#b8bfc7"]];
     draw("mkGrowth", [...gc.map(([kk, name, col]) => srcT(bar(clip(annS(c, kk)), name, col, L(" puan", " pp")), "wb")), srcT(line(clip(annS(c, "gdpG")), L("Reel GSYH büyümesi", "Real GDP growth"), css("--ink")), "wb")],
       L("% / katkı, puan", "% / contribution, pp"));
     // 4) ihracat ve ithalat hacmi
@@ -1925,10 +2036,12 @@
     }
     return { v: null };
   }
-  function pubQ(obj, refDay, key) {
-    const lag = lagOf(key);
+  /* est: bu çeyrekten önceki oranlar yıllık GSYH'den türetilir, o yılın GSYH'si yayımlanmadan bilinemez (Hindistan'da mali yıl) */
+  function pubQ(obj, refDay, key, est, fy) {
+    const lag = lagOf(key), yEnd = (q) => { const y = +q.slice(0, 4); return fy ? dnum(`${q.slice(-1) === "1" ? y : y + 1}-04-01`) - 1 : dnum(`${y + 1}-01-01`) - 1; };
+    const out = (q) => (est && q < est ? Math.max(qEndDay(q) + lag, yEnd(q) + lagOf("ann")) : qEndDay(q) + lag);
     let best = null;
-    for (const q in obj) if (obj[q] != null && qEndDay(q) + lag <= refDay && (!best || q > best)) best = q;
+    for (const q in obj) if (obj[q] != null && out(q) <= refDay && (!best || q > best)) best = q;
     return best ? { v: obj[best], q: best, lab: fq(best) } : { v: null };
   }
   function pubY(obj, refDay, key) {
@@ -2026,16 +2139,16 @@
       const i1 = pubM((m) => infAt(c, m), ref, "inf"), i0 = pubM((m) => infAt(c, m), dnum(p.start), "inf");
       const rr1 = pubM((m) => reerAt(c, m), ref, "reer"), rr0 = reerAt(c, ms);
       const rs1 = pubM((m) => resBnAt(c, m), ref, "res"), rs0 = resBnAt(c, ms);
-      let ca = pubQ(QQ(c, "ca12"), ref, "bopQ");
+      let ca = pubQ(QQ(c, "ca12"), ref, "bopQ", (S.MAC.gdpFrom || {})[c], c === "INR");
       if (ca.v == null) { const y = pubY(MAC(c) ? MAC(c).ca : {}, ref, "ann"); ca = { v: y.v, lab: y.lab ? `${y.lab} (${L("yıllık", "annual")})` : null }; } else ca.lab = `${ca.lab} (${L("son 4 çeyrek", "last 4 quarters")})`;
-      const ci = cumIndex(p, k), cpt = ci.find((z) => z.m === N);
+      const ci = cumIndex(p, k, Math.max(366, ref - pEnd(p) + 5)), cpt = ci.find((z) => S.mOf[z.d] === mt), cl = ci.length && ci[0].d > dnum(p.start) + 5 ? L(` (başlangıç ${fmonth(iso(ci[0].d))})`, ` (from ${fmonth(iso(ci[0].d))})`) : "";   // tablonun ayının sonu; veri geç başlıyorsa hangi aydan
       const cm = CDI_ON ? cdiMonthly(c, k, cc, true)[mt] : null;
       h += `<tr class="${p === cur ? "sel" : ""}"><td class="l"><b>${esc(pLabel(p))}</b>${p === cur ? `<br><small class="dim">${L("bugün", "today")}</small>` : ""}</td><td class="l">${st}</td>` +
         cell2(i1.v, i1.lab) + cell2(i1.v != null && i0.v != null ? i1.v - i0.v : null, i0.lab ? `${L("başta", "at start")} ${nf(i0.v, 1)} (${i0.lab})` : null, cls(i0.v != null && i1.v != null ? i0.v - i1.v : null)) +
         cell2(rr1.v != null && rr0 ? (rr1.v / rr0 - 1) * 100 : null, rr1.lab, "", (x) => pct(x / 100, 0)) +
         cell2(rs1.v != null && rs0 ? rs1.v / rs0 - 1 : null, rs1.lab, "", (x) => pct(x, 0)) +
         cell2(ca.v, ca.lab, cls(ca.v)) +
-        cell2(cpt ? cpt.x - 1 : null, cpt ? fmonth(iso(cpt.d)) : null, cls(cpt ? cpt.x - 1 : null), (x) => pct(x, 0)) +
+        cell2(cpt ? cpt.x - 1 : null, cpt ? fmonth(iso(cpt.d)) + cl : null, cls(cpt ? cpt.x - 1 : null), (x) => pct(x, 0)) +
         (CDI_ON ? cell2(cm, cm == null ? null : L("o gün bilinen faizle", "with the rate known then"), "", (x) => nf(x, 0)) : "") + "</tr>";
     }
     $("mkSame").innerHTML = h + "</tbody>";
@@ -2045,21 +2158,23 @@
       `Reel kur ve rezervler, programın başlangıç ayına göre değişimi gösterir. ${k.f} fonlamalı işlemler ay sonunda yenilenir.`,
       `Real exchange rates and reserves show the change from the program’s start month. ${k.f}-funded trades are rolled over at month-end.`);
   }
+  /* Program ortalamasına giren dönemler: yalnız programın içinde kalan tam çeyrekler; en az altı ayı programda geçen yıllar */
+  const qInProg = (p, q) => dnum(`${q.slice(0, 4)}-${String(+q.slice(-1) * 3 - 2).padStart(2, "0")}-01`) >= dnum(p.start) && qEndDay(q) <= pEnd(p);
+  const progYears = (p, last) => { const o = [], a = ymN(p.start), e = p.end ? ymN(p.end) : ymN(iso(S.lastDay)) + 1; for (let y = Math.floor(a / 12); y <= Math.min(last, Math.floor(e / 12)); y++) if (Math.min(e, y * 12 + 12) - Math.max(a, y * 12) >= 6) o.push(y); return o; };
   /* Programlar: giriş, program ortalaması ve çıkış (yıllık; kredi ve banka dış borcu çeyreklik) */
   function renderMkTable(k) {
     const yr = (d) => +String(d).slice(0, 4), f1 = (v, d = 1) => (v == null || !isFinite(v) ? "–" : nf(v, d));
-    const avg = (o, a, b) => { const v = []; for (let y = a; y <= b; y++) if (o[y] != null) v.push(o[y]); return v.length ? mean(v) : null; };
+    // ortalamaya giren yıllar etikette yazılır; aradaki eksik yıl gizlenmez
+    const avg = (o, Y) => { const v = Y.filter((y) => o[y] != null); return { v: v.length ? mean(v.map((y) => o[y])) : null, lab: !v.length ? "–" : v.length === 1 ? `${v[0]}` : v[v.length - 1] - v[0] + 1 === v.length ? `${v[0]}–${v[v.length - 1]}` : v.join(", ") }; };
     const at = (o, y) => (o[y] != null ? o[y] : null);
-    const qAvg = (o, a, b) => { const v = Object.entries(o).filter(([q]) => +q.slice(0, 4) >= a && +q.slice(0, 4) <= b).map(([, x]) => x); return v.length ? mean(v) : null; };
+    const qAvg = (o, p) => { const v = Object.keys(o).filter((q) => o[q] != null && qInProg(p, q)).sort(); return { v: v.length ? mean(v.map((q) => o[q])) : null, lab: v.length ? `${fq(v[0])} – ${fq(v[v.length - 1])}<br>${v.length} ${L("çeyrek", "quarters")}` : "–" }; };
     const sm = (s) => (s ? `<br><small class="dim">${s}</small>` : "");
     const H = [L("Program", "Program"), L("Enflasyon, %: başlangıç → çıkış → 12 ay sonra", "Inflation, %: start → exit → 12 months later"), L("GSYH büyümesi: önce / ort. / çıkış yılı / sonra", "GDP growth: before / avg / exit year / after"), L("Cari denge, % GSYH: önce → çıkış yılı", "Current account, % GDP: before → exit year"),
       L("Faiz dışı denge, ort.", "Primary balance, avg"), L("Kamu borcu: önce → çıkış yılı", "Public debt: before → exit year"),
       L("Reel kredi büyümesi, ort.", "Real credit growth, avg")];
     let h = `<thead><tr>${H.map((x, i) => `<th class="${i ? "" : "l"}">${x}</th>`).join("")}</tr></thead><tbody>`;
     for (const p of S.P) {
-      const c = p.cur, a = yr(p.start), s0 = dnum(p.start), lastY = yr(S.mIso[S.R.n - 1]) - 1, b = p.end ? yr(p.end) : lastY, g = ANN(c, "gdpG"), caO = {};
-      for (const kk of ["fdi", "pf", "oi", "resUse", "eo"]) { const s = ANN(c, kk); for (const y in s) caO[y] = (caO[y] || 0) - s[y]; }
-      const ca = Object.keys(caO).length ? caO : (MAC(c) && MAC(c).ca) || {};
+      const c = p.cur, a = yr(p.start), s0 = dnum(p.start), lastY = yr(S.mIso[S.R.n - 1]) - 1, b = p.end ? yr(p.end) : lastY, g = ANN(c, "gdpG"), ca = (MAC(c) && MAC(c).ca) || {}, Y = progYears(p, lastY);
       // "önce": program başladığı gün yayımlanmış son yıllık değer
       const g0 = pubY(g, s0, "ann"), ca0 = pubY(ca, s0, "ann"), d0 = pubY(ANN(c, "gdebt"), s0, "ann");
       // enflasyon: başta ve çıkışta o gün yayımlanmış son değer; çıkıştan 12 ay sonra gerçekleşen (süren programda son yayımlanan)
@@ -2068,13 +2183,14 @@
       const i12 = !p.end ? null : m12 > lastInfM ? "nyo" : infAt(c, m12);
       const fI = (v) => (v == null || !isFinite(v) ? "–" : nf(v, Math.abs(v) >= 100 ? 0 : 1));
       const infCell = `<td>${fI(iS.v)} → <b class="${iE.v > 50 ? "neg" : ""}">${fI(iE.v)}</b> → ${!p.end ? "–" : i12 === "nyo" ? `<small class="dim">${L("henüz gözlenmedi", "not yet observed")}</small>` : `<b class="${i12 > 50 ? "neg" : ""}">${fI(i12)}</b>`}${sm(`${iS.lab || "–"} → ${iE.lab || "–"}${p.end && i12 !== "nyo" && m12 < S.R.n ? ` → ${fmonth(S.mIso[m12])}` : !p.end ? ` (${L("sürüyor", "ongoing")})` : ""}`)}</td>`;
+      const gA = avg(g, Y), pbA = avg(ANN(c, "pb"), Y), cr = qAvg(QQ(c, "crReal"), p);
       const after = p.end ? (b + 1 > lastY ? `<small class="dim">${L("henüz gözlenmedi", "not yet observed")}</small>` : `<b class="${cls(at(g, b + 1))}">${f1(at(g, b + 1))}</b>`) : "–";
       h += `<tr class="${p.id === k.prog ? "sel" : ""}"><td class="l"><b>${esc(pLabel(p))}</b> <span class="tag ${p.crisis ? "crisis" : p.end ? "ok" : "on"}">${esc(p[isEN() ? "en" : "tr"].outcome)}</span>${p.end ? "" : `<br><small class="dim">${L(`çıkış yerine son tam yıl (${b})`, `last full year (${b}) instead of exit`)}</small>`}</td>` +
         infCell +
-        `<td>${f1(g0.v)} / ${f1(avg(g, a, b))} / <b class="${cls(at(g, b))}">${f1(at(g, b))}</b> / ${after}${sm(`${g0.lab || "–"} / ${a}–${b} / ${b} / ${b + 1}`)}</td>` +
+        `<td>${f1(g0.v)} / ${f1(gA.v)} / <b class="${cls(at(g, b))}">${f1(at(g, b))}</b> / ${after}${sm(`${g0.lab || "–"} / ${gA.lab} / ${b} / ${b + 1}`)}</td>` +
         `<td>${f1(ca0.v)} → <b class="${cls(at(ca, b))}">${f1(at(ca, b))}</b>${sm(`${ca0.lab || "–"} → ${b}`)}</td>` +
-        `<td class="${cls(avg(ANN(c, "pb"), a, b))}">${f1(avg(ANN(c, "pb"), a, b))}${sm(`${a}–${b}`)}</td><td>${f1(d0.v, 0)} → ${f1(at(ANN(c, "gdebt"), b), 0)}${sm(`${d0.lab || "–"} → ${b}`)}</td>` +
-        `<td class="${cls(qAvg(QQ(c, "crReal"), a, b))}">${f1(qAvg(QQ(c, "crReal"), a, b))}${sm(`${a}–${b}`)}</td></tr>`;
+        `<td class="${cls(pbA.v)}">${f1(pbA.v)}${sm(pbA.lab)}</td><td>${f1(d0.v, 0)} → ${f1(at(ANN(c, "gdebt"), b), 0)}${sm(`${d0.lab || "–"} → ${b}`)}</td>` +
+        `<td class="${cls(cr.v)}">${f1(cr.v)}${sm(cr.lab)}</td></tr>`;
     }
     $("mkTable").innerHTML = h + "</tbody>";
     $("mkTableLag").textContent = L("“Önce”, program başladığında yayımlanmış son yıllık veridir.",
@@ -2133,7 +2249,7 @@
     ["resStd", "Rezerv / kısa vadeli dış borç (yıllık)", "Reserves / short-term external debt (annual)", "x", "t", false],
     ["fdi", "Doğrudan yatırım net girişi (% GSYH, yıllık)", "Net FDI inflow (% of GDP, annual)", "%", "t", false],
     ["pf", "Portföy net girişi (% GSYH, yıllık)", "Net portfolio inflow (% of GDP, annual)", "%", "t", false],
-    ["oi", "Diğer yatırım net girişi (% GSYH, yıllık)", "Net other-investment inflow (% of GDP, annual)", "%", "t", false],
+    ["oi", "Diğer yatırım ve türevler, net giriş (% GSYH, yıllık)", "Net inflow of other investment and derivatives (% of GDP, annual)", "%", "t", false],
     ["resUse", "Rezerv kullanımı (% GSYH, yıllık)", "Reserve use (% of GDP, annual)", "%", "t", false],
     ["gdpG", "Reel GSYH büyümesi (yıllık)", "Real GDP growth (annual)", "%", "t", false],
     ["xVol", "İhracat hacmi, yıllık değişim", "Export volume, annual change", "%", "t", false],
@@ -2271,10 +2387,11 @@
   /* ── Diğer EM'lerle karşılaştırma: her para birimi için aylık dizi; fark = kendi değeri − diğerlerinin medyanı (en az iki diğer üye) ── */
   const diffM = (c, m, k) => {                         // yıllık faiz farkı, ortak esas (sürekli bileşik ACT/365), marj dahil, yüzde puan
     const [r, a] = rateM(c, m, k.proxy), [rf, b] = rateM(k.f, m, k.proxy);
-    return r == null || rf == null ? null : ccRate(c, r, convFor(c, a, k.conv, m)) - ccRate(k.f, rf + k.bps / 100, convFor(k.f, b, k.conv, m));
+    const v = r == null || rf == null ? null : ccRate(c, r, convFor(c, a, k.conv, m)) - ccRate(k.f, rf + k.bps / 100, convFor(k.f, b, k.conv, m));
+    return isFinite(v) ? v : null;
   };
   function emMonthly(what, c, k) {
-    const key = `emm|${what}|${c}|${k.f}|${k.bps}|${k.conv}|${k.proxy}|${k.freq}|${k.win}|${k.n}`;
+    const key = `emm|${what}|${c}|${k.f}|${k.bps}|${k.conv}|${k.proxy}|${k.freq}|${k.win}|${k.n}|${k.ann ? 1 : 0}`;
     if (S.cache[key]) return S.cache[key];
     const out = new Array(S.R.n).fill(null), kk = Object.assign({}, k, { c }), put = (m, v) => { if (m >= 0 && m < out.length && v != null && isFinite(v)) out[m] = v; };
     if (what === "diff") for (let m = 0; m < out.length; m++) put(m, diffM(c, m, k));
@@ -2283,7 +2400,7 @@
     else if (what === "reer12") for (let m = 0; m < out.length; m++) put(m, reer12(c, m));
     else if (what === "cvr") { if (pair(c, k.f, k.freq).n || pair(c, k.f, "m").n) for (const p of cvrM(Object.assign(kk, { freq: pair(c, k.f, k.freq).n ? k.freq : "m" }))) put(p.m, p.y); }
     else if (what === "fx12") { const P = pair(c, k.f, "m"); for (let i = 12; i < P.n; i++) if (P.d[i] - P.d[i - 12] < 380) put(S.mOf[P.d[i]], (P.s[i] / P.s[i - 12] - 1) * 100); }
-    else if (what === "ret") { const P = pair(c, k.f, "m"); if (P.n) for (const p of positions(Object.assign(kk, { freq: "m" }))) put(S.mOf[P.d[p.i]], (k.ann ? p.ann : p.r) * 100); }
+    else if (what === "ret") { const P = pair(c, k.f, "m"); if (P.n) for (const p of positions(Object.assign(kk, { freq: "m" }))) put(S.mOf[P.d[p.i]], x100(k.ann ? p.ann : p.r)); }
     return (S.cache[key] = out);
   }
   function emRel(what, c, k, rank) {
@@ -2326,7 +2443,7 @@
         const x = [], y = [];
         rows.forEach((p, q) => {
           if (q && P.d[p.i] - P.d[rows[q - 1].i] > (kk.freq === "m" ? 62 : 20)) { x.push(P.iso[p.i]); y.push(null); }
-          x.push(P.iso[p.i]); y.push((k.ann ? p.ann : p.r) * 100);
+          x.push(P.iso[p.i]); y.push(x100(k.ann ? p.ann : p.r));
         });
         return { x, y };
       }
@@ -2681,14 +2798,17 @@
     const cell = (v, s) => ({ v: v == null || !isFinite(v) ? null : v, s: v == null ? "" : s });
     const none = cell(null);
     // yıllık seri ortalaması; yıl etiketi eksik yılı gizlemez
-    const yrs = (f) => { const o = []; for (let j = ms + 5; j <= hi; j++) if ((j + 1) % 12 === 0) { const y = String(1957 + (j - 11) / 12), v = f(y); if (v != null) o.push([+y, v]); } return o; };
-    const yN = Math.max(0, Math.floor((hi + 1) / 12) - Math.floor((ms + 5) / 12));                // pencereye giren yıl sayısı; ortalama için en az yarısı dolu olmalı
+    // yıl: en az altı ayı pencerede; ortalama için yılların en az yarısı dolu olmalı
+    const Yr = []; for (let y = Math.floor(ms / 12); y * 12 <= hi; y++) if (Math.min(hi, y * 12 + 11) - Math.max(ms, y * 12) >= 5) Yr.push(1957 + y);
+    const yrs = (f) => Yr.map((y) => [y, f(String(y))]).filter((q) => q[1] != null), yN = Yr.length;
     const yAvg = (f) => { const o = yrs(f); if (!o.length || o.length < yN / 2) return none; const a = o[0][0], z = o[o.length - 1][0]; return cell(mean(o.map((q) => q[1])), a === z ? `${a}` : z - a + 1 === o.length ? `${a}–${z}` : o.map((q) => q[0]).join(", ")); };
     const yLast = (f) => { const o = yrs(f); return o.length ? cell(o[o.length - 1][1], `${o[o.length - 1][0]}`) : none; };
     const an = (key) => (y) => { const v = ANN(c, key)[y]; return v == null ? null : v; };
     const cons = (y) => { const h = ANN(c, "cCons")[y], g = ANN(c, "cGov")[y], t = ANN(c, "cTot")[y]; return h != null && g != null ? h + g : t == null ? null : t; };
     const med = (m) => { const o = win(m); return o.length ? cell(median(o.map((q) => q[1])), mo(o.length)) : none; };
-    const avgQ = (m) => { const o = win(m), n = Math.floor((hi + 1) / 3) - Math.floor(ms / 3); return o.length && o.length >= n / 2 ? cell(mean(o.map((q) => q[1])), o.length === n ? "" : `${o.length} ${L("çeyrek", "quarters")}`) : none; };
+    // çeyrek: tümü pencerede
+    const qIn = (j) => j - 2 >= ms && S.mStart[j - 2] >= dnum(p.start);
+    const avgQ = (m) => { const o = win(m).filter((q) => qIn(q[0])); let n = 0; for (let j = ms; j <= hi; j++) if ((j + 1) % 3 === 0 && qIn(j)) n++; return o.length && o.length >= n / 2 ? cell(mean(o.map((q) => q[1])), o.length === n ? "" : `${o.length} ${L("çeyrek", "quarters")}`) : none; };
     const last = (m, back = 3) => { const o = win(m), z = o[o.length - 1]; return z && z[0] > hi - back ? cell(z[1], lab(ewStep(m), z[0])) : none; };
     const first = (m) => { const z = win(m)[0]; return z && z[0] < ms + 3 ? cell(z[1], lab(ewStep(m), z[0])) : none; };
     const fxm = [], M = pair(c, k.f, "m"); for (let i = 0; i < M.n; i++) fxm[S.mOf[M.d[i]]] = M.s[i];        // ay sonu kuru: günlük verisi olmayan programlarda da var
@@ -3069,7 +3189,7 @@
   function renderReerLevel(k) {
     setSeg("rgT", S.rgT);
     const p0 = (v, d = 0) => (v == null || !isFinite(v) ? "–" : pct(v / 100, d)), sm = (s) => (s ? `<br><small class="dim">${s}</small>` : "");
-    const srcT = { 1: "BIS", 2: "IMF", 3: L("TÜFE bazlı (USD)", "CPI-based (USD)"), 4: L("TÜFE bazlı (SDR sepeti)", "CPI-based (SDR basket)") };
+    const srcT = { 1: "BIS", 2: "IMF", 3: "OECD", 4: L("TÜFE bazlı (SDR sepeti)", "CPI-based (SDR basket)") };
     const mkRow = (p, q, c) => {
       const m0 = S.mOf[dnum(p.start)]; let m1 = p.end ? S.mOf[dnum(p.end)] - 1 : lastDataMonth((m) => reerAt(c, m));
       const tr = reerTrend(c, S.rgT), pc = reerPctl(c), r0 = reerAt(c, m0), r1 = reerAt(c, m1), t0 = tr[m0], t1 = tr[m1], first = MAC(c).reer.findIndex((v) => v != null);
@@ -3189,14 +3309,17 @@
   }
   function markTarget(k) { for (const c of TARGETS) { const l = $("lb_" + c); if (l) { l.classList.toggle("tgt", c === k.c); l.title = nm(c); } } }
   function selectProgram(id) {
+    S.stSc = null;
     $("prog").value = id;
     const p = progById(id);
     if (p) {
       $("target").value = p.cur;
+      if (!fundOk(p.cur, $("fund").value, p)) $("fund").value = "USD";
       const k = cfg();
       setSeg("freqSeg", coverage(p, k).daily ? "d" : "m");
       S.range = null;                              // varsayılan görünüm hep tüm dönem; program düğmesi daraltır
-      $("cStart").value = p.start;                 // hesaplama programın başlangıcından
+      const PP = pair(p.cur, k.f, segVal("freqSeg")), i0 = firstAtOrAfter(PP, dnum(p.start));
+      $("cStart").value = i0 < PP.n && PP.d[i0] <= pEnd(p) ? PP.iso[i0] : p.start;    // programdaki ilk kur gözlemi
       setHeatMonth(p.end ? S.mOf[dnum(p.end) - 1] : lastMonth());
     }
     renderAll();
@@ -3214,6 +3337,7 @@
   }
   function renderAll() {
     if (!S.R) return;
+    syncFund();
     const k = cfg();
     syncInputs(k);
     markTarget(k);
@@ -3229,7 +3353,7 @@
   function applyLanguage() {
     document.documentElement.lang = LANG;
     $("langBtn").textContent = isEN() ? "Türkçe" : "English";
-    document.title = L("Dezenflasyon Programlarında Carry Trade", "Carry Trades in Disinflation Programs");
+    document.title = L("Döviz Kuruna Dayalı Dezenflasyon ve Carry Trade", "Exchange Rate-Based Disinflation and Carry Trade");
     if (S.R) {
       fillSelects();
       $("metaLine").hidden = true;   // yükleme ve hata iletisi
@@ -3238,16 +3362,17 @@
   function bind() {
     $("langBtn").addEventListener("click", () => { LANG = isEN() ? "tr" : "en"; safeSet("dzc-lang", LANG); applyLanguage(); renderAll(); });
     for (const a of $("tabs").querySelectorAll("a")) a.addEventListener("click", (e) => { e.preventDefault(); setTab(a.dataset.tab); });
-    $("prog").addEventListener("change", () => { if ($("prog").value) selectProgram($("prog").value); else renderAll(); });
+    $("prog").addEventListener("change", () => { S.stSc = null; if ($("prog").value) selectProgram($("prog").value); else renderAll(); });
     $("target").addEventListener("change", () => {
       const p = progById($("prog").value);
       if (p && p.cur !== $("target").value) $("prog").value = "";
-      S.range = null; $("cStart").value = ""; renderAll();
+      S.range = null; S.stSc = null; $("cStart").value = ""; renderAll();
     });
     for (const id of ["fund", "margin", "useProxy"]) $(id).addEventListener("change", renderAll);
     const debounce = (fn) => { let t = null; return () => { clearTimeout(t); t = setTimeout(fn, 400); }; };
     $("days").addEventListener("input", debounce(renderAll));
     $("winSeg2").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; setSeg("winSeg", b.dataset.v); renderAll(); });
+    $("trySeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.tryRate = b.dataset.v; setSeg("trySeg", S.tryRate); renderAll(); });
     for (const id of ["freqSeg", "annSeg", "convSeg", "winSeg", "tailAnnSeg", "cdiVer", "cdiBasket"]) $(id).addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return; setSeg(id, b.dataset.v); renderAll();
     });
@@ -3257,6 +3382,7 @@
     };
     $("dFrom").addEventListener("change", onDate); $("dTo").addEventListener("change", onDate);
     $("dAll").addEventListener("click", () => { S.range = null; renderAll(); });
+    for (const id of ["stats", "tailScope"]) $(id).addEventListener("click", (e) => { const b = e.target.closest("button[data-sc]"); if (!b || b.disabled) return; S.stSc = { ...S.stSc, [id]: b.dataset.sc }; renderAll(); });
     $("dProg").addEventListener("click", () => { const p = rangeProg(); if (p) { S.range = progRange(p); renderAll(); } });
     const calcThenMark = () => { renderCalc(cfg()); renderMain(cfg()); };
     $("cStart").addEventListener("change", calcThenMark);
@@ -3320,7 +3446,7 @@
     try {
       const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
       const all = [...TARGETS, ...FUND.filter((c) => c !== "USD")];
-      const [days, M, R, PR, MAC, ...fx] = await Promise.all([get("data/days.json"), get("data/fx_m.json"), get("data/rates.json"), get("data/programs.json"), get("data/macro.json"),
+      const [days, M, R, PR, MAC, TRYJ, DLYJ, ...fx] = await Promise.all([get("data/days.json"), get("data/fx_m.json"), get("data/rates.json"), get("data/programs.json"), get("data/macro.json"), get("data/try_rates.json"), get("data/daily_rates.json"),
         ...all.map((c) => get(`data/fx_d/${c}.json`))]);
       S.days = days; S.M = M; S.R = R; S.P = PR.programs; S.FX = {}; S.MAC = MAC;
       try { S.FXP = (await get("data/fx_paths.json")).paths || []; } catch (_) { S.FXP = []; }   // ilan edilen kur patikaları (isteğe bağlı)
@@ -3328,6 +3454,8 @@
       all.forEach((c, i) => { S.FX[c] = fx[i]; });
       S.lastDay = Math.max(days[days.length - 1], M.days[M.days.length - 1]);
       buildCalendar();
+      loadTryDaily(TRYJ);
+      loadDaily(DLYJ);
       S.lastDay = Math.min(S.lastDay, S.ND);
       // ısı haritası en az beş para biriminin faizi olan ilk aydan başlar; öncesi neredeyse boş
       { let m0 = 0; while (m0 < lastMonth() && TARGETS.filter((c) => rateM(c, m0, true)[0] != null).length < 5) m0++; $("hmSlider").max = lastMonth(); $("hmSlider").min = m0; }
@@ -3338,8 +3466,7 @@
       const t = location.hash.slice(1) === "pivot" ? "olay" : location.hash.slice(1);   // eski Pivot bağlantıları
       if (TABS.includes(t)) S.tab = t;
       S.shOff = new Set(S.P.map((p) => p.id));             // Makro'da gölgeler kapalı başlar
-      const p0 = progById(params.get("p"));                // açılışta program seçili değil; hesap Türkiye 2023 programının başından
-      if (p0) selectProgram(p0.id); else $("cStart").value = progById("TRY-2023").start;
+      selectProgram((progById(params.get("p")) || progById("TRY-2023")).id);   // açılışta Türkiye 2023 seçili; ?p= ile başka program
       setTab(S.tab);
     } catch (e) {
       console.error(e);

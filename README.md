@@ -1,6 +1,6 @@
-# Dezenflasyon Programlarında Carry Trade
+# Döviz Kuruna Dayalı Dezenflasyon ve Carry Trade
 
-13 programda kur riskine açık carry işlemlerinin getirisi, kur volatilitesi ve program sonrasındaki ekonomik göstergeler. Türkiye’nin 2023 programı karşılaştırma amacıyla yer alır.
+13 tarihsel dezenflasyon programı ile 14 gelişmekte olan ekonominin ülkeler arası analizi: carry getirileri, döviz kuru dinamikleri, dış ticaret, dış kırılganlıklar ve makroekonomik gelişmeler.
 
 [Uygulama](https://cemkarakutuk.github.io/historical-carry-trade/) · [Veri ve yöntem](https://cemkarakutuk.github.io/historical-carry-trade/#yontem)
 
@@ -24,14 +24,15 @@ S bir birim fonlama parası karşılığındaki hedef para miktarıdır. G_C yat
 
 Kaynaklar, düzeltmeler ve eksikler [veri notlarındadır](data/raw/KONTROL_RAPORU.md).
 
-- Aylık faizler · `data/raw/monthly_rates.csv`
-- BIS kurları · `data/raw/fx_usd_daily.csv`, `data/raw/fx_bis_monthly.csv`
-- Programlar ve kur bantları · `data/programs.json`, `data/fx_paths.json`
-- Makroekonomik seriler · `data/macro.json`, `scripts/fetch_macro.py`
-- Rezerv yeterliliği ve REER geçmişi · `scripts/fetch_reserves.py`, `scripts/fetch_reer_history.py`, `scripts/fetch_tr_reer.py`
-- İşgücü piyasası (ILO, TÜİK) · `scripts/fetch_labour.py`
-- Polonya TÜFE’si, 1987–1996 (GUS) · `scripts/fetch_pl_cpi.py`
-- Boş gözlemler için ek değerler · `data/raw/supplement.csv`
+| Veri | Dosya |
+| --- | --- |
+| Faizler | `data/raw/monthly_rates.csv`, `data/try_rates.json`, `data/daily_rates.json` |
+| BIS kurları | `data/raw/fx_usd_daily.csv`, `data/raw/fx_bis_monthly.csv` |
+| Makroekonomik seriler | `data/macro.json` |
+| Programlar, kur bantları | `data/programs.json`, `data/fx_paths.json` |
+| Boş gözlemler için ek değerler | `data/raw/supplement.csv` |
+
+Ham veriler `data/raw/` klasöründedir. İndirme kodları `scripts/fetch_*.py` dosyalarındadır, her dosyanın başında kaynağı yazar.
 
 JSON dosyalarını yeniden oluşturmak için:
 
