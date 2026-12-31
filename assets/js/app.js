@@ -299,22 +299,24 @@
     return (S.cache[key] = out);
   }
   /* Vadesi dolmamış işlemler: son kurla değerlenir, getiri vadeye (yıllık görünümde 365 güne) ölçeklenir: (1 + R)^(N / gün) − 1.
-     Kısa dönem kur hareketini büyüttüğü için en az süre volatiliteye bağlıdır: ölçeklenmiş getirinin yaklaşık standart sapması
-     σ·N / √(365·gün) en çok 15 puan olmalı; alt sınır 30 gün, üst sınır 91 gün (uzun vadede vadenin dörtte biri). */
+     Ölçekleme kısa dönem kur hareketini büyüttüğü için en az süre volatiliteye bağlıdır: ölçeklenmiş getirinin yaklaşık standart sapması
+     σ·N / √(365·gün) en çok 5 puan olmalı; alt sınır 91 gün, üst sınır vadenin yarısı (kısa vadede hep yarısı).
+     Günlük kurda her haftanın son açılışı çizilir. */
   function openPositions(k, rows) {
     const P = pair(k.c, k.f, k.freq), AC = accr(k.c, 0, k), AF = accr(k.f, k.bps, k), N = k.ann ? 365 : k.n, out = [];
     let j = P.n - 1; while (j > 2 && (growth(AC, P.d[j] - 1, P.d[j]) == null || growth(AF, P.d[j] - 1, P.d[j]) == null)) j--;   // kuru ve iki faizi de bilinen son gün
     if (j < 2 || !rows.length || S.lastDay - P.d[j] > 100) return out;                 // verisi eskiden biten kurlarda süren işlem yoktur
     let ss = 0, a = j; while (a > 0 && P.d[j] - P.d[a - 1] <= 366) { ss += Math.log(P.s[a] / P.s[a - 1]) ** 2; a--; }
     if (a === j) return out;
-    const sg = Math.sqrt((ss * 365) / (P.d[j] - P.d[a])), nMin = Math.max(30, Math.min(k.n > 365 ? k.n / 4 : 91, (sg * N / 0.15) ** 2 / 365));
+    const sg = Math.sqrt((ss * 365) / (P.d[j] - P.d[a])), nMin = Math.min(k.n / 2, Math.max(91, (sg * N / 0.05) ** 2 / 365));
     for (let i = rows[rows.length - 1].i + 1; i < j; i++) {
       const nd = P.d[j] - P.d[i]; if (nd >= k.n) continue; if (nd < nMin) break;
       const gc = growth(AC, P.d[i], P.d[j]), gf = growth(AF, P.d[i], P.d[j]); const gr = gross(P, AC, i, j); if (gr == null || isNaN(gr) || gf == null) continue;
       const v = gr - gf;
       out.push({ i, j, r: v, sc: annualize(v, nd, N), nd, fx: P.s[j] / P.s[i] - 1, gc, gf });
     }
-    return out;
+    const wk = (i) => Math.floor((P.d[i] + 1) / 7);                      // 1 Ocak 1957 salı: hafta pazartesi başlar
+    return k.freq === "m" ? out : out.filter((p) => wk(p.i) !== wk(p.i + 1));   // tamamlanmamış son hafta çizilmez
   }
   /* Aralıktaki kurun gerçek niteliği: günlük, haftalık (seyrek günlük), ay sonu ya da BIS aylık ortalaması */
   function fxKind(c, f, freq, a, b) {
@@ -695,7 +697,7 @@
     if (OP.length) {
       const joined = P.d[OP[0].i] - P.d[lastR.i] <= gap;                             // düz çizginin son noktasından başlar
       S.mainOpenCurve = traces.length; S.mainOpenOff = joined ? 1 : 0;
-      traces.push({ type: "scatter", mode: "lines", name: "open", line: { color: css("--accent"), width: 2, dash: "dash" }, connectgaps: false,
+      traces.push({ type: "scatter", mode: "lines", name: "open", line: { color: css("--accent"), width: 2, dash: "3px,2px" }, connectgaps: false,
         x: [...(joined ? [P.iso[lastR.i]] : []), ...OP.map((p) => P.iso[p.i])], y: [...(joined ? [x100(k.ann ? lastR.ann : lastR.r)] : []), ...OP.map((p) => x100(p.sc))],
         text: [...(joined ? [""] : []), ...OP.map((p) => `<b>${yearly ? L("Yıllıklandırılmış", "Annualised") : L(`${nf(k.n)} güne ölçeklenmiş`, `Scaled to ${nf(k.n)} days`)}: ${pct(p.sc, 2)}</b><br>${fdate(P.iso[p.j])} ${L("itibarıyla", "to date")}: ${pct(p.r, 2)} (${nf(p.nd)} ${L("gün", "days")})<br>` +
           `${L(`${k.c} getirisi`, `${k.c} return`)}: ${pct(p.gc - 1, 2)} · ${k.f}/${k.c}: ${pct(p.fx, 2)}`)],

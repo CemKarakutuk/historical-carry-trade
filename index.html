@@ -550,7 +550,7 @@
     <p>Yatırımcı borç aldığı dövizi hedef para birimine çevirip faize yatırır. Kur riskini açık bırakır. Vade sonunda bakiyeyi spot kurdan fonlama para birimine çevirip borcu faiziyle öder. Getiri, kalan kâr veya zararın başlangıçtaki borca oranıdır.</p>
     <p class="eq"><i>R</i> = <span class="fr"><span><i>S</i>(<i>t</i><sub>0</sub>)</span><span><i>S</i>(<i>t</i><sub>1</sub>)</span></span> × <i>G<sub>C</sub></i> − <i>G<sub>F</sub></i></p>
     <p><i>S</i> bir birim fonlama parası karşılığındaki hedef para miktarıdır. <i>G<sub>C</sub></i> yatırımın, <i>G<sub>F</sub></i> marj dâhil borcun birikim katsayısıdır. Vade gününde kur yoksa ilk izleyen kur kullanılır. Gerçekleşen vade <i>n</i> gün ise yıllıklandırılmış getiri <span class="mx">(1 + <i>R</i>)<sup>365/<i>n</i></sup> − 1</span> olur. Yıllıklandırma kısa vadeli getirileri büyütebilir.</p>
-    <p>Kesikli çizgi vadesi dolmamış işlemleri gösterir. Bu işlemler son kurla değerlenir, 365 güne veya seçilen vadeye ölçeklenir ve istatistiklere girmez. Bir yıla kadar vadelerde en az 30–91 gün geçmiş olmalıdır. Süre, kur volatilitesi arttıkça uzar.</p>
+    <p>Kesikli çizgi vadesi dolmamış işlemleri haftalık noktalarla gösterir. Bu işlemler son kurla değerlenir, 365 güne veya seçilen vadeye ölçeklenir ve istatistiklere girmez. Çizgi, geçen süre kısaldığında biter. 365 günlük vadede bu sınır kur volatilitesine göre 91–182 gündür.</p>
 
     <h3>Faiz ve kur verileri</h3>
     <p>Günlük faiz kullanılmayan serilerde ayın tüm günlerinde o ayın yıllık faizi (<i>r</i>, %) geçerlidir. Günlük birikim katsayısı basit faizde <span class="mx">1 + <i>r</i> / (100 × <i>B</i>)</span>, efektif faizde <span class="mx">(1 + <i>r</i>/100)<sup>1/365</sup></span> olur. <i>B</i> USD, EUR, CHF, FRF ve NLG için 360, diğer para birimleri için 365’tir.</p>
@@ -624,7 +624,7 @@
     <p>The investor borrows in the funding currency, converts the proceeds into the target currency and earns interest without hedging FX risk. At maturity, the investor converts the balance back at spot and repays principal and interest. The return is the resulting profit or loss divided by the original loan.</p>
     <p class="eq"><i>R</i> = <span class="fr"><span><i>S</i>(<i>t</i><sub>0</sub>)</span><span><i>S</i>(<i>t</i><sub>1</sub>)</span></span> × <i>G<sub>C</sub></i> − <i>G<sub>F</sub></i></p>
     <p><i>S</i> is the number of target currency units per funding currency unit. <i>G<sub>C</sub></i> and <i>G<sub>F</sub></i> are the investment and debt growth factors, including the funding spread on the debt. The trade closes at the first available rate on or after maturity. Annualising over the actual <i>n</i> days as <span class="mx">(1 + <i>R</i>)<sup>365/<i>n</i></sup> − 1</span> can magnify short-term returns.</p>
-    <p>The dashed line shows open trades. They are valued at the latest exchange rate, scaled to 365 days or the selected holding period and excluded from the statistics. For holding periods of up to one year, at least 30–91 days must have passed. The minimum rises with FX volatility.</p>
+    <p>The dashed line shows open trades at weekly points. They are valued at the latest exchange rate, scaled to 365 days or the selected holding period and excluded from the statistics. The line ends where too little time has passed. For a 365-day holding period, that limit is 91–182 days, depending on exchange rate volatility.</p>
 
     <h3>Interest rates and exchange rates</h3>
     <p>Without daily data, each day uses the annual rate <i>r</i> (%) for that month. The daily factor is <span class="mx">1 + <i>r</i> / (100 × <i>B</i>)</span> for simple rates and <span class="mx">(1 + <i>r</i>/100)<sup>1/365</sup></span> for effective rates. <i>B</i> is 360 for USD, EUR, CHF, FRF and NLG, and 365 otherwise.</p>
@@ -734,6 +734,6 @@
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=80"></script>
+<script src="assets/js/app.js?v=81"></script>
 </body>
 </html>
