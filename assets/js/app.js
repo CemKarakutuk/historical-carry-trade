@@ -390,7 +390,60 @@
   }
   const narrow = () => window.innerWidth < 700;
   const plotConfig = () => ({ responsive: true, displaylogo: false, locale: isEN() ? "en" : "tr", displayModeBar: window.innerWidth >= 700 ? "hover" : false,
-    modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d", "zoomIn2d", "zoomOut2d"] });
+    modeBarButtonsToRemove: ["toImage", "lasso2d", "select2d", "autoScale2d", "zoomIn2d", "zoomOut2d"], modeBarButtonsToAdd: [pngBtn()] });
+  /* Grafik adları: grafiğin içindeki başlık ve indirilen PNG'nin başlığı */
+  const MK_NAME = {
+    mkInf: ["Yıllık enflasyon (TÜFE)", "Annual inflation (CPI)"], mkReer: ["Reel efektif döviz kuru (REER)", "Real effective exchange rate (REER)"],
+    mkExt: ["Rezervlerin kısa vadeli dış borcu ve ithalatı karşılama oranı", "Reserve cover of short-term external debt and imports"], mkRes: ["Uluslararası rezervler", "International reserves"],
+    mkTr: ["TCMB rezervleri", "CBRT reserves"], mkTrRatio: ["TCMB rezervleri / kısa vadeli dış borç", "CBRT reserves / short-term external debt"], mkGold: ["TCMB rezervlerinin bileşimi", "Composition of CBRT reserves"],
+    mkCa: ["Cari denge ve finansman", "Current account and financing"], mkGrowth: ["Reel GSYH büyümesine katkılar", "Contributions to real GDP growth"], mkTrade: ["İhracat ve ithalat hacmi, yıllık değişim", "Export and import volumes, annual change"],
+    mkImp: ["Mal ihracatı ve ithalatı", "Goods exports and imports"], mkLab: ["İşsizlik ve atıl işgücü oranı", "Unemployment and labour underutilisation"], mkLabP: ["İşgücüne katılma ve istihdam oranı", "Participation and employment rates"],
+    mkLabN: ["İstihdam ve işsiz sayısı", "Employed and unemployed"], mkFisc: ["Kamu maliyesi", "Public finances"], mkCredit: ["Özel sektör kredisi", "Private sector credit"],
+    mkBank: ["Yabancı bankaların yurt içi bankalardan alacakları", "Foreign bank claims on domestic banks"], mkFgn: ["Yabancıların yerel para cinsi devlet tahvili alımı", "Foreign purchases of local-currency government bonds"],
+  };
+  const TITLED = new Set(["mkExt", "mkRes", "mkTr", "mkTrRatio", "mkGrowth", "mkTrade", "mkCredit", "mkBank", "mkFgn"]);   // aynı başlık altında birden çok grafik
+  function inTitle(layout, text) {
+    layout.annotations = (layout.annotations || []).concat({ name: "ttl", xref: "paper", yref: "paper", x: 0, y: 1, xanchor: "left", yanchor: "bottom", yshift: 5, showarrow: false, text: `<b>${esc(text)}</b>`, font: { size: 13, color: css("--ink") } });
+    layout.margin.t = Math.max(layout.margin.t, 34);
+  }
+  function chartInfo(id) {                               // [başlık, alt başlık]
+    const k = cfg(), tx = (i) => $(i).textContent.trim(), p = progById(k.prog);
+    if (MK_NAME[id]) return [`${cn(k.c)} · ${L(...MK_NAME[id])}`, ""];
+    switch (id) {
+      case "mainChart": return [tx("mainTitle"), L("İşlemlerin açılış tarihine göre. Noktalı çizgi vadesi dolmamış işlemlerdir.", "By trade opening date. The dotted line shows trades that have not matured.")];
+      case "rateChart": return [L(`Faiz ve enflasyon · ${k.c} ve ${k.f}`, `Interest rates and inflation · ${k.c} and ${k.f}`), ""];
+      case "fxChart": return [L(`Döviz kuru · ${k.f}/${k.c}`, `Exchange rate · ${k.f}/${k.c}`), ""];
+      case "cvrChart": return [L("Faiz farkı / kur volatilitesi (CVR)", "Carry-to-volatility ratio (CVR)") + ` · ${k.f} ${L("fonlama", "funding")}`, ""];
+      case "tailChart": return [L("Getiri dağılımı", "Return distribution") + ` · ${k.c} · ${k.f} ${L("fonlama", "funding")} · ${nf(k.n)} ${L("gün", "days")}`, ""];
+      case "ewChart": return [L("Program karşılaştırması", "Program comparison"), S.ewSub || ""];
+      case "cumChart": return [tx("cumTitle") + (S.cumSub ? ` · ${S.cumSub}` : ""), L("✖ krizle çıkış, ● düzenli çıkış", "✖ crisis exit, ● orderly exit")];
+      case "rgChart": return [L("REER’in trendden sapması", "REER deviation from trend") + ` · ${$("rgT").querySelector("[aria-checked=true]").innerText.trim()}`, L("○ başlangıç, ✖ krizle çıkıştan önceki ay, ● düzenli çıkıştan önceki ay, ◆ son veri", "○ start, ✖ month before a crisis exit, ● month before an orderly exit, ◆ latest data")];
+      default: { const t = { decChart: "decTitle", empChart: "empTitle", premChart: "premTitle", volChart: "volTitle", compChart: "compTitle" }[id]; return [t ? tx(t) : document.title, ""]; }
+    }
+  }
+  /* PNG: beyaz zemin, başlık, gösterge (ekranda gizliyse de) ve site adresi eklenir; görünen tarih aralığı korunur */
+  async function savePng(gd) {
+    const [T, sub] = chartInfo(gd.id), W = gd.clientWidth, head = sub ? 64 : 46, foot = 24, src = gd.layout, m = Object.assign({ l: 62, r: 18, t: 36, b: 44 }, src.margin);
+    const data = gd.data.map((t) => Object.assign({}, t)), names = new Set(), layout = Object.assign({}, src, { width: W, autosize: false, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff" });
+    let H = gd._fullLayout.height + head + foot, b = m.b + foot;
+    layout.annotations = (src.annotations || []).filter((a) => a.name !== "ttl");
+    if (layout.annotations.length < (src.annotations || []).length) m.t = 14;
+    if (["cvrChart", "premChart", "volChart", "compChart"].includes(gd.id)) {     // ekranda gösterge üstteki ülke düğmeleridir
+      for (const t of data) { const n = t.name && t.showlegend !== false && !names.has(t.name); if (n) names.add(t.name); t.showlegend = !!n; delete t.legendgroup; }
+      const wd = [...names].map((n) => n.length * 6.7 + 50), fit = W - m.l - m.r, rows = wd.reduce((x, z) => x + z, 0) <= fit ? 1 : Math.ceil(names.size / Math.max(1, Math.floor(fit / Math.max(...wd))));   // sütunlar en uzun ada göre
+      layout.showlegend = names.size > 0; b += 20 * rows + 8; H += 20 * rows + 8;
+      layout.legend = { orientation: "h", x: 0, xref: "paper", yref: "container", y: foot / H, yanchor: "bottom", font: { size: 12 } };
+    } else if (src.legend && src.legend.yref === "container") layout.legend = Object.assign({}, src.legend, { y: foot / H });
+    layout.height = H; layout.margin = Object.assign({}, m, { t: m.t + head, b });
+    layout.title = { text: `<b>${esc(T)}</b>${sub ? `<br><span style="font-size:12px;color:${css("--muted")}">${esc(sub)}</span>` : ""}`, x: 0, xref: "container", xanchor: "left", y: 1, yref: "container", yanchor: "top", pad: { l: 16, t: 14 }, font: { size: W < 700 ? 14 : 17, color: css("--ink") } };
+    layout.annotations.push({ xref: "paper", yref: "paper", x: 1, y: 0, xanchor: "right", yanchor: "bottom", yshift: -b + 5, showarrow: false, text: "cemkarakutuk.github.io/historical-carry-trade", font: { size: 11, color: css("--muted") } });
+    const url = await Plotly.toImage({ data, layout, config: { locale: isEN() ? "en" : "tr" } }, { format: "png", width: W, height: H, scale: 2 });
+    const a = document.createElement("a"), tr = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", İ: "i" };
+    a.href = url; a.download = T.toLowerCase().replace(/[çğıöşüİ]/g, (x) => tr[x]).normalize("NFD").replace(/[\u0300-\u036f’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";
+    document.body.append(a); a.click(); a.remove();
+    return url;
+  }
+  const pngBtn = () => ({ name: L("PNG indir", "Download PNG"), icon: Plotly.Icons.camera, click: (gd) => savePng(gd) });
   function baseLayout(ytitle) {
     const ink = css("--ink"), rule = css("--rule");
     return {
@@ -643,8 +696,8 @@
   /* Ana grafik araç çubuğu: çift tık kapalı, "tüm dönem" düğmesi; ek olarak program dönemi */
   function resetMain() { const p = progById($("prog").value); S.range = p ? progRange(p) : null; renderAll(); }
   const mainConfig = () => Object.assign(plotConfig(), { doubleClick: false,
-    modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d", "zoomIn2d", "zoomOut2d", "resetScale2d"],
-    modeBarButtonsToAdd: [{ name: L("Program ±12 ay", "Program ±12 months"), icon: Plotly.Icons.home, click: resetMain },
+    modeBarButtonsToRemove: ["toImage", "lasso2d", "select2d", "autoScale2d", "zoomIn2d", "zoomOut2d", "resetScale2d"],
+    modeBarButtonsToAdd: [pngBtn(), { name: L("Program ±12 ay", "Program ±12 months"), icon: Plotly.Icons.home, click: resetMain },
       { name: L("Tüm dönem", "Full period"), icon: Plotly.Icons.autoscale, click: () => { S.range = null; renderAll(); } }] });
   /* Aynı birikimi veren sabit oran (yıllık %, basit, esas B) */
   const avgRate = (g, nd, B) => (g == null || nd <= 0 ? null : (Math.pow(g, 1 / nd) - 1) * B * 100);
@@ -722,8 +775,8 @@
         hoverformat: L("%d.%m.%Y açılış", "Open: %d %b %Y"), ...xTicks(hi - lo), ticks: "outside", ticklen: 5, range: [iso(lo), iso(hi)], autorange: false },
       yaxis: { fixedrange: true, showgrid: true, gridcolor: css("--grid"), griddash: "dot", zerolinecolor: ink, zerolinewidth: 1.2,
         range: [mn - pad, mx + pad], autorange: false, ticksuffix: "%", exponentformat: "none", separatethousands: true,
-        title: { text: k.ann ? L(`Yıllıklandırılmış getiri (%, ${nf(k.n)} günlük vade)`, `Annualised return (%, ${nf(k.n)}-day holding period)`)
-          : L(`${nf(k.n)} günlük getiri (%)`, `${nf(k.n)}-day return (%)`), font: { color: css("--muted"), size: 12 } } },
+        title: { text: k.ann ? L(`${k.c} yıllıklandırılmış carry getirisi (%, ${nf(k.n)} gün)`, `${k.c} annualised carry return (%, ${nf(k.n)} days)`)
+          : L(`${k.c} ${nf(k.n)} günlük carry getirisi (%)`, `${k.c} ${nf(k.n)}-day carry return (%)`), font: { color: css("--muted"), size: 12 } } },
       shapes: sh.shapes, annotations: sh.ann,
     };
     // hesaplamada seçili açılış günü
@@ -1818,6 +1871,7 @@
       layout.yaxis.autorange = true; layout.barmode = opts.barmode || "relative"; layout.bargap = 0.1;
       layout.legend = { orientation: "h", x: 0, xref: "paper", yref: "container", y: 0, yanchor: "bottom", font: { size: 12 } }; layout.margin.b = 82; layout.margin.t = 18;   // lejant kutunun en altında: yıl etiketlerine binmez   // lejant altta: üstteki olay işaretleri ve program etiketleri açık kalsın
       layout.shapes = [...sh.shapes, ...(opts.shapes || [])]; layout.annotations = sh.ann;
+      if (TITLED.has(id)) inTitle(layout, L(...MK_NAME[id]));
       if (opts.y2) layout.yaxis2 = Object.assign({ overlaying: "y", side: "right", showgrid: false, zeroline: false, fixedrange: true, title: { text: opts.y2, font: { color: css("--muted"), size: 12 } } }, opts.y2x || {});
       if (opts.suffix) layout.yaxis.ticksuffix = opts.suffix;
       if (opts.zero) layout.yaxis.rangemode = "tozero";
@@ -2582,7 +2636,7 @@
   const EW_DISP = [["raw", "Değer", "Value"], ["chg", "t = 0’a göre değişim", "Change from t = 0"], ["idx", "t = 0 = 100", "t = 0 = 100"]];
   const ewUnit = (m, disp, k) => ((disp === "raw" && m === "cum") || (disp === "idx" && ewL(m)) ? L("Endeks (t = 0 = 100)", "Index (t = 0 = 100)") : disp === "raw" ? pvUnit(m, "raw", k) : ewL(m) ? L("% değişim", "% change") : ["%", "pp"].includes(pvMeta(m)[3]) ? L("Puan değişim", "Change, pp") : L("Değişim", "Change"));
 
-  const EW_DEF = { t0: "start", m: null, pre: 24, post: 60, disp: "raw", lay: "pan", fq: {}, peer: false, avg: ["ok", "bad", "all"], stat: "avg", ms: ["reer", "res", "unR", "resStd"], ps: [], cb: "UYU-1990", cn: 0 };
+  const EW_DEF = { t0: "start", m: null, pre: 24, post: 60, disp: "raw", dm: {}, lay: "pan", fq: {}, peer: false, avg: ["ok", "bad", "all"], stat: "avg", ms: ["reer", "res", "unR", "resStd"], ps: [], cb: "UYU-1990", cn: 0 };
   S.ew = (() => { let o = {}; try { o = JSON.parse(safeGet("dzc-olay") || "{}") || {}; } catch (_) { o = {}; }
     const s = Object.assign({}, EW_DEF, o), okM = (m) => PV_METRICS.some((q) => q[0] === m);
     delete s.base; s.fq = s.fq && typeof s.fq === "object" && !Array.isArray(s.fq) ? Object.assign({}, s.fq) : {};
@@ -2590,9 +2644,12 @@
     s.ms = (Array.isArray(s.ms) ? s.ms : EW_DEF.ms).map((m) => { const v = EW_VF[m]; if (v && v.m !== m) { s.fq[v.m] = v.f; return v.m; } return m; }).filter((m, q, a) => a.indexOf(m) === q);
     s.ms = s.ms.filter(okM).slice(0, 8); s.ps = Array.isArray(s.ps) ? s.ps : []; s.avg = Array.isArray(s.avg) ? s.avg : [];
     if (!EW_DISP.some((q) => q[0] === s.disp)) s.disp = "raw";
+    s.dm = s.dm && typeof s.dm === "object" && !Array.isArray(s.dm) ? Object.fromEntries(Object.entries(s.dm).filter(([, d]) => EW_DISP.some((q) => q[0] === d))) : {};
     if (!["start", "exit"].includes(s.t0) && !(s.t0 === "m" && Number.isInteger(s.m))) s.t0 = "start";
     delete s.n; delete s.W;
     return s; })();
+  /* Göstergenin gösterimi: grafiğin kendi seçimi (dm), yoksa üstteki ortak seçim. Tek grafikte hep ortak seçim */
+  const ewDp = (m) => (S.ew.lay === "pan" && S.ew.dm[m]) || S.ew.disp;
   const ewSave = () => safeSet("dzc-olay", JSON.stringify(S.ew));
   const mLast = () => S.mOf[Math.min(S.lastDay, S.ND - 1)];
   const ewMs = (p) => S.mOf[dnum(p.start)], ewMe = (p) => (p.end ? S.mOf[dnum(p.end)] : null);
@@ -2662,12 +2719,12 @@
     return w ? R.find((a) => a.n > 1) || R[0] : R.reduce((a, b) => (b.n > a.n ? b : a));
   }
   function ewAvg1(m, g, p, k, fam) {                      // m: seri, fam: gösterge
-    const E = S.ew, step = ewStep(m), lev = ewL(m), t0p = ewT0(p), I = [], X = [];
+    const E = S.ew, dp = ewDp(fam), step = ewStep(m), lev = ewL(m), t0p = ewT0(p), I = [], X = [];
     for (let i = -Math.floor(E.pre / step); i <= Math.floor(E.post / step); i++) { I.push(i); X.push(i * step); }
     const yOf = (q) => {                                 // q programının aynı olay aylarındaki değerleri; eksikse null
-      const t0 = ewT0(q), A = ewSer(m, q.cur, k), b = ewBase(A, t0), y = ewTf(A, E.disp, b, t0 - E.pre - 11, t0 + E.post + step), o = [];
-      if (lev && E.disp === "raw" && b < 0) return null;
-      for (const x of X) { const j = ewI(A, t0, x); let v = y[j]; if (v == null || !isFinite(v)) return null; if (lev && E.disp === "raw" && m !== "cum") { if (A.seg[j] !== A.seg[b]) return null; v = 100 * v / A.v[b]; } o.push(v); }
+      const t0 = ewT0(q), A = ewSer(m, q.cur, k), b = ewBase(A, t0), y = ewTf(A, dp, b, t0 - E.pre - 11, t0 + E.post + step), o = [];
+      if (lev && dp === "raw" && b < 0) return null;
+      for (const x of X) { const j = ewI(A, t0, x); let v = y[j]; if (v == null || !isFinite(v)) return null; if (lev && dp === "raw" && m !== "cum") { if (A.seg[j] !== A.seg[b]) return null; v = 100 * v / A.v[b]; } o.push(v); }
       return o;
     };
     const mem = [], out = [];
@@ -2676,20 +2733,20 @@
     }
     if (mem.length < 2) return { n: mem.length, mem, out, x: X, y: null };
     const f = E.stat === "med" ? median : mean; let y = I.map((_, i) => f(mem.map((q) => q[1][i])));
-    if (lev && E.disp === "raw" && m !== "cum") { const A = ewSer(ewPick(fam, p, k), p.cur, k), b = ewBase(A, t0p); if (b >= 0) y = y.map((v) => v / 100 * A.v[b]); else y = null; }   // seviye: t = 0'da seçili programın değerine eşitlenir
+    if (lev && dp === "raw" && m !== "cum") { const A = ewSer(ewPick(fam, p, k), p.cur, k), b = ewBase(A, t0p); if (b >= 0) y = y.map((v) => v / 100 * A.v[b]); else y = null; }   // seviye: t = 0'da seçili programın değerine eşitlenir
     return { n: mem.length, mem, out, x: X, y };
   }
 
   function renderEwChart(k, p, PS, ms) {
     const E = S.ew, gd = $("ewChart"), traces = [], none = [], units = [], solo = PS.length === 1;
-    const oneOk = E.lay === "one" && new Set(ms.map((m) => ewUnit(m, E.disp, k))).size <= 2, pan = !oneOk;
+    const oneOk = E.lay === "one" && new Set(ms.map((m) => ewUnit(m, ewDp(m), k))).size <= 2, pan = !oneOk;
     S.ewData = [];
     const rows = [];                                     // panel başına gösterge
     // kutudaki satır adı: gösterge, çakışmıyorsa parantezsiz
     const cutP = (m) => ewName(m).replace(/ \([^)]*\)$/, ""), shortN = (m) => (ms.some((q) => q !== m && cutP(q) === cutP(m)) ? ewName(m) : cutP(m));
     const GR = pan ? EW_GRP.filter((g) => E.avg.includes(g[0])) : [], AV = [];
     ms.forEach((m) => {
-      const unit = ewUnit(m, E.disp, k), before = traces.length, qi = rows.length;
+      const dp = ewDp(m), unit = ewUnit(m, dp, k), before = traces.length, qi = rows.length;
       if (!units.includes(unit)) units.push(unit);
       const ax = pan ? (qi ? "y" + (qi + 1) : "y") : units.indexOf(unit) ? "y2" : "y";
       PS.forEach((q, qn) => {
@@ -2705,12 +2762,12 @@
           S.ewData.push({ name: `${ewName(m)} · ${name} (${unit})`, x, y: yy }); return true;
         };
         const A = ewSer(ewPick(m, q, k), q.cur, k), b0 = ewBase(A, t0), col = pan ? (solo ? css("--accent") : q.m0 != null ? "#1c2733" : progCol(q, S.P.indexOf(q))) : PCOL[S.ew.ms.indexOf(m) % PCOL.length];
-        const y = ewTf(A, E.disp, b0, lo, hi);
+        const y = ewTf(A, dp, b0, lo, hi);
         const nm1 = pan ? pLabel(q) : solo ? ewName(m) : `${ewName(m)} · ${pLabel(q)}`;
         if (!put(A, y, nm1, { color: col, width: q === p ? 2.4 : 1.6, dash: pan || !qn ? "solid" : ["dash", "dot", "dashdot"][(qn - 1) % 3] }, pLabel(q))) none.push(`${ewName(m)} (${pLabel(q)})`);
         if (E.peer && pan && q === p) {
-          let B = ewPeer(A.m, q.cur, k); if (EW_FAM[m] && ewBase(B, t0) < 0) B = ewPeer(EW_FAM[m].A, q.cur, k); let yb = ewTf(B, E.disp, ewBase(B, t0), lo, hi);
-          if (E.disp === "raw" && B.L && m !== "cum") { yb = b0 < 0 ? yb.map(() => null) : yb.map((v) => (v == null ? null : v / 100 * A.v[b0])); }   // seviye: t = 0'da programın değerine eşitlenir
+          let B = ewPeer(A.m, q.cur, k); if (EW_FAM[m] && ewBase(B, t0) < 0) B = ewPeer(EW_FAM[m].A, q.cur, k); let yb = ewTf(B, dp, ewBase(B, t0), lo, hi);
+          if (dp === "raw" && B.L && m !== "cum") { yb = b0 < 0 ? yb.map(() => null) : yb.map((v) => (v == null ? null : v / 100 * A.v[b0])); }   // seviye: t = 0'da programın değerine eşitlenir
           put(B, yb, L("EM medyanı", "EM median"), { color: css("--muted"), width: 1.4, dash: "dot" });
         }
       });
@@ -2726,14 +2783,14 @@
     const note = [];
     if (E.lay === "one" && !oneOk) note.push(L("Birimler farklı olduğu için veriler ayrı grafiklerde.", "Shown in separate charts because the units differ."));
     if (none.length) note.push(L(`Bu dönemde veri yok: ${none.join(", ")}.`, `No data for this period: ${none.join(", ")}.`));
-    if (E.disp === "idx" && ms.some((m) => !ewL(m))) note.push(L("Oranlar ve EMP endekslenmez, t = 0’a göre farkı gösterilir.", "Rates and EMP are not indexed. They show the change from t = 0."));
+    if (E.disp === "idx" && ms.some((m) => !ewL(m) && ewDp(m) === "idx")) note.push(L("Oranlar ve EMP endekslenmez, t = 0’a göre farkı gösterilir.", "Rates and EMP are not indexed. They show the change from t = 0."));
     if (E.t0 === "m" && !solo) note.push(L("Eklenen programlar kendi başlangıç ayından çizilir.", "Added programs are plotted from their own start month."));
     if (E.peer) note.push(pan ? L("EM medyanı, diğer 13 para biriminin aynı aylardaki medyanıdır. Endeks ve tutarlarda t = 0’da programın değerine eşitlenir.", "The EM median covers the other 13 currencies in the same months. For indices and amounts it equals the program’s value at t = 0.") : L("EM medyanı için “Her veri ayrı” seçin.", "Choose “Separate charts” to see the EM median."));
     if (E.avg.length) note.push(pan ? L(`Ortalamada programlar ${E.t0 === "exit" ? "çıkış" : "başlangıç"} ayına göre hizalanır. Endeks ve tutarlar t = 0’da ana çizgiye eşitlenir.`, `Averages align programs by ${E.t0 === "exit" ? "exit" : "start"} month. Indices and amounts equal the main line at t = 0.`) : L("Program ortalamaları için “Her veri ayrı” seçin.", "Choose “Separate charts” to see program averages."));
     renderEwMem(AV);
     if (ms.some((m) => m === "carry" || m === "retRel")) note.push(L(`Carry getirisi, o ay açılan işlemin ${nf(k.n)} günlük getirisidir.`, `Carry return is the ${nf(k.n)}-day return on trades opened in that month.`));
     $("ewNote").textContent = note.join(" ");
-    if (!traces.length) { gd.style.height = "260px"; return msg(gd, E.ms.length ? L("Seçilen dönemde veri yok.", "No data for the selected period.") : L("Grafiğe veri ekleyin.", "Add data to the chart.")); }
+    if (!traces.length) { gd.style.height = "260px"; if (gd.removeAllListeners) gd.removeAllListeners("plotly_afterplot"); ewDisps(gd, []); return msg(gd, E.ms.length ? L("Seçilen dönemde veri yok.", "No data for the selected period.") : L("Grafiğe veri ekleyin.", "Add data to the chart.")); }
     clearMsg(gd);
     const n = pan ? rows.length : 1, PH = n === 1 ? 380 : n === 2 ? 250 : 205, H = `${n * PH + (solo && pan ? 70 : 94)}px`;
     if (gd.style.height !== H) gd.style.height = H;
@@ -2746,15 +2803,15 @@
     layout.xaxis = { range: [-E.pre - 0.4, E.post + 0.4], fixedrange: true, showticklabels: false, ticks: "", showgrid: false, zeroline: false, linecolor: css("--ink-2"),
       anchor: pan && n > 1 ? "y" + n : "y" };
     const yBase = (t) => ({ fixedrange: true, showgrid: true, gridcolor: css("--grid"), griddash: "dot", zeroline: true, zerolinecolor: css("--rule"), zerolinewidth: 1, title: { text: t, font: { color: css("--muted"), size: 11.5 } } });
-    const logOf = (ax) => { if (E.disp === "chg") return false; const v = traces.filter((t) => t.yaxis === ax).flatMap((t) => t.y.filter((z) => z != null)); return v.every((z) => z > 0) && Math.max(...v) / Math.min(...v) > 20; };
+    const logOf = (ax, m) => { if ((m ? ewDp(m) : E.disp) === "chg") return false; const v = traces.filter((t) => t.yaxis === ax).flatMap((t) => t.y.filter((z) => z != null)); return v.every((z) => z > 0) && Math.max(...v) / Math.min(...v) > 20; };
     const LOGAX = { type: "log", tickvals: Array.from({ length: 36 }, (_, i) => [1, 2, 5][i % 3] * 10 ** (Math.floor(i / 3) - 3)), tickformat: "~r" };
     layout.annotations = []; layout.shapes = [];
     if (pan) {
       const gap = n > 1 ? 34 / (n * PH) : 0, h = (1 - gap * (n - 1)) / n;
       rows.forEach((m, i) => {
-        const top = 1 - i * (h + gap), id = i ? "yaxis" + (i + 1) : "yaxis", ax = i ? "y" + (i + 1) : "y", lg = logOf(ax);
-        layout[id] = Object.assign(yBase(ewUnit(m, E.disp, k) + (lg ? L(", log", ", log") : "")), { domain: [Math.max(0, top - h), top] }, lg ? LOGAX : {});
-        layout.annotations.push({ xref: "paper", yref: "paper", x: 0, y: top, xanchor: "left", yanchor: "bottom", yshift: 3, xshift: gd.clientWidth < 620 ? -52 : 0, showarrow: false, text: `<b>${esc(ewName(m))}</b>${EW_FAM[m] ? ` · ${ewFL(EW_VF[ewPick(m, p, k)].f)}` : ""}`, font: { size: gd.clientWidth < 620 ? 12 : 13, color: css("--ink") } });
+        const top = 1 - i * (h + gap), id = i ? "yaxis" + (i + 1) : "yaxis", ax = i ? "y" + (i + 1) : "y", lg = logOf(ax, m);
+        layout[id] = Object.assign(yBase(ewUnit(m, ewDp(m), k) + (lg ? L(", log", ", log") : "")), { domain: [Math.max(0, top - h), top] }, lg ? LOGAX : {});
+        layout.annotations.push({ xref: "paper", yref: "paper", x: 0, y: top, xanchor: "left", yanchor: "bottom", yshift: 3, xshift: E.lay === "pan" ? 7 : 0, showarrow: false, text: `<b>${esc(ewName(m))}</b>${EW_FAM[m] ? ` · ${ewFL(EW_VF[ewPick(m, p, k)].f)}` : ""}`, font: { size: gd.clientWidth < 620 ? 12 : 13, color: css("--ink") } });
       });
     } else {
       units.slice(0, 2).forEach((u, i) => { const lg = logOf(i ? "y2" : "y"); layout[i ? "yaxis2" : "yaxis"] = Object.assign(yBase(u + (lg ? L(", log", ", log") : "")), i ? { overlaying: "y", side: "right", showgrid: false, zeroline: false } : {}, lg ? LOGAX : {}); });
@@ -2768,6 +2825,7 @@
     layout.shapes.push({ type: "rect", xref: "x", yref: "paper", x0: -E.pre - 0.4, x1: 0, y0: 0, y1: 1, fillcolor: "rgba(107,118,130,0.07)", line: { width: 0 }, layer: "below" },
       { type: "line", xref: "x", yref: "paper", x0: 0, x1: 0, y0: 0, y1: 1, line: { color: css("--ink"), width: 1.6 } });
     // lejant: tek programda yalnız EM medyanı, birden çok programda programlar; tek grafikte göstergeler
+    S.ewSub = `${pLabel(p)} · t = 0: ${ewLab(T0)}`;
     const seen = new Set();
     if (!(pan && solo && !E.peer && !GR.length)) for (const t of traces) if (!seen.has(t.name)) { seen.add(t.name); t.showlegend = true; t.legendgroup = t.name; } else t.legendgroup = t.name;
     layout.showlegend = seen.size > 0;
@@ -2777,16 +2835,25 @@
       for (const t of seen) { const z = t.length * 6.7 + 50; if (w && w + z > W) { lr++; w = 0; } w += z; }
       layout.margin.b = 62 + 26 * lr; gd.style.height = `${n * PH + 74 + 26 * lr}px`;
     }
-    Plotly.react(gd, traces, layout, plotConfig()); Plotly.Plots.resize(gd);
-    S.ewTip = { traces, ms: ms.filter((m) => traces.some((t) => t.meta.m === m)), shortN, hLab, pre: E.pre, post: E.post, disp: E.disp }; ewTipHide(); ewTipBind(gd);
+    Plotly.react(gd, traces, layout, plotConfig()); { const place = () => ewDisps(gd, pan && E.lay === "pan" ? rows : []); gd.removeAllListeners("plotly_afterplot"); gd.on("plotly_afterplot", place); place(); } Plotly.Plots.resize(gd);
+    S.ewTip = { traces, ms: ms.filter((m) => traces.some((t) => t.meta.m === m)), shortN, hLab, pre: E.pre, post: E.post }; ewTipHide(); ewTipBind(gd);
+  }
+  /* Her grafiğin sol üstünde kendi gösterim seçimi */
+  function ewDisps(gd, rows) {
+    const sz = gd._fullLayout && gd._fullLayout._size, n = rows.length;
+    $("ewDps").innerHTML = !sz ? "" : rows.map((m, i) => {
+      const lev = ewL(m), O = [["raw", L("Değer", "Value")], ["chg", lev ? L("% değişim", "% change") : L("Değişim", "Change")]], top = gd._fullLayout[i ? "yaxis" + (i + 1) : "yaxis"].domain[1];
+      if (lev && m !== "cum") O.push(["idx", "t₀ = 100"]);
+      const d = ewDp(m), v = O.some((o) => o[0] === d) ? d : m === "cum" ? "raw" : "chg";
+      return `<select data-m="${m}" style="top:${Math.round(sz.t + (1 - top) * sz.h - 21)}px" aria-label="${L("Gösterim", "Display")}: ${esc(ewName(m))}">${O.map((o) => `<option value="${o[0]}"${o[0] === v ? " selected" : ""}>${o[1]}</option>`).join("")}</select>`; }).join("");
   }
   /* Grafikte gezinirken açılan kutu: satırlar veriler, sütunlar programlar ve ortalamalar. Yıllık ve çeyreklik seride o ayı içeren son gözlem soluk yazılır */
   const ewTipHide = () => { $("ewTip").hidden = true; $("ewLine").hidden = true; };
   function ewTipHtml(x) {
-    const T = S.ewTip, cols = [], ptU = (m) => T.disp !== "raw" && !ewL(m) && ["%", "pp"].includes(pvMeta(m)[3]);   // puan farkı: birim satır adında
+    const T = S.ewTip, cols = [], ptU = (m) => ewDp(m) !== "raw" && !ewL(m) && ["%", "pp"].includes(pvMeta(m)[3]);   // puan farkı: birim satır adında
     for (const t of T.traces) if (!cols.some((c) => c.name === t.meta.name)) cols.push({ name: t.meta.name, t });
     const f = (m, v) => { const u = pvMeta(m)[3], lv = ewL(m), sg = (z) => (v > 0 && /[1-9]/.test(z) ? "+" : "") + z;
-      if (T.disp === "raw") return ewFmt(v, u === "%" ? "%" : ""); if (T.disp === "idx" && lv) return nf(v, 1); return sg(lv ? ewFmt(v, "%") : ptU(m) ? ewMinus(nf(v, 1)) : ewFmt(v, "")); };
+      if (ewDp(m) === "raw") return ewFmt(v, u === "%" ? "%" : ""); if (ewDp(m) === "idx" && lv) return nf(v, 1); return sg(lv ? ewFmt(v, "%") : ptU(m) ? ewMinus(nf(v, 1)) : ewFmt(v, "")); };
     const row = (m) => { let any = false; const td = cols.map((c) => { const t = T.traces.find((q) => q.meta.m === m && q.meta.name === c.name); let i = -1; if (t) for (let q = 0; q < t.x.length && t.x[q] <= x; q++) if (t.y[q] != null) i = q;
         if (i < 0 || x - t.x[i] >= t.meta.step) return '<td class="dim">–</td>'; any = true; const per = t.customdata && t.meta.step > 1 ? `<small>${esc(t.customdata[i].split(" · ")[0])}</small>` : "";
         return `<td${t.x[i] !== x ? ' class="old"' : ""}>${f(m, t.y[i])}${per}</td>`; }).join(""); return any ? `<tr><th>${esc(T.shortN(m))}${ptU(m) ? `<small>, ${L("puan", "pp")}</small>` : ""}</th>${td}</tr>` : ""; };
@@ -2957,7 +3024,8 @@
     $("ewYr").addEventListener("change", pick); $("ewMo").addEventListener("change", pick);
     $("ewPrev").addEventListener("click", () => setM(cur() - 1)); $("ewNext").addEventListener("click", () => setM(cur() + 1));
     for (const id of ["pre", "post"]) sel("ew_" + id, (v) => { E[id] = +v; });
-    sel("ewDisp", (v) => { E.disp = v; }); seg("ewLay", (v) => { E.lay = v; });
+    sel("ewDisp", (v) => { E.disp = v; E.dm = {}; });
+    $("ewDps").addEventListener("change", (e) => { const m = e.target.dataset.m; if (e.target.value === E.disp) delete E.dm[m]; else E.dm[m] = e.target.value; go(); }); seg("ewLay", (v) => { E.lay = v; });
     $("ewPeer").addEventListener("change", (e) => { E.peer = e.target.checked; go(); });
     for (const g of EW_GRP) $("ewA_" + g[0]).addEventListener("change", (e) => { E.avg = e.target.checked ? [...E.avg, g[0]] : E.avg.filter((x) => x !== g[0]); go(); });
     seg("ewStat", (v) => { E.stat = v; });
@@ -3223,6 +3291,7 @@
     const yt = tr === "idx" ? L("Endeks (başlangıç = 100)", "Index (start = 100)") : tr === "pct" ? L("Başlangıca göre % değişim", "% change from start")
       : tr === "diff" ? (cum ? L("Başlangıca göre fark (endeks puanı)", "Change from start (index points)") : mt[3] === "%" || mt[3] === "pp" ? L("Başlangıca göre fark (yüzde puan)", "Change from start (pp)") : L("Başlangıca göre fark", "Change from start"))
       : cum ? L("Endeks (başlangıç = 100)", "Index (start = 100)") : pvUnit(mt[0], "raw", k);   // gösterge adı başlıkta; eksende yalnız birim
+    S.cumSub = tr === "raw" ? "" : yt;
     const layout = baseLayout(yt + (log ? L(", log ölçek", ", log scale") : ""));
     Object.assign(layout, { hovermode: "closest" });
     layout.xaxis = { title: { text: L("Programın başlangıcından itibaren ay", "Months since program start"), font: { color: css("--muted"), size: 12 } },
@@ -3230,9 +3299,10 @@
     layout.yaxis.type = log ? "log" : "linear"; layout.yaxis.fixedrange = false;
     if (tr === "pct" || (tr === "raw" && mt[3] === "%")) layout.yaxis.ticksuffix = "%";
     layout.legend = { orientation: "v", x: 1.01, xanchor: "left", y: 1, font: { size: 11 } };
-    layout.margin.r = narrow() ? 10 : 190;
+    layout.margin.r = narrow() ? 10 : 190; layout.showlegend = !narrow();          // telefonda renkler üstteki program listesinde
     layout.shapes = (cum && tr === "raw") || tr === "idx" ? [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: 100, y1: 100, line: { color: css("--ink"), width: 1 } }]
       : [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: 0, y1: 0, line: { color: css("--rule"), width: 1 } }];
+    inTitle(layout, $("cumTitle").textContent);
     Plotly.react(gd, traces, tidyAnn(layout), plotConfig());
     $("cumNote").textContent = (cum ? L(
       `Programdan önceki ay sonu = 100. Veri eksikse ilk gözlem baz alınır. İşlemler ay sonunda yenilenir. `,

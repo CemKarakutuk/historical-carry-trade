@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=1">
-<link rel="stylesheet" href="assets/css/site.css?v=30">
+<link rel="stylesheet" href="assets/css/site.css?v=31">
 </head>
 <body>
 
@@ -441,7 +441,7 @@
     <span id="ewStatCtl" hidden><span class="seg seg-sm" role="radiogroup" id="ewStat" aria-label="Program özeti / Program summary"><button type="button" role="radio" data-v="avg" aria-checked="true"><span data-lang="tr">Ortalama</span><span data-lang="en">Mean</span></button><button type="button" role="radio" data-v="med" aria-checked="false"><span data-lang="tr">Medyan</span><span data-lang="en">Median</span></button></span></span></div>
   <details class="ew-ps"><summary><span data-lang="tr">Başka program ekle</span><span data-lang="en">Add other programs</span></summary><div class="pc-progs"><button type="button" class="mini" id="ewPsNone"><span data-lang="tr">Hiçbiri</span><span data-lang="en">None</span></button><div id="ewPs" class="pv-prog-list"></div></div></details>
   </div>
-  <div class="ew-wrap"><div class="chart" id="ewChart"></div><div class="ew-line" id="ewLine" hidden></div><div class="ew-tip" id="ewTip" hidden></div></div>
+  <div class="ew-wrap"><div class="chart" id="ewChart"></div><div class="ew-dps" id="ewDps"></div><div class="ew-line" id="ewLine" hidden></div><div class="ew-tip" id="ewTip" hidden></div></div>
   <p class="chart-note" id="ewNote"></p>
   <details class="ew-ps ew-mem" id="ewMem" hidden><summary><span data-lang="tr">Ortalamaya dâhil programlar</span><span data-lang="en">Programs included in the averages</span></summary><div id="ewMemB"></div></details>
   <div class="toolbar"><button type="button" class="btn ghost" id="dlOlay"><span data-lang="tr">Veriyi indir (CSV)</span><span data-lang="en">Download data (CSV)</span></button></div>
@@ -734,6 +734,6 @@
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=82"></script>
+<script src="assets/js/app.js?v=83"></script>
 </body>
 </html>
