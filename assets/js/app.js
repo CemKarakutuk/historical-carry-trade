@@ -107,7 +107,9 @@
   /* Faiz verisi: day = günlük (TRY: TCMB gecelik borçlanma, BRL: Selic, ARS: bankalararası faiz, öbürleri aylık);
      mon = aylık seri, ay boyunca sabit; tlref = TRY'de piyasa faizi (2011'den BIST gecelik repo, 2019'dan TLREF), gerisi day.
      Seçim yalnız Getiri ve Risk'tedir, öbür sekmeler day kullanır. Her seçimin önbelleği ayrıdır. */
-  const S = { _c: { day: {}, mon: {}, tlref: {} }, tryRate: "day", get cache() { return this._c[tryMode()]; }, range: null, tab: "getiri", syncing: false, shOff: new Set() };
+  const S = { _c: { day: {}, mon: {}, tlref: {} }, tryRate: "day", get cache() { return this._c[tryMode()]; },
+    ranges: {}, get range() { return this.ranges[this.tab] || null; }, set range(v) { this.ranges[this.tab] = v; },      // tarih aralığı her sekmede ayrı
+    tab: "getiri", syncing: false, shOff: new Set() };
   /* CDI şimdilik kapalı. Kod duruyor; açmak için true yapın:
      sekme, Programlar ayrıntısındaki CDI, Karşılaştırma'daki CDI göstergesi ve "aynı program ayı" tablosundaki CDI sütunu geri gelir. */
   const CDI_ON = false;
@@ -700,12 +702,13 @@
     const s = steps.find(([d]) => days > d) || steps[steps.length - 1];
     return { ...base, dtick: s[1], tickformat: s[2] };
   }
-  /* Ana grafik araç çubuğu: çift tık kapalı, "tüm dönem" düğmesi; ek olarak program dönemi */
+  /* Ana grafik araç çubuğu: Plotly çift tıkı kapalı (fullMain kullanılır), "tüm dönem" düğmesi; ek olarak program dönemi */
   function resetMain() { const p = progById($("prog").value); S.range = p ? progRange(p) : null; renderAll(); }
+  function fullMain() { S.range = null; renderAll(); }
   const mainConfig = () => Object.assign(plotConfig(), { doubleClick: false,
     modeBarButtonsToRemove: ["toImage", "lasso2d", "select2d", "autoScale2d", "zoomIn2d", "zoomOut2d", "resetScale2d"],
     modeBarButtonsToAdd: [pngBtn(), { name: L("Program ±12 ay", "Program ±12 months"), icon: Plotly.Icons.home, click: resetMain },
-      { name: L("Tüm dönem", "Full period"), icon: Plotly.Icons.autoscale, click: () => { S.range = null; renderAll(); } }] });
+      { name: L("Tüm dönem", "Full period"), icon: Plotly.Icons.autoscale, click: fullMain }] });
   /* Aynı birikimi veren sabit oran (yıllık %, basit, esas B) */
   const avgRate = (g, nd, B) => (g == null || nd <= 0 ? null : (Math.pow(g, 1 / nd) - 1) * B * 100);
   function renderMain(k) {
@@ -794,7 +797,7 @@
     if (!gd.__clickBound) {
       gd.__clickBound = true;
       gd.on("plotly_click", onMainClick);
-      gd.on("plotly_doubleclick", resetMain);
+      gd.on("plotly_doubleclick", fullMain);
     }
 
     const fx = fxKind(k.c, k.f, k.freq, lo, hi).t;
@@ -804,7 +807,7 @@
       `Returns in ${k.f} · ${rTxt[1]} · ${fx}${OP.length ? ` · Dashed line: open trades, ${yearly ? "annualised" : `scaled to ${nf(k.n)} days`}` : ""}`);
     renderStats(k, rows, P);
   }
-  // Tek tık hesaplamayı o günden başlatır; çift tık program dönemine döner
+  // Tek tık hesaplamayı o günden başlatır; çift tık tüm dönemi gösterir
   let clickTimer = null, ignoreUntil = 0;
   function onMainClick(e) {
     if (Date.now() < ignoreUntil) return;
@@ -1431,6 +1434,7 @@
         const f = p.y === "DEM" ? "EUR" : p.y, c = p.x, pr = progById($("prog").value);
         if (pr && pr.cur !== c) $("prog").value = "";
         const ck = $("ck_" + c); if (ck) ck.checked = true;
+        if ($("target").value !== c) S.ranges = {};
         $("target").value = c; $("fund").value = f;
         const d = S.mStart[+$("hmSlider").value];
         S.range = [Math.max(0, d - 3 * 365), Math.min(S.lastDay, d + 2 * 365)];
@@ -3556,7 +3560,7 @@
       if (!fundOk(p.cur, $("fund").value, p)) $("fund").value = "USD";
       const k = cfg();
       setSeg("freqSeg", coverage(p, k).daily ? "d" : "m");
-      S.range = null;                              // varsayılan görünüm hep tüm dönem; program düğmesi daraltır
+      S.ranges = {};                               // varsayılan görünüm hep tüm dönem; program düğmesi daraltır
       const PP = pair(p.cur, k.f, segVal("freqSeg")), i0 = firstAtOrAfter(PP, dnum(p.start));
       $("cStart").value = i0 < PP.n && PP.d[i0] <= pEnd(p) ? PP.iso[i0] : p.start;    // programdaki ilk kur gözlemi
       setHeatMonth(p.end ? S.mOf[dnum(p.end) - 1] : lastMonth());
@@ -3605,7 +3609,7 @@
     $("target").addEventListener("change", () => {
       const p = progById($("prog").value);
       if (p && p.cur !== $("target").value) $("prog").value = "";
-      S.range = null; S.stSc = null; $("cStart").value = ""; renderAll();
+      S.ranges = {}; S.stSc = null; $("cStart").value = ""; renderAll();
     });
     for (const id of ["fund", "margin", "useProxy"]) $(id).addEventListener("change", renderAll);
     const debounce = (fn) => { let t = null; return () => { clearTimeout(t); t = setTimeout(fn, 400); }; };
