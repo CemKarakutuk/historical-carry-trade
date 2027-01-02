@@ -153,6 +153,7 @@ html { overflow-anchor: none; }   /* çubuk daralırken Chrome ve Opera kaydırm
 .ew-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 10px; } .ew-row select { max-width: 13em; } .ew-chips { display: contents; }
 .ew-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; border: 1px solid var(--rule); border-radius: 999px; background: #fff; font-size: .88rem; }
 .ew-chip i[hidden] { display: none; } .ew-chip i { width: 9px; height: 9px; border-radius: 50%; flex: none; } .ew-chip button { border: 0; background: none; color: var(--muted); font-size: 1.05rem; line-height: 1; padding: 3px 7px; cursor: pointer; } .ew-chip button:hover { color: var(--loss); }
+.pv-prog[hidden] { display: none; }
 .pv-prog.off { opacity: .4; cursor: default; }
 .ew-row[hidden], .ew-t0 .seg[hidden] { display: none; }
 .ew-ps { margin: 0 0 10px; } .ew-ps summary { cursor: pointer; font-size: .9rem; color: var(--accent); padding: 4px 0; } .ew-ps .pc-progs { margin-top: 6px; }

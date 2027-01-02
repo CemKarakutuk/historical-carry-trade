@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=1">
-<link rel="stylesheet" href="assets/css/site.css?v=32">
+<link rel="stylesheet" href="assets/css/site.css?v=33">
 </head>
 <body>
 
@@ -445,6 +445,7 @@
     <button type="button" class="mini" id="ewClr"><span data-lang="tr">Temizle</span><span data-lang="en">Clear</span></button><button type="button" class="mini" id="ewReset"><span data-lang="tr">Varsayılana dön</span><span data-lang="en">Reset</span></button></div>
   <div class="ew-row"><span class="ctl-label"><span data-lang="tr">Karşılaştır</span><span data-lang="en">Compare with</span></span>
     <label class="pv-prog"><input type="checkbox" id="ewPeer"><i class="ew-ln" style="border-color:#6b7682"></i><span data-lang="tr">EM medyanı</span><span data-lang="en">EM median</span></label>
+    <label class="pv-prog" id="ewY2Ctl" hidden title="Meksika 1 yıllık bono, Macaristan 2 yıllık faiz takası, Güney Afrika 0–3 yıllık tahvil / Mexico 1-year bill, Hungary 2-year swap, South Africa 0–3 year bonds"><input type="checkbox" id="ewY2"><span data-lang="tr">2 yıllık faizde MXN, HUF ve ZAR dâhil</span><span data-lang="en">2Y: include MXN, HUF and ZAR</span></label>
     <label class="pv-prog"><input type="checkbox" id="ewA_ok"><i class="ew-ln" style="border-color:#1b9e4b"></i><span data-lang="tr">Başarılı programlar</span><span data-lang="en">Successful programs</span></label>
     <label class="pv-prog"><input type="checkbox" id="ewA_bad"><i class="ew-ln" style="border-color:#ef8a00"></i><span data-lang="tr">Başarısız programlar</span><span data-lang="en">Unsuccessful programs</span></label>
     <label class="pv-prog"><input type="checkbox" id="ewA_all"><i class="ew-ln" style="border-color:#1c2733"></i><span data-lang="tr">Tüm programlar</span><span data-lang="en">All programs</span></label>
@@ -570,7 +571,7 @@
     <h3>Faiz ve kur verileri</h3>
     <p>Günlük faiz kullanılmayan serilerde ayın tüm günlerinde o ayın yıllık faizi (<i>r</i>, %) geçerlidir. Günlük birikim katsayısı basit faizde <span class="mx">1 + <i>r</i> / (100 × <i>B</i>)</span>, efektif faizde <span class="mx">(1 + <i>r</i>/100)<sup>1/365</sup></span> olur. <i>B</i> USD, EUR, CHF, FRF, NLG, MXN, HUF ve Mart 2017’den itibaren IDR için 360, diğerleri için 365’tir. Macaristan’ın Eylül 2010 öncesi için 360 gün varsayıldı.</p>
     <p>Selic, Kolombiya bankalararası faizi (TIB), Mart 1991’e kadar Arjantin para piyasası faizi (Mart dâhil), İsrail hazine bonosu ve Uruguay mevduat faizi yıllık efektif oranlardır. Diğer serilerde varsayılan oran basittir. Efektif serilerde “Basit yıllık” seçilirse %100’ü aşan faizler geçersiz sayılır. Her iki para birimi için de vade boyunca faiz verisi gerekir.</p>
-    <p>Günlük faiz TRY’de 1990’dan bankalararası gecelik faiz, Şubat 2002’den TCMB gecelik borçlanma faizi, BRL’de Selic (Haziran 1986’dan), ARS’de 15 güne kadar vadeli bankalararası faizdir (Nisan 1991’den). Selic iş günlerinde, diğerleri takvim günlerinde bileşik işler. “Faiz türü” ayarından aylık faiz veya TLREF seçilebilir. TLREF seçeneğinde 2011–2018 için BIST gecelik repo faizi kullanılır. Faiz farkı ve CVR aylık faizle hesaplanır.</p>
+    <p>Günlük faiz TRY’de 1990’dan bankalararası gecelik faiz, Şubat 2002’den TCMB gecelik borçlanma faizi, BRL’de Selic (Haziran 1986’dan), ARS’de 15 güne kadar vadeli bankalararası faizdir (Nisan 1991’den). Selic iş günlerinde, diğerleri takvim günlerinde bileşik işler. “Faiz türü” ayarından aylık faiz veya TLREF seçilebilir. TLREF seçeneğinde 2011–2018 için BIST gecelik repo faizi kullanılır. Bu serinin 2011’deki uzun boşluklarında TCMB gecelik borçlanma faizi alternatif seri olarak alınır. Faiz farkı ve CVR aylık faizle hesaplanır.</p>
     <p>İstatistikler, seçilen dönemde açılan ve vadesi dolan işlemleri kapsar, grafiğin tarih aralığından bağımsızdır. Program ortalamalarına en az altı ayı programda geçen yıllar ve tümü programda kalan çeyrekler girer. Karşılaştırma sekmesinde taban, t = 0 ayını içeren ay, çeyrek veya yıldır.</p>
     <p>İşlem, vade sonunu izleyen 10 gün (aylık veride 31 gün) içindeki ilk kurla kapanır. Kur yoksa hesaplanmaz. USD dışındaki fonlamada aylık kur, iki para biriminin de gözlendiği son güne aittir.</p>
     <p>Arjantin’de 3 Aralık 2001 – 10 Ocak 2002 arasında bankalararası işlem yapılmadı, mevduat faizi kullanıldı. 11 Ocak – 11 Şubat 2002 kurları Arjantin Merkez Bankası’nın yayımladığı serbest piyasa kurlarıdır. Mevduat kısıtlaması sırasında resmî kurla kapanan işlemlerin getirisi varsayımsaldır.</p>
@@ -645,7 +646,7 @@
     <h3>Interest rates and exchange rates</h3>
     <p>Without daily data, each day uses the annual rate <i>r</i> (%) for that month. The daily factor is <span class="mx">1 + <i>r</i> / (100 × <i>B</i>)</span> for simple rates and <span class="mx">(1 + <i>r</i>/100)<sup>1/365</sup></span> for effective rates. <i>B</i> is 360 for USD, EUR, CHF, FRF, NLG, MXN, HUF and, from March 2017, IDR, and 365 otherwise. For Hungary, 360 is assumed before September 2010.</p>
     <p>Default effective annual rates include Brazil’s Selic, Colombia’s interbank rate (TIB), Argentina’s money market rate through March 1991 and the Israeli Treasury bill and Uruguayan deposit proxies. Other rates default to simple annual rates. If “Simple annual” is applied to effective series, rates above 100% are treated as invalid. Both legs require rate data throughout the trade.</p>
-    <p>Daily rates are the interbank overnight rate (from 1990) and the CBRT overnight borrowing rate (from February 2002) for TRY, Selic for BRL (from June 1986) and the interbank rate for terms of up to 15 days for ARS (from April 1991). Selic compounds on business days, the others on calendar days. Monthly rates or TLREF can be selected under “Rate convention”. The TLREF option uses the BIST overnight repo rate for 2011–2018. The interest rate differential and CVR use monthly rates.</p>
+    <p>Daily rates are the interbank overnight rate (from 1990) and the CBRT overnight borrowing rate (from February 2002) for TRY, Selic for BRL (from June 1986) and the interbank rate for terms of up to 15 days for ARS (from April 1991). Selic compounds on business days, the others on calendar days. Monthly rates or TLREF can be selected under “Rate convention”. The TLREF option uses the BIST overnight repo rate for 2011–2018. Long gaps in that series in 2011 use the CBRT overnight borrowing rate as an alternative series. The interest rate differential and CVR use monthly rates.</p>
     <p>Statistics cover trades opened in the chosen period that have matured, regardless of the chart’s date range. Program averages include years with at least six months in the program and quarters entirely within it. In the Comparison tab, the base is the month, quarter or year containing t = 0.</p>
     <p>A trade closes at the first FX quote within 10 days of maturity, or 31 days in monthly data. Without a quote it is not calculated. For non-USD funding, the monthly rate is from the last day both currencies are observed.</p>
     <p>Argentina’s interbank market did not trade from 3 December 2001 to 10 January 2002, and the deposit rate is used instead. Exchange rates for 11 January – 11 February 2002 are free-market rates published by the Central Bank of Argentina. Returns on trades closing at the official rate while deposits were frozen are hypothetical.</p>
@@ -751,6 +752,6 @@
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=85"></script>
+<script src="assets/js/app.js?v=86"></script>
 </body>
 </html>

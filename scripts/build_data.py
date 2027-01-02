@@ -822,6 +822,9 @@ def build_group_a(mk, cpi, ifs, inf):
             trw["exDates"], trw["exSwap"] = dx.date.tolist(), [sig(v, 5) for v in dx.net_ex_swap_est_busd]
     tq = tr_quarterly()
     tq["rgdpQ"] = {**tq["rgdpQ"], **q["TRY"]["rgdpQ"]}                                # 1996'dan itibaren IMF
+    for t in tq["cResQ"]:                                                            # kalan, gösterilen büyümeye göre: katkıların toplamı büyümeye eşit
+        if t in tq["rgdpQ"]:
+            tq["cResQ"][t] = round(tq["rgdpQ"][t] - sum(tq[k][t] for k in ("cConsQ", "cGovQ", "cInvQ", "cNxQ")), 4)
     q["TRY"].update(tq)
     lab = build_labour(ann, q, mk)
     dz = pd.read_csv(RAW / "dollarization.csv", index_col="month").reindex(mk)          # mevduat dolarizasyonu, %, ay sonu
@@ -904,7 +907,12 @@ def build_try_daily(rates):
     tl = pd.read_csv(RAW / "tr_tlref.csv")
     pick = lambda d, v: [[a, sig(b, 6)] for a, b in zip(d, v) if a <= end]
     ib, rp = pd.read_csv(RAW / "tr_interbank_daily.csv"), pd.read_csv(RAW / "tr_bist_repo_daily.csv")      # EVDS: bankalararası gecelik (1990 – Şubat 2002), BIST gecelik repo (2011–2018)
-    dump({"on": pick(ib.date, ib.rate) + pick(on.date, on.borrow), "tlref": pick(rp.date, rp.rate) + pick(tl.date, tl.tlref)}, OUT / "try_rates.json")
+    # 2011'de repo serisinde 9–28 günlük boşluklar var: son değer en çok 7 gün taşınır, sonrası null (sitede TCMB borçlanma faizi, alternatif seri)
+    rows = pick(rp.date, rp.rate)
+    for a, b in zip(rows, rows[1:]):
+        if (pd.Timestamp(b[0]) - pd.Timestamp(a[0])).days > 7:
+            rows.append([(pd.Timestamp(a[0]) + pd.Timedelta(days=8)).strftime("%Y-%m-%d"), None])
+    dump({"on": pick(ib.date, ib.rate) + pick(on.date, on.borrow), "tlref": sorted(rows, key=lambda x: x[0]) + pick(tl.date, tl.tlref)}, OUT / "try_rates.json")
 
 
 def build_daily(rates):

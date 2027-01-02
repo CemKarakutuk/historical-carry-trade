@@ -1,6 +1,6 @@
 """Mevduat dolarizasyonu: yabancı para mevduat / toplam mevduat, %, ay sonu -> data/raw/dollarization.csv
 
-TRY  1986-01'den. EVDS (1996-06'ya kadar TP.PBD.H15 ve TP.KM.F01–F16), sonra TL mevduat sitesinin haftalık veri seti
+TRY  1986-01'den. EVDS (1996-06'ya kadar TP.PBD.H15 ve TP.KM.F01–F16, 2001-12'ye kadar TP.KM.I002 ve I049), sonra TL mevduat sitesinin haftalık veri seti
      (github.com/CemKarakutuk/try-deposit-analytics). TRY_kkm: kur korumalı mevduat yabancı para sayılır.
      TRY_ind, TRY_corp: gerçek ve tüzel kişiler, 2012 sonuna kadar mevduat bankaları.
 ARS  1980-08'den. BCRA panhis.xls, M3: yabancı para mevduat; yerel para mevduat = M3 - dolaşımdaki para - kabuller.
@@ -44,14 +44,15 @@ def share(fx, tl):
 
 
 def turkey():
-    codes = ["TP.PBD.H15", "TP.KM.F01", "TP.KM.F04", "TP.KM.F07", "TP.KM.F13", "TP.KM.F16"]
-    q = dict(type="json", series="-".join(codes), aggregationTypes="-".join(["avg"] * 6), formulas="-".join(["0"] * 6),
-             startDate="01-01-1986", endDate="30-06-1996", frequency="5", decimalSeperator=".", decimal="4", dateFormat="0",
-             lang="tr", ozelFormuller=[], groupSeperator=False, isRaporSayfasi=False)
     out = {"TRY": {}, "TRY_kkm": {}, "TRY_ind": {}, "TRY_corp": {}}
-    for x in json.loads(read("https://evds3.tcmb.gov.tr/igmevdsms-dis/fe", json.dumps(q).encode(), "application/json"))["items"]:
-        v = [float(x[c.replace(".", "_")]) for c in codes]
-        out["TRY"][x["Tarih"]] = share(v[0], sum(v[1:]))
+    for codes, freq, a, b in ((["TP.PBD.H15", "TP.KM.F01", "TP.KM.F04", "TP.KM.F07", "TP.KM.F13", "TP.KM.F16"], "5", "01-01-1986", "30-06-1996"),
+                              (["TP.KM.I049", "TP.KM.I002"], "3", "01-07-1996", "31-12-2001")):      # yabancı para, sonra TL kalemleri
+        q = dict(type="json", series="-".join(codes), aggregationTypes="-".join(["avg"] * len(codes)), formulas="-".join(["0"] * len(codes)),
+                 startDate=a, endDate=b, frequency=freq, decimalSeperator=".", decimal="4", dateFormat="0",
+                 lang="tr", ozelFormuller=[], groupSeperator=False, isRaporSayfasi=False)
+        for x in json.loads(read("https://evds3.tcmb.gov.tr/igmevdsms-dis/fe", json.dumps(q).encode(), "application/json"))["items"]:
+            v, t = [float(x[c.replace(".", "_")]) for c in codes], x["Tarih"]
+            out["TRY"][t if freq == "5" else f"{t[6:]}-{t[3:5]}"] = share(v[0], sum(v[1:]))      # haftalıkta ayın son gözlemi
     d = json.loads(read("https://raw.githubusercontent.com/CemKarakutuk/try-deposit-analytics/main/data/dataset.json"))
     z = d["dollarization"]
     for i, w in enumerate(d["weeks"]):            # ayın son gözlemi kalır, taşınan haftalar alınmaz
@@ -67,7 +68,8 @@ def argentina():
     w = xlrd.open_workbook(file_contents=read("https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/panhis.xls"))
     def sheet(n):
         s = w.sheet_by_name(n)
-        return {str(s.cell_value(r, 0)).replace(".", "-"): s.row_values(r) for r in range(s.nrows) if re.fullmatch(r"\d{4}\.(0[1-9]|1[0-2])", str(s.cell_value(r, 0)))}
+        key = lambda v: f"{v:.2f}" if isinstance(v, float) else str(v)            # ekim: 2001.10 sayı olarak 2001.1 okunur
+        return {key(s.cell_value(r, 0)).replace(".", "-"): s.row_values(r) for r in range(s.nrows) if re.fullmatch(r"\d{4}\.(0[1-9]|1[0-2])", key(s.cell_value(r, 0)))}
     m1, m3, f = sheet("M1"), sheet("M3"), lambda x: x if isinstance(x, float) else 0.0
     return {"ARS": {m: share(v[16], v[7] - f(m1[m][8]) - f(v[15])) for m, v in m3.items()
                     if isinstance(v[16], float) and v[16] > 0 and isinstance(v[7], float)}}

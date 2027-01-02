@@ -151,11 +151,13 @@
   /* TRY'nin d günündeki faizi (yıllık %); günlük veri yoksa null */
   const tryDay = (d) => { const D = S.TRYD, q = tryMode(); if (!D || q === "mon") return null; const t = q === "tlref" ? D.tlref[d] : NaN; return !isNaN(t) ? t : isNaN(D.on[d]) ? null : D.on[d]; };
   function loadTryDaily(J) {
-    const f = (rows) => { const a = new Float64Array(S.ND).fill(NaN); let j = -1; for (let d = dnum(rows[0][0]); d < S.ND; d++) { while (j + 1 < rows.length && dnum(rows[j + 1][0]) <= d) j++; a[d] = rows[j][1]; } return a; };
-    S.TRYD = { on: f(J.on), tlref: f(J.tlref) };
+    const f = (rows) => { const a = new Float64Array(S.ND).fill(NaN); let j = -1; for (let d = dnum(rows[0][0]); d < S.ND; d++) { while (j + 1 < rows.length && dnum(rows[j + 1][0]) <= d) j++; a[d] = rows[j][1] ?? NaN; } return a; };
+    S.TRYD = { on: f(J.on), tlref: f(J.tlref), d0: dnum(J.tlref[0][0]) };
     // TLREF'in aylık ortalaması (grafik, faiz farkı ve CVR için)
-    S.TRYD.tlM = S.mIso.map((_, k) => { let s = 0, n = 0; for (let d = S.mStart[k]; d < S.mStart[k + 1] && d < S.ND; d++) { const v = S.TRYD.tlref[d]; if (isNaN(v)) return null; s += v; n++; } return n ? s / n : null; });
+    S.TRYD.tlP = new Set();                              // piyasa faizi boşluğu olan aylar (TCMB borçlanma faiziyle tamamlanır)
+    S.TRYD.tlM = S.mIso.map((_, k) => { let s = 0, n = 0; for (let d = S.mStart[k]; d < S.mStart[k + 1] && d < S.ND; d++) { const g = tlGap(d), v = g ? S.TRYD.on[d] : S.TRYD.tlref[d]; if (isNaN(v)) return null; if (g) S.TRYD.tlP.add(k); s += v; n++; } return n ? s / n : null; });
   }
+  const tlGap = (d) => d >= S.TRYD.d0 && isNaN(S.TRYD.tlref[d]);
   /* daily_rates.json → gecelik Selic. lg: faiz yayımlandığı iş gününe yazılır, iş günü olmayan günlerde sıfırdır; an: yıllık efektif oran (252 iş günü) */
   function loadDaily(J) {
     const lg = new Float64Array(S.ND).fill(NaN), an = new Float64Array(S.ND).fill(NaN), Q = J.selic;
@@ -171,13 +173,13 @@
   }
   /* d gününün faizi (yıllık %); günlük veri kullanılmıyorsa null. Selic yalnızca efektif esasta günlük işler */
   function dayRate(c, d, k) {
-    if (c === "TRY") return tryDay(d);
+    if (c === "TRY") return tryMode() === "tlref" && S.TRYD && tlGap(d) && !k.proxy ? null : tryDay(d);
     if (c === "ARS") return !S.ARSD || tryMode() === "mon" || !(d < S.ND) || isNaN(S.ARSD.r[d]) || (S.ARSD.px[d] && !k.proxy) ? null : S.ARSD.r[d];
     if (c !== "BRL" || !S.SEL || tryMode() === "mon" || !(d < S.ND) || isNaN(S.SEL.an[d])) return null;
     return convFor(c, false, k.conv, S.mOf[d]) === "eff" ? S.SEL.an[d] : null;
   }
   function rateM(c, k, proxy) {
-    if (c === "TRY" && S.TRYD && tryMode() === "tlref" && S.TRYD.tlM[k] != null) return [S.TRYD.tlM[k], false];
+    if (c === "TRY" && S.TRYD && tryMode() === "tlref" && S.TRYD.tlM[k] != null) { const p = S.TRYD.tlP.has(k); return p && !proxy ? [null, false] : [S.TRYD.tlM[k], p]; }
     const e = S.R.cur[c];
     const v = e.rate[k];
     if (v != null) return [v, false];
@@ -224,7 +226,7 @@
       }
       let st = step, k1 = ok, p1 = px, b1 = bd;
       const v = daily && m >= 0 ? dayRate(c, d, k) : null;
-      if (v != null) { st = c === "BRL" ? S.SEL.lg[d] : dayLog(c, v + bps / 100, convFor(c, false, k.conv, m), m); k1 = isFinite(st); p1 = c === "ARS" && S.ARSD.px[d] > 0; b1 = false; }
+      if (v != null) { st = c === "BRL" ? S.SEL.lg[d] : dayLog(c, v + bps / 100, convFor(c, false, k.conv, m), m); k1 = isFinite(st); p1 = (c === "ARS" && S.ARSD.px[d] > 0) || (c === "TRY" && tryMode() === "tlref" && tlGap(d)); b1 = false; }
       Lg[d + 1] = Lg[d] + (k1 ? st : 0);
       G[d + 1] = G[d] + (k1 ? 0 : 1);
       PX[d + 1] = PX[d] + (k1 && p1 ? 1 : 0);
@@ -2668,8 +2670,10 @@
     return (S.cache[key] = { m, c, step, L: lev, v, d, seg });
   }
   /* Diğer para birimlerinin medyanı (en az üç üye). Seviye serisinde üyelerin aylık değişimlerinin medyanı zincirlenir. */
+  /* 2 yıllık seride başka enstrüman kullanılan ülkeler: çizgide ve tabloda yazılır, EM medyanına yalnız istenirse girer */
+  const Y2ALT = { MXN: ["1 yıllık bono", "1-year bill"], HUF: ["2 yıllık faiz takası", "2-year swap"], ZAR: ["0–3 yıllık tahvil", "0–3 year bonds"] }, y2Alt = (m, c) => (m === "y2" && Y2ALT[c] ? L(...Y2ALT[c]) : "");
   function ewPeer(m, c, k) {
-    const mem = chosen().filter((x) => x !== c), key = `ewp|${m}|${c}|${ewKey(k)}|${mem.join()}`;
+    const mem = chosen().filter((x) => x !== c && (S.ew.y2alt || !y2Alt(m, x))), key = `ewp|${m}|${c}|${ewKey(k)}|${mem.join()}`;
     if (S.cache[key]) return S.cache[key];
     const Q = mem.map((x) => ewSer(m, x, k)), N = S.R.n, step = ewStep(m), lev = ewL(m), v = new Array(N).fill(null), d = new Array(N).fill(null), seg = new Array(N).fill(0);
     const med = (j, f) => { const a = Q.map((q) => q[f][j]).filter((x) => x != null); return a.length >= 3 ? median(a) : null; };
@@ -2703,7 +2707,7 @@
   const EW_DISP = [["raw", "Değer", "Value"], ["chg", "t = 0’a göre değişim", "Change from t = 0"], ["idx", "t = 0 = 100", "t = 0 = 100"]];
   const ewUnit = (m, disp, k) => ((disp === "raw" && m === "cum") || (disp === "idx" && ewL(m)) ? L("Endeks (t = 0 = 100)", "Index (t = 0 = 100)") : disp === "raw" ? pvUnit(m, "raw", k) : ewL(m) ? L("% değişim", "% change") : ["%", "pp"].includes(pvMeta(m)[3]) ? L("Puan değişim", "Change, pp") : L("Değişim", "Change"));
 
-  const EW_DEF = { t0: "start", m: null, pre: 24, post: 60, disp: "raw", dm: { reer: "chg" }, lay: "pan", fq: { unR: "M", resStd: "Q" }, peer: false, avg: ["ok", "bad"], stat: "med", ms: ["reer", "inf", "unR", "ca", "fdi", "cum"], ps: [], cb: "TRY-1998", cn: 0, np: false, cs: [], cm: null, npPeer: true };
+  const EW_DEF = { t0: "start", m: null, pre: 24, post: 60, disp: "raw", dm: { reer: "chg" }, lay: "pan", fq: { unR: "M", resStd: "Q" }, peer: false, avg: ["ok", "bad"], stat: "med", ms: ["reer", "inf", "unR", "ca", "fdi", "cum"], ps: [], cb: "TRY-1998", cn: 0, np: false, cs: [], cm: null, npPeer: true, y2alt: false };
   S.ew = (() => { let o = {}; try { o = JSON.parse(safeGet("dzc-olay") || "{}") || {}; } catch (_) { o = {}; }
     const s = Object.assign({}, EW_DEF, o), okM = (m) => PV_METRICS.some((q) => q[0] === m);
     delete s.base; s.fq = s.fq && typeof s.fq === "object" && !Array.isArray(s.fq) ? Object.assign({}, s.fq) : {};
@@ -2714,7 +2718,7 @@
     s.dm = s.dm && typeof s.dm === "object" && !Array.isArray(s.dm) ? Object.fromEntries(Object.entries(s.dm).filter(([, d]) => EW_DISP.some((q) => q[0] === d))) : {};
     if (!["start", "exit"].includes(s.t0) && !(s.t0 === "m" && Number.isInteger(s.m))) s.t0 = "start";
     delete s.n; delete s.W;
-    s.np = s.np === true; s.npPeer = s.npPeer !== false; s.cs = (Array.isArray(s.cs) ? s.cs : []).filter((c) => TARGETS.includes(c)); if (!Number.isInteger(s.cm)) s.cm = null;
+    s.np = s.np === true; s.npPeer = s.npPeer !== false; s.y2alt = s.y2alt === true; s.cs = (Array.isArray(s.cs) ? s.cs : []).filter((c) => TARGETS.includes(c)); if (!Number.isInteger(s.cm)) s.cm = null;
     return s; })();
   /* Göstergenin gösterimi: grafiğin kendi seçimi (dm), yoksa üstteki ortak seçim. Tek grafikte hep ortak seçim */
   const ewDp = (m) => (S.ew.lay === "pan" && S.ew.dm[RT[m] ? "rate" : m]) || S.ew.disp;
@@ -2769,7 +2773,8 @@
       $("ewPrev").disabled = M0 <= lo0; $("ewNext").disabled = M0 >= mLast(); }
     for (const id of ["pre", "post"]) $("ew_" + id).value = String(E[id]);
     $("ewDisp").innerHTML = EW_DISP.map((d) => `<option value="${d[0]}"${d[0] === E.disp ? " selected" : ""}>${L(d[1], d[2])}</option>`).join("");
-    setSeg("ewLay", E.lay); $("ewPeer").checked = np ? E.npPeer : E.peer;
+    setSeg("ewLay", E.lay); $("ewPeer").checked = np ? E.npPeer : E.peer; $("ewY2").checked = E.y2alt;
+    $("ewY2Ctl").hidden = !($("ewPeer").checked && E.ms.includes("rate") && ewRt() === "y2");
     for (const g of EW_GRP) { const x = $("ewA_" + g[0]); x.checked = !np && E.avg.includes(g[0]); x.disabled = np; x.parentNode.classList.toggle("off", np); }   // program seçilmeyince program özetleri kapalı, EM medyanı açık
     setSeg("ewStat", E.stat); $("ewStatCtl").hidden = np || !E.avg.length;
     const lay1 = E.lay === "one";
@@ -2840,7 +2845,7 @@
           }
           if (!yy.some((v) => v != null)) return false;
           traces.push({ type: "scatter", mode: A.step > 1 ? "lines+markers" : "lines", marker: { size: 5 }, name, x, y: yy, customdata: cd, yaxis: ax, xaxis: "x", line, connectgaps: false, showlegend: false,
-            hoverinfo: "none", meta: { m: sb, rt: multi, name: col, step: A.step, lw: lw.some((z) => z) ? lw : null } });
+            hoverinfo: "none", meta: { m: sb, rt: multi, name: col, step: A.step, alt: A.peer ? "" : y2Alt(sb, q.cur), lw: lw.some((z) => z) ? lw : null } });
           if (RT[sb]) { const t = traces[traces.length - 1], g = gapKeep(t.y); for (const f of ["x", "y", "customdata"]) t[f] = g.map((i) => t[f][i]); }
           S.ewData.push({ name: `${ewSubName(sb)} · ${multi ? col : name} (${unit})`, x, y: yy }); return true;
         };
@@ -2957,7 +2962,7 @@
     const row = (m) => { let any = false; const td = cols.map((c) => { const t = T.traces.find((q) => q.meta.m === m && q.meta.name === c.name); let i = -1; if (t) for (let q = 0; q < t.x.length && t.x[q] <= x; q++) if (t.y[q] != null) i = q;
         if (i < 0 || x - t.x[i] >= t.meta.step) return '<td class="dim">–</td>'; any = true; const per = t.customdata && t.meta.step > 1 ? `<small>${esc(t.customdata[i].split(" · ")[0])}</small>` : "";
         const lo = t.meta.lw && t.meta.lw[i], wt = lo && lo !== 1 && ewDp(m) === "raw" ? `<small>${L("DTÖ", "WTO")}: ${nf(t.y[i] * lo, 2)}</small>` : "";
-        return `<td${t.x[i] !== x ? ' class="old"' : ""}>${f(m, t.y[i])}${lo ? "†" : ""}${per}${wt}</td>`; }).join(""); return any ? `<tr><th>${esc(T.shortN(m))}<small>${esc(ewUn(m, ewDp(m), T.k))}</small></th>${td}</tr>` : ""; };
+        return `<td${t.x[i] !== x ? ' class="old"' : ""}>${f(m, t.y[i])}${lo ? "†" : ""}${per}${wt}${t.meta.alt ? `<small>${esc(t.meta.alt)}</small>` : ""}</td>`; }).join(""); return any ? `<tr><th>${esc(T.shortN(m))}<small>${esc(ewUn(m, ewDp(m), T.k))}</small></th>${td}</tr>` : ""; };
     return `<table><thead><tr><th>${esc(T.hLab(x))}</th>${cols.map((c) => `<th><i style="border-top:3px ${c.t.line.dash && c.t.line.dash !== "solid" ? "dashed" : "solid"} ${c.t.line.color}"></i>${esc(c.name)}</th>`).join("")}</tr></thead><tbody>${T.ms.map(row).join("")}</tbody></table>`;
   }
   function ewTipBind(gd) {
@@ -3008,7 +3013,7 @@
     for (const m of E.ms.flatMap(ewSubs)) PS.forEach((q, i) => {
       const A = ewSer(RT[m] ? m : ewPick(m, q, k), q.cur, k), t0 = ewT0(q), r = ewRow(A, t0, E), u = A.L ? "%" : ["%", "pp"].includes(pvMeta(m)[3]) ? pp : "";
       const lv = (j) => { if (j < 0) return '<td class="dim">–</td>'; const v = m === "cum" ? (r.b < 0 || A.seg[j] !== A.seg[r.b] ? null : 100 * A.v[j] / A.v[r.b]) : A.v[j]; return v == null ? '<td class="dim">–</td>' : `<td>${ewFmt(v, pvMeta(m)[3] === "%" ? "%" : "")}${m === "res" && impLow(q.cur, j) ? (low = true, "†") : ""}<br><small class="dim">${ewPer(A, j)}</small></td>`; };
-      h += `<tr${q === p && PS.length > 1 ? ' class="sel"' : ""}><td class="l">${i ? "" : `<b>${esc(ewSubName(m))}</b>${/GSYH|GDP|milyar|USD bn|milyon|million|\((ay|months)\)|= 100|\(%\)/.test(ewSubName(m)) ? "" : `<br><small class="dim">${esc(ewUn(m, "raw", k))}</small>`}`}</td>${PS.length > 1 ? `<td class="l">${esc(pLabel(q))}</td>` : ""}${lv(r.a)}${lv(r.b)}${lv(r.e)}` +
+      h += `<tr${q === p && PS.length > 1 ? ' class="sel"' : ""}><td class="l">${i ? "" : `<b>${esc(ewSubName(m))}</b>${PS.length === 1 && y2Alt(m, q.cur) ? `<br><small class="dim">${esc(y2Alt(m, q.cur))}</small>` : ""}${/GSYH|GDP|milyar|USD bn|milyon|million|\((ay|months)\)|= 100|\(%\)/.test(ewSubName(m)) ? "" : `<br><small class="dim">${esc(ewUn(m, "raw", k))}</small>`}`}</td>${PS.length > 1 ? `<td class="l">${esc(pLabel(q))}${y2Alt(m, q.cur) ? `<br><small class="dim">${esc(y2Alt(m, q.cur))}</small>` : ""}</td>` : ""}${lv(r.a)}${lv(r.b)}${lv(r.e)}` +
         `<td>${ewFmt(r.pre, u)}</td><td><b>${ewFmt(r.post, u)}</b>${r.cutT != null && r.post != null ? `<br><small class="dim">t = ${r.cutT}</small>` : ""}</td><td>${r.pc == null ? "–" : `${nf(r.pc, 0)}<br><small class="dim">n = ${nf(r.n)}</small>`}</td>` +
         `<td>${A.L ? "–" : `${ewFmt(r.m0, pvMeta(m)[3] === "%" ? "%" : "")} → ${ewFmt(r.m1, pvMeta(m)[3] === "%" ? "%" : "")}`}</td></tr>`;
     });
@@ -3132,6 +3137,7 @@
     sel("ewDisp", (v) => { E.disp = v; E.dm = {}; });
     $("ewDps").addEventListener("change", (e) => { const m = e.target.dataset.m; if (e.target.value === E.disp) delete E.dm[m]; else E.dm[m] = e.target.value; go(); }); seg("ewLay", (v) => { E.lay = v; });
     $("ewPeer").addEventListener("change", (e) => { E[ewNp(cfg()) ? "npPeer" : "peer"] = e.target.checked; go(); });
+    $("ewY2").addEventListener("change", (e) => { E.y2alt = e.target.checked; go(); });
     for (const g of EW_GRP) $("ewA_" + g[0]).addEventListener("change", (e) => { E.avg = e.target.checked ? [...E.avg, g[0]] : E.avg.filter((x) => x !== g[0]); go(); });
     seg("ewStat", (v) => { E.stat = v; });
     sel("ewAdd", (v) => { if (v && !E.ms.includes(v)) E.ms.push(v); });

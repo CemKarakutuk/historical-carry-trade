@@ -58,6 +58,7 @@ Aylık gecelik faizler, ay ortalaması (`monthly_rates.csv`). TRY 2010’dan iti
 - TCMB gecelik borçlanma faizi TLREF’in ortalama 2 puan altındadır ve TRY getirisini düşük gösterir.
 - IMF’nin UYU mevduat faizi 2002 öncesinde sabit bir çarpanla ölçeklenmiştir. Dünya Bankası arşivindeki özgün düzeye dönmek için 1,6087’ye bölündü.
 - Arjantin’de 3 Aralık 2001 – 10 Ocak 2002 arasında bankalararası işlem yoktur, mevduat faizi kullanılır. Bu dönemde resmî kurla kapanan 25 işlem çıkarıldığında 1991 programının 365 günlük ortalama getirisi −%1,8 yerine −%2,1’dir.
+- BIST repo serisinin 2011’deki beş uzun boşluğunda (9–28 gün) son değer 7 gün taşınır, sonrası için TCMB gecelik borçlanma faizi alternatif seri olarak kullanılır.
 - Boş aylar: IDR Ocak–Nisan 1986, UYU Kasım 2026.
 - INR’nin 1990 öncesi tanımı doğrulanamadı.
 
