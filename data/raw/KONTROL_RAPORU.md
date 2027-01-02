@@ -177,6 +177,8 @@ Verinin yayımlandığı yıllarda tahminin medyan sapması 12 para biriminde %0
 - Kamu borcunda sırasıyla Fiscal Monitor, Historical Public Debt ve WDI kullanılır.
 - Özel kredi BIS verisidir, TÜFE ile reelleştirildi. UYU’da WDI kullanılır.
 - Sınır ötesi banka alacakları BIS’ten, 1977’den.
+- Mevduat dolarizasyonu (`dollarization.csv`) yabancı para mevduatın toplam mevduata oranıdır, ay sonu. TRY 1986-01 (EVDS), ARS 1980-08 (BCRA), MXN 1985-12 (Banxico), CLP 1986-01 (Şili Merkez Bankası), ILS 1992-01 (İsrail Merkez Bankası), RUB 2000-12’den (Rusya Merkez Bankası). Ülkelerin mevduat tanımları tam aynı değildir. UYU, PLN ve HUF için veriye erişilemedi.
+- Türkiye’nin gerçek ve tüzel kişi kırılımı Mart 2003’ten, 2012 sonuna kadar yalnızca mevduat bankalarıdır.
 - Yabancı payı IMF yatırımcı tabanı veri setinden, 2004 Q1 – 2026 Q2. İsrail yoktur.
 
 ## Türkiye, çeyreklik

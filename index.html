@@ -318,6 +318,7 @@
   <section class="block">
     <h2><span class="num">2</span><span data-lang="tr">Faizler</span><span data-lang="en">Interest rates</span></h2>
     <div class="chart chart-half" id="mkRates"></div>
+    <div class="chart chart-half" id="mkReal" style="margin-top:12px"></div>
   </section>
   <section class="block">
     <h2><span class="num">3</span><span data-lang="tr">Reel efektif döviz kuru (REER)</span><span data-lang="en">Real effective exchange rate (REER)</span></h2>
@@ -407,8 +408,9 @@
     <div class="chart chart-half" id="mkFisc"></div>
   </section>
   <section class="block">
-    <h2><span class="num">9</span><span data-lang="tr">Kredi, dış finansman ve yabancı yatırımcılar</span><span data-lang="en">Credit, external funding and foreign investors</span></h2>
+    <h2><span class="num">9</span><span data-lang="tr">Kredi, mevduat, dış finansman ve yabancı yatırımcılar</span><span data-lang="en">Credit, deposits, external funding and foreign investors</span></h2>
     <div class="chart chart-half" id="mkCredit"></div>
+    <div id="mkDolBox" hidden><div class="chart chart-half" id="mkDol" style="margin-top:12px"></div></div>
     <div class="chart chart-half" id="mkBank" style="margin-top:12px"></div>
     <div id="mkFgnBox">
     <div class="chart chart-half" id="mkFgn" style="margin-top:12px"></div>
@@ -609,7 +611,7 @@
         <tr><th scope="row" class="l">Dış ticaret</th><td class="l">Aylık mal ihracatı (FOB) ve ithalatı (CIF) IMF’nin IMTS veri tabanından alındı. Aylık verisi bulunmayan bazı yıllar için DTÖ’nün yıllık toplamları, Türkiye’de son aylar için TÜİK’in geçici verileri kullanıldı.</td></tr>
         <tr><th scope="row" class="l">Ödemeler dengesi ve büyüme</th><td class="l">Çeyreklik veriler IMF’den, yıllık veriler Dünya Bankası’ndan (WDI) alındı. Çeyreklik nominal GSYH’nin yayımlanmadığı dönemler için değerler yıllık GSYH’den tahmin edildi.</td></tr>
         <tr><th scope="row" class="l">İşgücü piyasası</th><td class="l">İşsizlik, işgücüne katılma, istihdam ve atıl işgücü verileri ILO’dan (ILOSTAT), Türkiye’nin aylık ve çeyreklik verileri TÜİK’ten alındı. Yıllık oranlarda 1991’den itibaren ILO tahminleri, önceki yıllarda ulusal işgücü anketleri kullanıldı.</td></tr>
-        <tr><th scope="row" class="l">Kamu maliyesi ve kredi</th><td class="l">Mali göstergeler IMF Fiscal Monitor, IMF Historical Public Debt ve WDI’dan alındı. Özel sektör kredileri ve sınır ötesi banka alacakları için BIS, Uruguay’ın kredi/GSYH oranı için WDI kullanıldı.</td></tr>
+        <tr><th scope="row" class="l">Kamu maliyesi ve kredi</th><td class="l">Mali göstergeler IMF Fiscal Monitor, IMF Historical Public Debt ve WDI’dan alındı. Özel sektör kredileri ve sınır ötesi banka alacakları için BIS, Uruguay’ın kredi/GSYH oranı için WDI kullanıldı. Mevduat dolarizasyonu merkez bankalarından alındı ve Türkiye, Arjantin, Meksika, Şili, İsrail ve Rusya’yı kapsar.</td></tr>
         <tr><th scope="row" class="l">Yabancı yatırımcılar</th><td class="l">Yerel para cinsinden kamu borcunda yabancı payı, Arslanalp ve Tsuda’nın IMF için hazırladığı yatırımcı tabanı veri setinden alındı. Tahvil stokundaki değişimde kur etkisi hariç, fiyat etkisi dâhildir.</td></tr>
       </tbody>
     </table></div>
@@ -684,7 +686,7 @@
         <tr><th scope="row" class="l">Merchandise trade</th><td class="l">Monthly exports (FOB) and imports (CIF) came from IMF IMTS. WTO annual totals covered some earlier years without monthly data. Recent Turkish figures included provisional TurkStat data.</td></tr>
         <tr><th scope="row" class="l">Balance of payments and growth</th><td class="l">Quarterly data came from the IMF and annual data from the World Bank (WDI). Where quarterly nominal GDP was unavailable, it was estimated from annual GDP.</td></tr>
         <tr><th scope="row" class="l">Labour market</th><td class="l">Unemployment, participation, employment and underutilisation data came from the ILO (ILOSTAT). TurkStat supplied monthly and quarterly data for Türkiye. Annual rates used ILO estimates from 1991 and national labour force surveys before then.</td></tr>
-        <tr><th scope="row" class="l">Public finances and credit</th><td class="l">Fiscal data came from the IMF Fiscal Monitor, the IMF Historical Public Debt Database and WDI. The BIS supplied private credit and cross-border bank claims. Uruguay’s credit-to-GDP ratio came from WDI.</td></tr>
+        <tr><th scope="row" class="l">Public finances and credit</th><td class="l">Fiscal data came from the IMF Fiscal Monitor, the IMF Historical Public Debt Database and WDI. The BIS supplied private credit and cross-border bank claims. Uruguay’s credit-to-GDP ratio came from WDI. Deposit dollarization came from central banks and covers Türkiye, Argentina, Mexico, Chile, Israel and Russia.</td></tr>
         <tr><th scope="row" class="l">Foreign investors</th><td class="l">Foreign ownership of local-currency government debt was drawn from the IMF investor base dataset compiled by Arslanalp and Tsuda. Changes in bond holdings exclude FX effects and include price effects.</td></tr>
       </tbody>
     </table></div>
@@ -749,6 +751,6 @@
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>')</script>
-<script src="assets/js/app.js?v=84"></script>
+<script src="assets/js/app.js?v=85"></script>
 </body>
 </html>

@@ -398,7 +398,7 @@
     modeBarButtonsToRemove: ["toImage", "lasso2d", "select2d", "autoScale2d", "zoomIn2d", "zoomOut2d"], modeBarButtonsToAdd: [pngBtn()] });
   /* Grafik adları: grafiğin içindeki başlık ve indirilen PNG'nin başlığı */
   const MK_NAME = {
-    mkInf: ["Yıllık enflasyon (TÜFE)", "Annual inflation (CPI)"], mkRates: ["Politika faizi, gecelik faiz, 2 ve 10 yıllık tahvil faizi", "Policy rate, overnight rate, 2-year and 10-year yields"], mkReer: ["Reel efektif döviz kuru (REER)", "Real effective exchange rate (REER)"],
+    mkInf: ["Yıllık enflasyon (TÜFE)", "Annual inflation (CPI)"], mkRates: ["Politika faizi, gecelik faiz, 2 ve 10 yıllık tahvil faizi", "Policy rate, overnight rate, 2-year and 10-year yields"], mkReal: ["Reel faiz (12 aylık TÜFE)", "Real rate (12-month CPI)"], mkDol: ["Mevduat dolarizasyonu", "Deposit dollarization"], mkReer: ["Reel efektif döviz kuru (REER)", "Real effective exchange rate (REER)"],
     mkExt: ["Rezervlerin kısa vadeli dış borcu ve ithalatı karşılama oranı", "Reserve cover of short-term external debt and imports"], mkRes: ["Uluslararası rezervler", "International reserves"],
     mkTr: ["TCMB rezervleri", "CBRT reserves"], mkTrRatio: ["TCMB rezervleri / kısa vadeli dış borç", "CBRT reserves / short-term external debt"], mkGold: ["TCMB rezervlerinin bileşimi", "Composition of CBRT reserves"],
     mkCa: ["Cari denge ve finansman", "Current account and financing"], mkGrowth: ["Reel GSYH büyümesine katkılar", "Contributions to real GDP growth"], mkTrade: ["İhracat ve ithalat hacmi, yıllık değişim", "Export and import volumes, annual change"],
@@ -406,7 +406,7 @@
     mkLabN: ["İstihdam ve işsiz sayısı", "Employed and unemployed"], mkFisc: ["Kamu maliyesi", "Public finances"], mkCredit: ["Özel sektör kredisi", "Private sector credit"],
     mkBank: ["Yabancı bankaların yurt içi bankalardan alacakları", "Foreign bank claims on domestic banks"], mkFgn: ["Yabancıların yerel para cinsi devlet tahvili alımı", "Foreign purchases of local-currency government bonds"],
   };
-  const TITLED = new Set(["mkExt", "mkRes", "mkTr", "mkTrRatio", "mkGrowth", "mkTrade", "mkCredit", "mkBank", "mkFgn"]);   // aynı başlık altında birden çok grafik
+  const TITLED = new Set(["mkRates", "mkReal", "mkDol", "mkExt", "mkRes", "mkTr", "mkTrRatio", "mkGrowth", "mkTrade", "mkCredit", "mkBank", "mkFgn"]);   // aynı başlık altında birden çok grafik
   function inTitle(layout, text) {
     layout.annotations = (layout.annotations || []).concat({ name: "ttl", xref: "paper", yref: "paper", x: 0, y: 1, xanchor: "left", yanchor: "bottom", yshift: 5, showarrow: false, text: `<b>${esc(text)}</b>`, font: { size: 13, color: css("--ink") } });
     layout.margin.t = Math.max(layout.margin.t, 34);
@@ -1838,6 +1838,7 @@
   const RT = { pol: ["Politika faizi", "Policy rate", "#1c2733", "dash"], rate: ["Gecelik faiz", "Overnight rate", "#2474b0", "solid"], y2: ["2 yıllık tahvil faizi", "2-year bond yield", "#ef8a00", "dot"], y10: ["10 yıllık tahvil faizi", "10-year bond yield", "#d62728", "dashdot"] };
   const RTK = Object.keys(RT), RTS = { all: ["Tümü", "All"], pol: ["Politika", "Policy"], rate: ["Gecelik", "Overnight"], y2: ["2 yıl", "2Y"], y10: ["10 yıl", "10Y"] };
   const yldAt = (c, key, m) => { const e = S.MAC && S.MAC.yld && S.MAC.yld[c] && S.MAC.yld[c][key]; const v = e ? e[1][mIdx(m) - e[0]] : null; return v == null ? null : v; };
+  const dolAt = (key, m) => { const a = S.MAC && S.MAC.dol && S.MAC.dol[key], v = a ? a[mIdx(m)] : null; return v == null ? null : v; };      // mevduat dolarizasyonu, %
   const yldSrc = (c, key) => (((S.MAC.yldSrc || {})[c] || {})[key] || []).map((s) => ({ BIS: "bis", IMF: "imf", OECD: "oecd", Eurostat: "es", HMB: "hmb", STN: "stn", CEPAL: "cepal" }[s] || "cb"));
   const y2Name = (c) => ({ ZAR: L("0–3 yıllık tahvil faizi", "0–3 year bond yield"), MXN: L("1 yıllık hazine bonosu faizi", "1-year Treasury bill yield"), HUF: L("2 yıllık faiz takası", "2-year interest rate swap") }[c] || L(...RT.y2));
   /* En çok altı aylık boşlukların iki yanı birleştirilir: aradaki boş noktalar çıkarılır */
@@ -1880,6 +1881,7 @@
       if (!S.range) for (const t of traces) for (let i = t.x.length - 1; i >= 0; i--) if (t.y[i] != null) { if (String(t.x[i]) > xEnd) xEnd = String(t.x[i]); break; }
       layout.xaxis.range = [iso(lo), xEnd];
       layout.yaxis.autorange = true; layout.barmode = opts.barmode || "relative"; layout.bargap = 0.1;
+      if (opts.yr) { layout.yaxis.autorange = false; layout.yaxis.range = opts.yr; }
       layout.legend = { orientation: "h", x: 0, xref: "paper", yref: "container", y: 0, yanchor: "bottom", font: { size: 12 } }; layout.margin.b = 57; layout.margin.t = 18;   // lejant kutunun en altında: yıl etiketlerine binmez   // lejant altta: üstteki olay işaretleri ve program etiketleri açık kalsın
       layout.shapes = [...sh.shapes, ...(opts.shapes || [])]; layout.annotations = sh.ann;
       if (TITLED.has(id)) inTitle(layout, opts.title || L(...MK_NAME[id]));
@@ -1930,6 +1932,13 @@
       for (const t of tr) all = all.concat(t.y.filter((v) => v != null));
       const big = all.length && Math.max(...all) > 300 && all.every((v) => v > 0);
       draw("mkRates", tr, L("Yıllık, %", "% per year") + (big ? L(" · log ölçek", " · log scale") : ""), { suffix: "%", ...(big ? { log: true } : {}) });
+      // reel faiz: geçmiş 12 aylık TÜFE ile
+      const rl = (y) => ({ x: ix, y: y.map((v, i) => realRate(v, infAt(c, mi0 + i))) }), pol = ix.map((_, i) => yldAt(c, "pol", mi0 + i));
+      const rt = [ln(rl(pol), "pol", L("Reel politika faizi", "Real policy rate"), [], { line: { color: RT.pol[2], width: 1.8 } }), ln(rl(on), "rate", L("Reel gecelik faiz", "Real overnight rate"), []),
+        ln(rl(px), "rate", L("Reel gecelik faiz, alternatif seri", "Real overnight rate, alternative series"), [], { line: { color: RT.rate[2], width: 1.6, dash: "dot" } })].filter((t) => t.y.some((v, i) => v != null && t.x[i] >= iso(lo) && t.x[i] <= iso(hi)));
+      // kriz ve hiperenflasyon aylarındaki uç değerler ekseni ezmesin: üst sınır %98'lik dilimin 1,2 katı, en az %50
+      const rv = rt.flatMap((t) => t.y.filter((v, i) => v != null && t.x[i] >= iso(lo) && t.x[i] <= iso(hi))).sort((a, b) => a - b), top = Math.max(50, (rv[Math.floor(0.98 * (rv.length - 1))] || 0) * 1.2), cut = rv.length && rv[rv.length - 1] > top * 1.2;
+      draw("mkReal", rt, L("Yıllık, %", "% per year") + (cut ? L(" · uç değerler kesik", " · extremes cut off") : ""), { suffix: "%", ...(cut ? { yr: [Math.min(0, rv[0]) * 1.05 - 2, top] } : {}) });
     }
     // reel efektif kur: TÜFE bazlı; Türkiye'de ayrıca yurt içi ÜFE bazlı (TCMB, kesikli)
     {
@@ -2080,6 +2089,15 @@
     draw("mkCredit", [line(crR, L("Özel sektör kredisi, reel yıllık büyüme (BIS)", "Private credit, real annual growth (BIS)"), css("--accent"), { mode: "lines" }),
       Object.assign(line(crG.x.length ? crG : pcw, crG.x.length ? L("Özel sektör kredisi / GSYH (BIS, sağ eksen)", "Private credit / GDP (BIS, right axis)") : L("Özel sektör kredisi / GSYH (Dünya Bankası, sağ eksen)", "Private credit / GDP (World Bank, right axis)"), css("--muted"), { mode: crG.x.length ? "lines" : "lines+markers" }), { yaxis: "y2", line: { color: css("--muted"), width: 1.5, dash: "dot" } })],
       L("Reel kredi büyümesi, %", "Real credit growth, %"), { y2: L("% GSYH", "% of GDP") });
+    // mevduat dolarizasyonu: ay sonu; Türkiye'de KKM dâhil, gerçek ve tüzel kişi kırılımı
+    $("mkDolBox").hidden = !(S.MAC.dol || {})[c];
+    if (!$("mkDolBox").hidden) {
+      const dz = (key, name, col, extra) => srcT(line(clip({ x: S.mIso, y: S.mIso.map((_, m) => dolAt(key, m)) }), name, col, Object.assign({ mode: "lines", hovertemplate: `${name}: %{y:.1f}%<extra></extra>` }, extra)), c === "TRY" ? "tc" : "cb");
+      draw("mkDol", [dz(c, L("Yabancı para mevduatın payı", "Foreign currency share of deposits"), css("--accent")), ...(c !== "TRY" ? [] : [
+        dz("TRY_kkm", L("KKM dâhil", "Including KKM"), css("--accent"), { line: { color: css("--accent"), width: 1.5, dash: "dash" } }),
+        dz("TRY_ind", L("Gerçek kişiler", "Individuals"), "#138a8a", { line: { color: "#138a8a", width: 1.4 } }), dz("TRY_corp", L("Tüzel kişiler", "Corporates"), "#b5487f", { line: { color: "#b5487f", width: 1.4 } })])],
+        L("Toplam mevduata oran, %", "% of total deposits"), { suffix: "%" });
+    }
     const fl = clip(qS(c, "fgnLCflow"));
     $("mkFgnBox").hidden = !Object.keys(QQ(c, "fgnLC")).length;      // İsrail veri setinde yok
     if (!$("mkFgnBox").hidden) draw("mkFgn", [Object.assign(bar(fl, L("Yabancıların tahvil stokundaki değişim (IMF, kur etkisi hariç)", "Change in foreign bond holdings (IMF, excluding FX effects)"), "#2474b0", L(" milyar USD", " bn USD")), { width: 80 * 864e5, yaxis: "y2" }),
@@ -2371,6 +2389,8 @@
     ["uneNQ", "İşsiz sayısı (milyon kişi, çeyreklik)", "Unemployed (million, quarterly)", "lvl", "t", true],
     ["crReal", "Özel sektör kredisi, reel yıllık büyüme (çeyreklik)", "Private credit, real annual growth (quarterly)", "%", "t", false],
     ["cr", "Özel sektör kredisi / GSYH (çeyreklik)", "Private credit / GDP (quarterly)", "%", "t", false],
+    ["dolz", "Mevduat dolarizasyonu (%)", "Deposit dollarization (%)", "%", "t", false],
+    ["dolzK", "Mevduat dolarizasyonu, KKM dâhil (%)", "Deposit dollarization, including KKM (%)", "%", "t", false],
     ["bankExt", "Yabancı bankaların yurt içi bankalardan alacakları (milyar USD, çeyreklik)", "Foreign bank claims on domestic banks (USD bn, quarterly)", "lvl", "t", true],
     ["ca12", "Cari denge, son 12 ay (% GSYH, çeyreklik)", "Current account, last 12 months (% of GDP, quarterly)", "%", "t", false],
     ["resStdQ", "Rezerv / kısa vadeli dış borç (çeyreklik, QEDS)", "Reserves / short-term external debt (quarterly, QEDS)", "x", "t", false],
@@ -2399,7 +2419,7 @@
     ["ext", "Dış denge", "External balance", ["ca", "ca12", "fdi", "pf", "oi", "resUse", "xVol", "mVol", "xVolI", "mVolI"]],
     ["gdp", "Büyüme ve maliye", "Growth and fiscal", ["gdpG", "pb", "intr", "gdebt"]],
     ["lab", "İşgücü piyasası", "Labour market", ["unR", "unRQ", "lu4", "lu4Q", "lfpr", "lfprQ", "epr", "eprQ", "empN", "empNQ", "uneN", "uneNQ"]],
-    ["cred", "Kredi ve yabancı yatırımcı", "Credit and foreign investors", ["crReal", "cr", "bankExt", "fgnLC", "fgnLCusd", "fgnLCflow"]],
+    ["cred", "Kredi, mevduat ve yabancı yatırımcı", "Credit, deposits and foreign investors", ["crReal", "cr", "dolz", "dolzK", "bankExt", "fgnLC", "fgnLCusd", "fgnLCflow"]],
     ["tr", "Türkiye (TCMB)", "Türkiye (CBRT)", ["trNet", "trExSwap", "trStRem"]],
   ];
   {
@@ -2573,6 +2593,8 @@
       case "rate": return monthly((m) => { const [r] = rateM(c, m, k.proxy); return r; });
       case "pol": case "y2": case "y10": return monthly((m) => yldAt(c, row.m, m));
       case "inf": return monthly((m) => infAt(c, m));
+      case "dolz": return monthly((m) => dolAt(c, m));
+      case "dolzK": return monthly((m) => (c !== "TRY" ? null : dolAt("TRY_kkm", m) ?? dolAt("TRY", m)));      // KKM Aralık 2021'de başladı
       case "real": return monthly((m) => { const [r] = rateM(c, m, k.proxy); return realRate(r, infAt(c, m)); });
       case "fx": { const P = pair(c, k.f, k.freq).n ? pair(c, k.f, k.freq) : pair(c, k.f, "m"); return { x: P.iso, y: Array.from(P.s) }; }
       case "fx12": { const P = pair(c, k.f, "m"); return { x: P.iso.slice(12), y: Array.from(P.s).slice(12).map((v, i) => (P.d[i + 12] - P.d[i] < 380 ? (v / P.s[i] - 1) * 100 : null)) }; }
@@ -2916,7 +2938,7 @@
   const ewTipHide = () => { $("ewTip").hidden = true; $("ewLine").hidden = true; };
   /* Kutu ve tabloda gösterge adının altına yazılan birim. disp: raw değer, chg t = 0'a göre değişim, idx endeks */
   const EW_UN = { inf: ["yıllık değişim, %", "% change, y/y"], crReal: ["yıllık değişim, %", "% change, y/y"], gdpG: ["yıllık değişim, %", "% change, y/y"], xVol: ["yıllık değişim, %", "% change, y/y"], mVol: ["yıllık değişim, %", "% change, y/y"],
-    real: ["yıllık, %", "% per year"], vol: ["yıllık, %", "% per year"], diff: ["yıllık, puan", "pp per year"], unR: ["işgücüne oran, %", "% of labour force"], lfpr: ["15+ nüfusa oran, %", "% of population 15+"], epr: ["15+ nüfusa oran, %", "% of population 15+"],
+    dolz: ["toplam mevduata oran, %", "% of total deposits"], dolzK: ["toplam mevduata oran, %", "% of total deposits"], real: ["yıllık, %", "% per year"], vol: ["yıllık, %", "% per year"], diff: ["yıllık, puan", "pp per year"], unR: ["işgücüne oran, %", "% of labour force"], lfpr: ["15+ nüfusa oran, %", "% of population 15+"], epr: ["15+ nüfusa oran, %", "% of population 15+"],
     resM2: ["geniş paraya oran, %", "% of broad money"], goldSh: ["toplam rezerve oran, %", "% of total reserves"], cum: ["endeks, t = 0’da 100", "index, t = 0 = 100"], xVolI: ["endeks, 2015 = 100", "index, 2015 = 100"], mVolI: ["endeks, 2015 = 100", "index, 2015 = 100"] };
   for (const m of ["resStd", "resBis", "resStdQ", "resDue"]) EW_UN[m] = ["kat, 1 = borca eşit", "ratio, 1 = equal to debt"];
   const ewUn = (m, disp, k) => {

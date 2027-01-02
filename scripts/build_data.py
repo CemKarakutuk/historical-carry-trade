@@ -4,6 +4,7 @@ Inputs (data/raw/):
   monthly_rates.csv       monthly money-market rates, % p.a. (1957-01 -> 2026-11; see KONTROL_RAPORU)
   mxn_fondeo.csv          Banxico overnight bank funding rate, monthly averages from 1998-11; replaces the 28-day TIIE in monthly_rates.csv
   rates_archive.csv       overnight interbank rates from central bank archives: MXN 1995-01 - 1998-10, CLP 1996-01 - 1999-11
+  dollarization.csv       foreign currency share of bank deposits, %, end of month (TRY, ARS, MXN, CLP, ILS, RUB)
   isr_tbill_ifs.csv       IMF IFS Treasury bill rate for Israel (line 43660C) from EconStats, 1984-06 onwards; proxy
                           for ILS before the OECD overnight rate starts (1992-12)
   ifs_econstats_proxies.csv  IMF IFS deposit rates (CLP, ARS, IDR), Poland's refinancing rate (EconStats mirror) and OECD call money rates
@@ -823,7 +824,9 @@ def build_group_a(mk, cpi, ifs, inf):
     tq["rgdpQ"] = {**tq["rgdpQ"], **q["TRY"]["rgdpQ"]}                                # 1996'dan itibaren IMF
     q["TRY"].update(tq)
     lab = build_labour(ann, q, mk)
-    return {"ann": ann, "q": q, "trres": trres, "trresW": trw, "gdpFrom": gdp_from, "trLab": lab, "labBrk": LAB_BRK}
+    dz = pd.read_csv(RAW / "dollarization.csv", index_col="month").reindex(mk)          # mevduat dolarizasyonu, %, ay sonu
+    dol = {c: [None if pd.isna(v) else v for v in dz[c]] for c in dz}
+    return {"ann": ann, "q": q, "trres": trres, "trresW": trw, "gdpFrom": gdp_from, "trLab": lab, "labBrk": LAB_BRK, "dol": dol}
 
 
 # İş gücü: serinin kapsamı ya da nüfus tabanı değiştiği ilk dönem; değişim bu sınırın iki yanı arasında hesaplanmaz (app.js ewSer)
