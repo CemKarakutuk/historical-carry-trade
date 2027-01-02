@@ -2,6 +2,8 @@
 
 Inputs (data/raw/):
   monthly_rates.csv       monthly money-market rates, % p.a. (1957-01 -> 2026-11; see KONTROL_RAPORU)
+  mxn_fondeo.csv          Banxico overnight bank funding rate, monthly averages from 1998-11; replaces the 28-day TIIE in monthly_rates.csv
+  rates_archive.csv       overnight interbank rates from central bank archives: MXN 1995-01 - 1998-10, CLP 1996-01 - 1999-11
   isr_tbill_ifs.csv       IMF IFS Treasury bill rate for Israel (line 43660C) from EconStats, 1984-06 onwards; proxy
                           for ILS before the OECD overnight rate starts (1992-12)
   ifs_econstats_proxies.csv  IMF IFS deposit rates (CLP, ARS, IDR), Poland's refinancing rate (EconStats mirror) and OECD call money rates
@@ -9,13 +11,14 @@ Inputs (data/raw/):
   imf_deposit_rates.csv   IMF MFS_IR deposit rates (MFS135), used only as a marked proxy where the
                           money-market rate is missing (UYU 1976-1991, CLP 1985-1999)
   fx_usd_daily.csv        BIS WS_XRU daily (period average) rates, units of currency per USD, weekdays
-  fx_bis_monthly.csv      BIS monthly averages for the years before daily data start
+  fx_bis_month_end.csv    BIS month-end rates (WS_XRU, collection E) for the years before daily data start
+  fx_bis_monthly.csv      BIS monthly averages for the same years (REER proxy and quarterly GDP; month-end FX only UYU 1957-1963)
 
 Outputs (data/):
   days.json               daily valuation days as day numbers since 1957-01-01
   fx_d/<CUR>.json         daily FX per USD aligned with days.json (null = no observation)
-  fx_m.json               month-end FX per USD: last daily observation of the month, otherwise the
-                          BIS monthly average (flagged "a"); dated on the month's last calendar day
+  fx_m.json               month-end FX per USD: last daily observation of the month, before daily data the BIS
+                          month-end rate ("eop"), UYU 1957-1963 the monthly average ("avg"); dated on the month's last calendar day
   rates.json              monthly rates per currency: market rate, proxy and its label
   try_rates.json          CBRT overnight borrowing rate by effective date and daily TLREF (TRY)
   daily_rates.json        daily overnight Selic rate (BRL) and interbank rate (ARS)
@@ -49,11 +52,13 @@ FUNDING = ["USD", "EUR", "JPY", "CHF", "GBP", "FRF", "NLG"]
 RATE_COL = {c: c for c in TARGETS} | {"USD": "USD", "EUR": "DE_money_market", "JPY": "JPY", "CHF": "CHF",
                                        "GBP": "GBP", "FRF": "FR_money_market", "NLG": "NLG"}
 # proxies: [(column, label, effective annual?, first month, last month)], tried in order and used only where the market
-# rate is missing (and the proxy is non-zero); drawn dashed on the site. Consistency checks: data/raw/KONTROL_RAPORU.md.
+# rate is missing (and the proxy is non-zero); drawn dashed on the site. Notes: data/raw/KONTROL_RAPORU.md.
 PROXY = {
     # bankaların fon maliyetine yakın, piyasa faizi değil; 1981-04'te piyasa faizinden 1,8 puan düşük (scripts/fetch_daily_rates.py)
     "MXN": [("MXN_oecd", "OECD short-term rate", False, "1975-08", "1981-03")],
     "UYU": [("UYU_deposit", "IMF deposit rate", False, None, None)],
+    # IMF'nin 1972–77 para piyasası serisi %0,1'e kadar iniyor (iskonto oranı %5–15); yerine hazine bonosu faizi (1978–2009'da gecelik faizden medyan farkı 0,34 puan)
+    "GBP": [("GBP_tbill_ifs", "IMF IFS Treasury bill rate", False, "1972-01", "1977-12")],
     # IMF MFS135 from 1985; IMF IFS deposit rate (identical to MFS135 in all 297 overlapping months) carries it back to 1977
     "CLP": [("CLP_deposit", "IMF deposit rate", False, None, None), ("CLP_dep_ifs", "IMF deposit rate", False, "1977-01", "1984-12")],
     # IMF IFS line 43660C (Treasury bill rate), 1984-06 onwards. In the 1984-85 hyperinflation the values are compounded
@@ -69,6 +74,10 @@ PROXY = {
     "CHF": [("CHF_call_oecd", "OECD call money rate", False, "1985-01", "1987-12")],
     "FRF": [("FRF_call_oecd", "OECD call money rate", False, "1986-01", "1986-12")],
 }
+
+# IMF, UYU mevduat faizinin Ocak 2002 öncesini yeni seriye sabit çarpanla bağlıyor. Ölçeklenmemiş düzey: Dünya Bankası arşivinin 2004-04, 2019-03
+# ve 2020-07 sürümleri (1976–2001'in her yılında oran 1,6087). IFS'in 2009 sürümü de 1,508 kat yüksektir.
+UYU_DEP_LINK = ("2001-12", 1.6087)
 
 # zeros in the source file that are missing months, not zero rates (see KONTROL_RAPORU)
 ZERO_AS_MISSING = {
@@ -101,7 +110,7 @@ def supplement(frame, kind):
         raise ValueError("Duplicate periods in " + kind)
     added = set()
     for row in rows.itertuples():
-        date = row.period if kind in ("cpi", "imports", "exports") else pd.Timestamp(row.period)
+        date = row.period if kind in ("cpi", "imports", "exports", "reserves") else pd.Timestamp(row.period)
         if date not in frame.index or row.currency not in frame.columns:
             raise ValueError("Check supplementary data: " + row.period + " " + row.currency)
         if pd.isna(frame.at[date, row.currency]):
@@ -110,17 +119,44 @@ def supplement(frame, kind):
     return added
 
 
+# reel GSYH serisinde düzey kırılması olan yıllar: o yılın yıllık değişimi yazılmaz. RUB: IMF QNEA 2014 (dört çeyrek %43–45, WDI yıllık %0,7).
+# HUF: WDI 1965 (%42,4; Macaristan istatistik kurumu yaklaşık %0,8)
+GDP_BREAK_Q = {"RUB": ("2014",)}
+GDP_BREAK_A = {"HUF": (1965,)}
+
+
+def sup_months(kind, cur=None):
+    src = pd.read_csv(RAW / "supplement.csv")
+    return pd.Index(src[(src.kind == kind) & ((src.currency == cur) | (cur is None))].period.unique())
+
+
+def reserves_raw():
+    """Altın hariç rezerv (IMF). IMF'nin yayımlamadığı aylar: TCMB, Banco de la República ve Rusya Merkez Bankası (supplement.csv, reserves)"""
+    res = pd.read_csv(RAW / "reserves_imf.csv", index_col=0)
+    res = res.reindex(res.index.union(sup_months("reserves")))
+    supplement(res, "reserves")
+    return res
+
+
 def build_rates():
     r = pd.read_csv(RAW / "monthly_rates.csv", parse_dates=["date"]).set_index("date")
     # INR 1990-04 – 2009-10: RBI ağırlıklı ortalaması (scripts/fetch_inr_call.py); kaynaktaki seri 1998–2006'da boş, 2006–2009'da ayın en yükseği
     rb = pd.read_csv(RAW / "inr_call_rbi.csv").set_index("month").average.loc["1990-04":"2009-10"]
     r.loc[pd.to_datetime(rb.index), "INR"] = rb.values
+    # MXN 1998-11'den: Banxico gecelik fonlama faizi (scripts/fetch_mxn_fondeo.py); monthly_rates.csv'deki IMF serisi 28 günlük TIIE'dir
+    mf = pd.read_csv(RAW / "mxn_fondeo.csv").set_index("month").average
+    mf = mf[[m for m in mf.index if pd.Timestamp(m) <= r.index.max()]]
+    r.loc[pd.to_datetime(mf.index), "MXN"] = mf.values
+    # merkez bankası arşivleri, gecelik bankalararası faiz: MXN 1995-01 – 1998-10 (Banxico SF17863), CLP 1996-01 – 1999-11 (BCCh TSF_23_N; öncesi IMF mevduat faizi)
+    for x in pd.read_csv(RAW / "rates_archive.csv").itertuples():
+        r.loc[pd.Timestamp(x.month), x.currency] = x.value
     supplement(r, "rate")
     for col, (a, b) in ZERO_AS_MISSING.items():
         m = (r.index >= a) & (r.index <= pd.Timestamp(b) + pd.offsets.MonthEnd(0)) & (r[col] == 0)
         r.loc[m, col] = None
     px = pd.read_csv(RAW / "imf_deposit_rates.csv")
     px.index = pd.to_datetime(px.pop("month"))
+    px.loc[:UYU_DEP_LINK[0], "UYU_deposit"] /= UYU_DEP_LINK[1]
     tb = pd.read_csv(RAW / "isr_tbill_ifs.csv", index_col=0)
     tb.index = pd.to_datetime(tb.index)
     px = px.join(tb.rename(columns={"tbill": "ILS_tbill"}), how="outer")
@@ -163,8 +199,11 @@ def build_rates():
 def build_fx():
     d = pd.read_csv(RAW / "fx_usd_daily.csv", parse_dates=["date"]).set_index("date").sort_index()
     supplement(d, "fx")
-    m = pd.read_csv(RAW / "fx_bis_monthly.csv")
-    m.index = pd.to_datetime(m.pop("ay"))
+    def monthly(f):
+        m = pd.read_csv(RAW / f, index_col=0)
+        m.index = pd.to_datetime(m.index)
+        return m
+    eop, avg = monthly("fx_bis_month_end.csv"), monthly("fx_bis_monthly.csv")
     # EUR funding series reaches back with DEM at the fixed conversion rate
     d["EUR"] = d["EUR"].combine_first(d["DEM"] / EUR_DEM)
     d = d[d[TARGETS + [c for c in FUNDING if c != "USD"]].notna().any(axis=1)]
@@ -175,23 +214,22 @@ def build_fx():
     # month-end series
     months = pd.date_range("1957-01-01", d.index.max(), freq="MS")
     ends = months + pd.offsets.MonthEnd(0)
-    me = {"days": [(t - EPOCH).days for t in ends], "fx": {}, "avg": {}}
+    me = {"days": [(t - EPOCH).days for t in ends], "fx": {}, "eop": {}, "avg": {}}
     for c in TARGETS + [c for c in FUNDING if c != "USD"]:
         last = d[c].dropna().groupby(d[c].dropna().index.to_period("M")).last()
         last.index = last.index.to_timestamp()
         s = last.reindex(months)
-        flag = pd.Series(False, index=months)
-        if c in m:
-            fill = m[c].reindex(months)
-            use = s.isna() & fill.notna()
-            # BIS monthly averages only before the daily series starts
-            first_daily = d[c].first_valid_index()
-            use &= months < (first_daily.to_period("M").to_timestamp() if first_daily is not None else months[-1])
+        # günlük veri başlamadan önce: BIS ay sonu kuru, o da yoksa (yalnız UYU 1957–1963) aylık ortalama
+        before = months < d[c].first_valid_index().to_period("M").to_timestamp()
+        for name, src in (("eop", eop), ("avg", avg)):
+            if c not in src:
+                continue
+            fill = src[c].reindex(months)
+            use = s.isna() & fill.notna() & before
             s = s.where(~use, fill)
-            flag = use
+            if use.any():
+                me[name][c] = [i for i, f in enumerate(use.tolist()) if f]
         me["fx"][c] = [sig(v) for v in s.tolist()]
-        if flag.any():
-            me["avg"][c] = [i for i, f in enumerate(flag.tolist()) if f]
     dump(me, OUT / "fx_m.json")
     return d, me
 
@@ -210,16 +248,19 @@ def build_macro(rates):
     rd = lambda f: pd.read_csv(RAW / f, index_col=0)
     bis, imf, cpi = rd("reer_bis_broad.csv"), rd("reer_imf.csv"), rd("cpi_imf.csv")
     cpi_added = supplement(cpi, "cpi")
-    # Polonya 1989–95: IMF endeksi iki anlamlı basamağa yuvarlı; GUS serisi (scripts/fetch_pl_cpi.py) IMF'nin 1996 düzeyine bağlanır
+    # Polonya: GUS serisi (scripts/fetch_pl_cpi.py), IMF'nin 1996 düzeyinde. IMF endeksi 1989'da iki anlamlı basamağa yuvarlı, sonraki yıllarda
+    # resmî 12 aylık enflasyondan 0,9 puana kadar sapıyor
     gus = rd("cpi_pl_gus.csv")
     gl, y96 = gus["index"].reindex(cpi.index), cpi.index.str[:4] == "1996"
-    gm = (cpi.index >= "1989-01") & (cpi.index < "1996-01")
+    gm = (cpi.index >= "1989-01") & gl.notna().values
     cpi.loc[gm, "PLN"] = gl[gm] * float((cpi.loc[y96, "PLN"] / gl[y96]).mean())
     ifs0 = rd("cpi_ifs_econstats.csv")
     hist = rd("cpi_history.csv")                                  # scripts/fetch_reer_history.py
     EXT_REER = ("ARS", "CLP", "UYU", "MXN", "ILS", "HUF", "COP", "ZAR", "PLN")   # TRY, IDR, INR'de dolara karşı TÜFE bazlı reel kur (kod 3) zaten 1957'den; BRL TÜFE'si REER'den önce başlamıyor
-    res, imp, ca = rd("reserves_imf.csv"), rd("imports_imf.csv"), rd("ca_wdi.csv")
-    # TRY: IMF'nin henüz yayımlamadığı son aylar TCMB haftalık döviz rezerviyle (altın hariç, TP.AB.C2) tamamlanır, ayın son haftası
+    # IMF dış ticaret dosyalarında hiçbir ülkenin verisi olmayan aylar (1963 ve 1964'ün ilk üç ayı) satır olarak yok; 12 aylık pencere takvimde kalsın
+    cal = lambda f: f.reindex(pd.period_range(f.index[0], f.index[-1], freq="M").strftime("%Y-%m"))
+    res, imp, ca = reserves_raw(), cal(rd("imports_imf.csv")), rd("ca_wdi.csv")
+    # TRY: ondan sonraki aylar TCMB haftalık döviz rezerviyle (altın hariç, TP.AB.C2) tamamlanır, ayın son haftası
     evf = RAW / "tr_reserves_evds.csv"
     if evf.exists():
         fxr = pd.read_csv(evf, parse_dates=["date"]).set_index("date").fx_busd.resample("ME").last()
@@ -239,7 +280,7 @@ def build_macro(rates):
               {"USD": .42, "EUR": .19, "JPY": .15, "FRF": .12, "GBP": .12}.items())
     out = {"start": rates["start"], "n": rates["n"], "cur": {}, "links": {}}
     tm = pd.read_csv(RAW / "wdi_reserves.csv").query("code == 'TM.VAL.MRCH.CD.WT'")
-    exp, tx = rd("exports_imf.csv"), pd.read_csv(RAW / "exports_wto.csv")
+    exp, tx = cal(rd("exports_imf.csv")), pd.read_csv(RAW / "exports_wto.csv")
     for c in TARGETS:
         b = bis[c].reindex(mk) if c in bis else pd.Series(index=mk, dtype=float)
         s = b.copy()
@@ -294,9 +335,8 @@ def build_macro(rates):
         r = res[c].reindex(mk) if c in res else pd.Series(index=mk, dtype=float)
         im = imp[c].copy() if c in imp else pd.Series(dtype=float)
         if c == "TRY":
-            # The native IMTS extract can stop before the two local releases.
-            extra = pd.Index(["2026-09", "2026-10"])
-            local = im.reindex(im.index.union(extra)).to_frame(name=c)
+            # The native IMTS extract can stop before the local releases.
+            local = im.reindex(im.index.union(sup_months("imports", c))).to_frame(name=c)
             supplement(local, "imports")
             im = local[c]
         # ölçeği bozuk kaynak değerleri bütün hesaplardan önce boşaltılır; serinin ilk yılı ve boşaltılan yıllar DTÖ tamamlaması için tutulur
@@ -313,10 +353,14 @@ def build_macro(rates):
             if len(im) and set(mm) <= set(im.index) and im[mm].isna().all() and im0[:4] <= str(y) and not bad_y(y, IMP_BAD):
                 im[mm] = v / 12
                 wto[str(y)] = sig(v / 1e9, 5)
+        # IMF aylık ithalatının toplamı DTÖ yıllık toplamının %85'inin altındaysa karşılama süresi olduğundan uzun görünür: yıl → IMF / DTÖ
+        ys = imm.groupby(imm.index.str[:4]).agg(["sum", "count"])
+        wy = tm[tm.cur == c].set_index("year").value
+        low = {y: sig(t["sum"] / wy[int(y)], 4) for y, t in ys.iterrows() if t["count"] == 12 and int(y) in wy.index and t["sum"] / wy[int(y)] < 0.85}
         # mal ihracatı (yalnızca Makro grafiği): aylık gözlemler ve aylık verisi hiç olmayan yıllarda DTÖ toplamı
         ex = exp[c].copy()
         if c == "TRY":
-            local = ex.reindex(ex.index.union(pd.Index(["2026-09", "2026-10"]))).to_frame(name=c)
+            local = ex.reindex(ex.index.union(sup_months("exports", c))).to_frame(name=c)
             supplement(local, "exports")
             ex = local[c]
         ex0 = ex.first_valid_index() or "9999"
@@ -332,7 +376,7 @@ def build_macro(rates):
         cadict = {str(y): round(float(v), 3) for y, v in ca[c].dropna().items()} if c in ca else {}
         out["cur"][c] = {"reer": [sig(v, 6) for v in s.tolist()], "reerSrc": [int(v) for v in src.tolist()],
                          "resBn": [sig(v / 1e9, 5) for v in r.tolist()], "resM": [sig(v, 4) for v in cov.tolist()], "ca": cadict,
-                         "impBn": [sig(v / 1e9, 5) for v in imm.reindex(mk).tolist()], "impWto": wto,
+                         "impBn": [sig(v / 1e9, 5) for v in imm.reindex(mk).tolist()], "impWto": wto, "impLow": low,
                          "expBn": [sig(v / 1e9, 5) for v in ex.reindex(mk).tolist()], "expWto": ewto}
     # Türkiye, yurt içi ÜFE bazlı REER (TCMB, 1994-01'den; scripts/fetch_tr_reer.py): BIS serisiyle aynı baza (2020 = 100) çevrilir
     trp = RAW / "tr_reer_tcmb.csv"
@@ -341,7 +385,7 @@ def build_macro(rates):
         q = q / q[[f"2020-{i:02d}" for i in range(1, 13)]].mean() * 100
         out["trReerPpi"] = [sig(v, 6) for v in q.reindex(mk).tolist()]
     # 12-month CPI inflation (%), every target and funding currency. IMF CPI first; before it starts, IMF IFS CPI
-    # (EconStats mirror; for ARS the 2005-base line, then the 1995=100000 line). Source code: 1 IMF, 2 IFS, 4 GUS (PLN 1987–96).
+    # (EconStats mirror; for ARS the 2005-base line, then the 1995=100000 line). Source code: 1 IMF, 2 IFS, 4 GUS (PLN).
     ifs = rd("cpi_ifs_econstats.csv")
     yoy = lambda s: (s / s.shift(12) - 1) * 100
     out["inf"], out["infSrc"] = {}, {}
@@ -359,7 +403,7 @@ def build_macro(rates):
         m = pd.Series([(c, date) in cpi_added for date in mk], index=mk)
         src[a.notna() & (m | m.shift(12, fill_value=False))] = 3
         if c == "PLN":                                                # GUS'un yayımladığı 12 aylık değişim
-            g = gus["yoy"].reindex(mk).where(pd.Index(mk) < "1997-01")
+            g = gus["yoy"].reindex(mk)
             s, src = g.combine_first(s), src.where(g.isna().values, 4)
         out["inf"][c] = [sig(v, 5) for v in s.tolist()]
         out["infSrc"][c] = [int(v) for v in src.tolist()]
@@ -368,8 +412,72 @@ def build_macro(rates):
         for y, v in out["ann"].get(c, {}).pop("caP", {}).items():
             d["ca"].setdefault(y, round(v, 3))
         d["ca"] = dict(sorted(d["ca"].items()))
+    out["yld"], out["yldSrc"] = build_yields(out["n"])
     dump(out, OUT / "macro.json")
     return out
+
+
+def tr_quarterly():
+    """Türkiye, çeyreklik (scripts/fetch_tr_quarterly.py). Büyüme ve hacim bir önceki yılın aynı çeyreğine göre, arındırılmamış.
+      cConsQ, cGovQ, cInvQ, cNxQ, cResQ  katkı, puan = bir önceki yılın aynı çeyreğindeki cari fiyatlı GSYH payı × reel değişim; cResQ kalan (stok ve istatistiki fark)
+      xVolQ, mVolQ    ihracat ve ithalat hacmi, yıllık değişim %;  xVolIQ, mVolIQ  düzey, mevsim etkisinden arındırılmış, 2015 ortalaması = 100
+      pbC, intrC      merkezi yönetim faiz dışı dengesi ve faiz gideri, son dört çeyrek toplamı / aynı dönemin GSYH'si, %; 2006 öncesi konsolide bütçe (EVDS arşivi)
+      debtC           merkezi yönetim borç stoku, çeyrek sonu / son dört çeyreğin GSYH'si, %; 2003 öncesi iç borç + dış borç × ay sonu kuru
+      unRO, lfprO, eprO, empNO, uneNO  işgücü, 2005 öncesi eski seri (arındırılmamış): 1988–1999 nisan ve ekim, 2000'den çeyreklik"""
+    d = pd.read_csv(RAW / "tr_qna.csv")
+    lin = {k: d[d["item"] == k + "_la"].set_index("quarter")[c].sort_index() for k, c in (("gdp", "v"), ("exp", "l"), ("imp", "l"))}      # 1987'den bağlanmış seriler
+    la = lin["gdp"]
+    d = d[~d["item"].str.endswith("_la")]
+    L, V = (d.pivot(index="quarter", columns="item", values=k) for k in ("l", "v"))      # çeyrekler kesintisiz
+    g = L.pct_change(4, fill_method=None) * 100
+    con = (g * V.div(V["gdp"], axis=0).shift(4))[lambda z: z["hh"].notna()]             # hanehalkı tüketimi 1997'den; öncesinde eksik kırılım gösterilmez
+    nx = con["exp"] - con["imp"]
+    out = {"cConsQ": con["hh"], "cGovQ": con["gov"], "cInvQ": con["inv"], "cNxQ": nx, "cResQ": g["gdp"] - con["hh"] - con["gov"] - con["inv"] - nx,
+           "xVolQ": g["exp"], "mVolQ": g["imp"]}
+    for k, i in (("xVolIQ", "exp"), ("mVolIQ", "imp")):
+        out[k] = lin[i] / lin[i].loc["2015-Q1":"2015-Q4"].mean() * 100
+    # 1988–1996: 1987 sabit fiyatlı eski seri (EVDS arşivi). Sabit fiyatlar toplanabildiği için katkı = fark / bir önceki yılın aynı çeyreğinin GSYH'si
+    a87 = pd.read_csv(RAW / "tr_archive.csv")
+    a87 = a87[a87.series.str.startswith("k87_")].pivot(index="period", columns="series", values="value").rename(columns=lambda x: x[4:])
+    c87 = a87.diff(4).div(a87["gdp"].shift(4), axis=0) * 100
+    eski = {"rgdpQ": c87["gdp"], "cConsQ": c87["hh"], "cGovQ": c87["gov"], "cInvQ": c87["inv"], "cNxQ": c87["exp"] - c87["imp"],
+            "xVolQ": a87["exp"].pct_change(4) * 100, "mVolQ": a87["imp"].pct_change(4) * 100}
+    eski["cResQ"] = eski["rgdpQ"] - eski["cConsQ"] - eski["cGovQ"] - eski["cInvQ"] - eski["cNxQ"]
+    out["rgdpQ"] = pd.Series(dtype=float)
+    for k, s in eski.items():
+        out[k] = out[k].dropna().combine_first(s.dropna())
+    y4 = V["gdp"].rolling(4).sum().combine_first(la.rolling(4).mean())                # 1995 öncesi: yıllık düzeyde arındırılmış cari GSYH
+    qq = lambda m: f"{m[:4]}-Q{(int(m[5:7]) + 2) // 3}"
+    ar = {k: g.set_index("period").value for k, g in pd.read_csv(RAW / "tr_archive.csv").groupby("series")}
+    cum = pd.DataFrame({k: ar[k + "_cum"] for k in ("interest", "primary")}) / 1e3
+    old = cum.groupby(cum.index.str[:4]).diff().fillna(cum)                          # yıl içi kümülatiften aylığa
+    b = pd.concat([old.rename_axis("month").reset_index(), pd.read_csv(RAW / "tr_budget.csv")])
+    b = b.groupby(b.month.map(qq))[["interest", "primary"]].agg(lambda s: s.sum() if len(s) == 3 else float("nan")).rolling(4).sum()
+    de = pd.read_csv(RAW / "tr_debt.csv").set_index("month").debt
+    de = de[[int(m[5:]) % 3 == 0 for m in de.index]]
+    de = de.rename(index=qq)
+    fm = json.loads((OUT / "fx_m.json").read_text(encoding="utf-8"))
+    usd = {(pd.Timestamp("1957-01-01") + pd.Timedelta(days=t)).strftime("%Y-%m"): v for t, v in zip(fm["days"], fm["fx"]["TRY"]) if v}
+    dom = ar["debt_domestic"]
+    pre = {t: dom[m] / 1e3 + v * usd[m] for t, v in ar["debt_external"].items() for m in [f"{t[:4]}-{int(t[-1]) * 3:02d}"] if m in dom.index}
+    de = de.combine_first(pd.Series(pre))
+    out["pbC"], out["intrC"], out["debtC"] = b.primary / y4 * 100, b.interest / y4 * 100, de / y4 * 100
+    pop, lf, emp, une = (ar[k] for k in ("pop15", "lf", "emp", "une"))
+    out.update({"unRO": une / lf * 100, "lfprO": lf / pop * 100, "eprO": emp / pop * 100, "empNO": emp / 1e3, "uneNO": une / 1e3})
+    return {k: {t: sig(v, 5) for t, v in s.items() if pd.notna(v)} for k, s in out.items()}
+
+
+def build_yields(n):
+    """Politika faizi, 2 ve 10 yıllık tahvil getirisi (yields.csv, scripts/fetch_yields.py): {para: {seri: [ilk ay sırası, değerler]}}"""
+    d = pd.read_csv(RAW / "yields.csv")
+    d["i"] = (d.date.str[:4].astype(int) - 1957) * 12 + d.date.str[5:7].astype(int) - 1
+    d = d[(d.i >= 0) & (d.i < n)]
+    val, src = {}, {}
+    for (c, k), g in d.groupby(["cur", "key"]):
+        s = g.set_index("i").value
+        val.setdefault(c, {})[k] = [int(s.index.min()), [sig(v, 5) for v in s.reindex(range(s.index.min(), s.index.max() + 1)).tolist()]]
+        src.setdefault(c, {})[k] = list(dict.fromkeys(g.sort_values("i").src))
+    return val, src
 
 
 def build_group_a(mk, cpi, ifs, inf):
@@ -388,7 +496,7 @@ def build_group_a(mk, cpi, ifs, inf):
       gdpG     reel GSYH büyümesi, %
       cCons, cGov, cInv, cNx   büyümeye katkılar, puan (önceki yılın cari fiyatlı GSYH payı × reel büyüme);
                yatırım: sabit sermaye yatırımı; cStk = stok değişimi ve değerli eşya, yaklaşık (TRY ve IDR dışında). cRes = büyüme − katkılar (istatistiki fark)
-      xVol, mVol  sabit fiyatlı mal ve hizmet ihracatı / ithalatı yıllık değişimi, % (hacim)
+      xVol, mVol  sabit fiyatlı mal ve hizmet ihracatı / ithalatı yıllık değişimi, % (hacim); xVolI, mVolI  aynı serinin düzeyi, 2015 = 100
       pb, intr, nl   faiz dışı denge, (net) faiz gideri, net borç verme, % GSYH: IMF Fiscal Monitor genel yönetim, FM'den
                önceki yıllar Dünya Bankası merkezi yönetim (fiscSrc 1 / 2; kapsam farkı yüzünden geçişte kırılma olabilir); Brezilya 1994–2000 BCB konsolide kamu kesimi (Giambiagi 2002, fiscSrc 3)
       gdebt    kamu brüt borcu, % GSYH: FM genel yönetim, yoksa IMF HPD, yoksa WDI merkezi yönetim (gdebtSrc 1 / 2 / 3)
@@ -456,6 +564,8 @@ def build_group_a(mk, cpi, ifs, inf):
         out["oiU"] = bn(-(fin - fdi.fillna(0) - pf.fillna(0) - res.fillna(0)))
         out["eoU"], out["kaU"] = bn(eo), bn(ka)
         out["gdpG"] = S("NY.GDP.MKTP.KD.ZG")
+        for y in GDP_BREAK_A.get(c, ()):
+            out["gdpG"][y] = float("nan")
         # katkı = önceki yılın cari fiyatlı GSYH payı × reel büyüme. Sabit fiyatlı düzeyler farklı baz yıllarına zincirlendiği için toplanamaz
         def con(k, lev=None, sh=None):
             lev, sh = S(f"NE.{k}.KN") if lev is None else lev, S(f"NE.{k}.ZS") if sh is None else sh
@@ -500,6 +610,8 @@ def build_group_a(mk, cpi, ifs, inf):
                          ("cStk", z.inventories), ("cNx", z.exports - z.imports), ("cRes", out["gdpG"][1965] - z.gdp)):
                 out[k].loc[1965] = v
         out["xVol"], out["mVol"] = S("NE.EXP.GNFS.KN").pct_change(fill_method=None) * 100, S("NE.IMP.GNFS.KN").pct_change(fill_method=None) * 100
+        for k, code in (("xVolI", "NE.EXP.GNFS.KN"), ("mVolI", "NE.IMP.GNFS.KN")):
+            out[k] = S(code) / S(code).get(2015, float("nan")) * 100
         # maliye: IMF Fiscal Monitor genel yönetim; FM başlamadan önceki yıllar Dünya Bankası merkezi yönetim (kaynak 1 FM, 2 WDI)
         fmc = fm[fm.cur == c]
         F = lambda k: fmc[fmc.code == k].set_index("year").value
@@ -529,7 +641,7 @@ def build_group_a(mk, cpi, ifs, inf):
     # BIS çeyreklik
     q = {}
     # rezerv / yabancı bankaların kalan vadesi 1 yıla kadar alacakları (BIS konsolide, 1983-Q4'ten; bütün ülkelerde aynı tanım)
-    rq = pd.read_csv(RAW / "reserves_imf.csv", index_col=0)
+    rq = reserves_raw()
     for c, g in pd.read_csv(RAW / "bis_cbs_short.csv").groupby("cur"):
         v = {}
         for x in g.itertuples():
@@ -553,9 +665,9 @@ def build_group_a(mk, cpi, ifs, inf):
         s = g.set_index("quarter").usd_mn.sort_index() / 1000
         q.setdefault(c, {})["bankExt"] = {k: sig(v, 5) for k, v in s.items() if pd.notna(v)}
     # QEDS (rezerv / kısa vadeli dış borç, rezerv / 12 ayda vadesi gelen anapara) ve çeyreklik ödemeler dengesi
-    res = pd.read_csv(RAW / "reserves_imf.csv", index_col=0)
+    res = reserves_raw()
     qe = pd.read_csv(RAW / "qeds.csv")
-    qe = qe[qe.value != 0]                                    # QEDS boş çeyrekleri sıfır yazıyor
+    qe = qe[qe.value.abs() >= 1]                              # QEDS boş çeyrekleri sıfır ya da yuvarlama artığı yazıyor (UYU 2007 Q3: 1,6e-7 USD)
     gdp_usd = w[w.code == "NY.GDP.MKTP.CD"]
     for c, g in qe.groupby("cur"):
         S2 = lambda k: g[g.code == k].set_index("quarter").value.sort_index()
@@ -659,7 +771,10 @@ def build_group_a(mk, cpi, ifs, inf):
     qn = pd.read_csv(RAW / "qnea_gdp.csv")
     for c, g in qn.groupby("cur"):
         s = g.set_index("quarter").value.sort_index()
-        q.setdefault(c, {})["rgdpQ"] = {k: sig(v, 5) for k, v in ((s / s.shift(4) - 1) * 100).items() if pd.notna(v) and math.isfinite(v)}
+        q.setdefault(c, {})["rgdpQ"] = {k: sig(v, 5) for k, v in ((s / s.shift(4) - 1) * 100).items() if pd.notna(v) and math.isfinite(v) and k[:4] not in GDP_BREAK_Q.get(c, ())}
+    # IMF'nin henüz yayımlamadığı çeyrek (supplement.csv, rgdpq: yıllık değişim %); IMF değeri gelince o kullanılır
+    for r in pd.read_csv(RAW / "supplement.csv").query("kind == 'rgdpq'").itertuples():
+        q.setdefault(r.currency, {}).setdefault("rgdpQ", {}).setdefault(r.period, sig(r.value, 5))
     tr = pd.read_csv(RAW / "tr_reserves.csv", index_col=0)
     wk = pd.read_csv(RAW / "tr_reserves_weekly.csv") if (RAW / "tr_reserves_weekly.csv").exists() else None
     # 2019 öncesi TCMB rezervleri: elle indirilen EVDS dosyası (scripts/parse_evds_reserves.py), günlük sitenin ilk gününden önceki haftalar
@@ -685,6 +800,18 @@ def build_group_a(mk, cpi, ifs, inf):
         for k, col in (("stOrig", "st_original_busd"), ("stRem", "st_remaining_busd")):
             if col in kv:
                 trres[k] = [sig(v, 5) if pd.notna(v) else None for v in kv[col].tolist()]
+    ar = pd.read_csv(RAW / "tr_archive.csv")
+    ks = ar[ar.series == "debt_short"]                          # 2005 öncesi yalnız çeyrek sonları
+    old = {f"{p[:4]}-{int(p[-1]) * 3:02d}": v / 1e3 for p, v in zip(ks.period, ks.value)}
+    if "stOrig" in trres:
+        trres["stOrig"] = [v if v is not None else sig(old[m], 5) if m in old else None for m, v in zip(mk, trres["stOrig"])]
+    if wk is not None:                                          # net rezerv 2000–2001: o günkü USD kuruyla
+        usd = pd.read_csv(RAW / "fx_usd_daily.csv", usecols=["date", "TRY"]).dropna().set_index("date").TRY
+        nr = ar[ar.series == "nir_program"]
+        nr = pd.Series({d: v / usd[:d].iloc[-1] / 1e6 for d, v in zip(nr.period, nr.value)})
+        wk["nir_busd"] = wk.nir_busd.where(wk.nir_busd.notna(), wk.date.map(nr))
+        pm = nr.rename(index=lambda d: d[:7]).groupby(level=0).last()
+        trres["nir"] = [v if v is not None else sig(pm[m], 5) if m in pm.index else None for m, v in zip(mk, trres["nir"])]
     # TCMB rezervleri kendi sıklığında, son gözleme kadar (aylık eksen rates.json'un son ayında biter)
     trw = {}
     if wk is not None:
@@ -692,6 +819,9 @@ def build_group_a(mk, cpi, ifs, inf):
         if (RAW / "tr_reserves_exswap_daily.csv").exists():
             dx = pd.read_csv(RAW / "tr_reserves_exswap_daily.csv")
             trw["exDates"], trw["exSwap"] = dx.date.tolist(), [sig(v, 5) for v in dx.net_ex_swap_est_busd]
+    tq = tr_quarterly()
+    tq["rgdpQ"] = {**tq["rgdpQ"], **q["TRY"]["rgdpQ"]}                                # 1996'dan itibaren IMF
+    q["TRY"].update(tq)
     lab = build_labour(ann, q, mk)
     return {"ann": ann, "q": q, "trres": trres, "trresW": trw, "gdpFrom": gdp_from, "trLab": lab, "labBrk": LAB_BRK}
 
@@ -765,12 +895,13 @@ def build_labour(ann, q, mk):
 
 
 def build_try_daily(rates):
-    """TRY gecelik faizleri, günlük (scripts/fetch_try_rates.py): on = TCMB borç alma faizi, yürürlük tarihiyle; tlref = TLREF. Son veri ayında biter."""
+    """TRY gecelik faizleri, günlük (scripts/fetch_try_rates.py): on = bankalararası gecelik faiz, 2002-02-20'den TCMB borç alma faizi; tlref = BIST gecelik repo, 2019'dan TLREF. Son veri ayında biter."""
     end = (pd.Period(rates["start"], "M") + rates["n"] - 1).strftime("%Y-%m-31")
     on = pd.read_csv(RAW / "tr_on_rates.csv")
     tl = pd.read_csv(RAW / "tr_tlref.csv")
     pick = lambda d, v: [[a, sig(b, 6)] for a, b in zip(d, v) if a <= end]
-    dump({"on": pick(on.date, on.borrow), "tlref": pick(tl.date, tl.tlref)}, OUT / "try_rates.json")
+    ib, rp = pd.read_csv(RAW / "tr_interbank_daily.csv"), pd.read_csv(RAW / "tr_bist_repo_daily.csv")      # EVDS: bankalararası gecelik (1990 – Şubat 2002), BIST gecelik repo (2011–2018)
+    dump({"on": pick(ib.date, ib.rate) + pick(on.date, on.borrow), "tlref": pick(rp.date, rp.rate) + pick(tl.date, tl.tlref)}, OUT / "try_rates.json")
 
 
 def build_daily(rates):

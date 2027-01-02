@@ -5,6 +5,10 @@
   tr_tlref.csv     date, tlref, source  TLREF, yıllık % (2019-01-02'den). Kaynak: EVDS TP.BISTTLREF.ORAN (try-unhedged-carry deposu);
                    EVDS'nin boş bıraktığı 24 iş günü Borsa İstanbul'dan.
 
+Elle indirilen kapanmış EVDS serileri (bu betik yazmaz), iş günleri, yıllık %, basit:
+  tr_interbank_daily.csv   bankalararası para piyasası, gecelik, ağırlıklı ortalama, 1990-01-02 – 2002-02-19 (TP.PY.P06.ON)
+  tr_bist_repo_daily.csv   BIST bankalararası gecelik repo, ağırlıklı ortalama, 2011-01-07 – 2018-12-31 (TP.AOFO, arşiv)
+
 Çalıştırma:  python scripts/fetch_try_rates.py    sonra  python scripts/build_data.py   (certifi gerekir)
 """
 from __future__ import annotations

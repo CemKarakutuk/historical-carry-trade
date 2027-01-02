@@ -20,3 +20,55 @@ imports,2026-10,TRY,32580000000,TUIK GTS via Dunya provisional USD rounded to mi
 exports,2026-09,TRY,25967000000,TUIK GTS provisional USD rounded to millions,https://www.sbb.gov.tr/2026-yili-eylul-ayi-dis-ticaret-verileri-aciklandi/
 exports,2026-10,TRY,25874000000,TUIK GTS provisional USD rounded to millions,https://www.sbb.gov.tr/2026-yili-ekim-ayi-dis-ticaret-verileri-aciklandi/
 gdpq,2026-Q3,TRY,23285985000000,"TÜİK, dönemsel GSYH, cari fiyatlarla (DHA)",https://www.dha.com.tr/ekonomi/gayrisafi-yurt-ici-hasila-3uncu-ceyrekte-yuzde-3-artti-2991851
+imports,2026-11,TRY,34986000000,TUIK GTS provisional USD rounded to millions,https://www.sbb.gov.tr/2026-yili-kasim-ayi-dis-ticaret-verileri-aciklandi/
+exports,2026-11,TRY,24565000000,TUIK GTS provisional USD rounded to millions,https://www.sbb.gov.tr/2026-yili-kasim-ayi-dis-ticaret-verileri-aciklandi/
+reserves,2026-11,TRY,49601000000,"TCMB, Uluslararası Rezervler ve Döviz Likiditesi, Kasım 2026: resmi rezerv varlıkları 135.508 − altın 85.907 milyon USD",https://www.tcmb.gov.tr/wps/wcm/connect/264ced94-946c-4bbf-a394-7333fa1ffe16/RT202611TR.pdf
+cpi,2026-11,HUF,239.15,"KSH 12 aylık %2,2 × IMF 2025-11",https://www.ksh.hu/stadat_files/ara/en/ara0040.html
+cpi,2026-10,RUB,305.65,"Rosstat 12 aylık %6,87 (Rusya Merkez Bankası tablosu) × IMF 2025-10",https://www.cbr.ru/eng/hd_base/infl/
+cpi,2026-11,RUB,308.14,"Rosstat 12 aylık %7,29 (Rusya Merkez Bankası tablosu) × IMF 2025-11",https://www.cbr.ru/eng/hd_base/infl/
+cpi,2026-11,ZAR,109.0,"Stats SA: aylık %0,1, 12 aylık %5,4 (basın)",https://businesstech.co.za/news/trending/888863/inflation-hits-its-highest-point-in-almost-three-years/
+reserves,2026-02,COP,66004200000,"Banco de la República: brüt rezerv − altın − FLAR payı (aylık bilanço, TRM)",https://suameca.banrep.gov.co/estadisticas-economicas/
+reserves,2026-03,COP,65258500000,"Banco de la República: brüt rezerv − altın − FLAR payı (aylık bilanço, TRM)",https://suameca.banrep.gov.co/estadisticas-economicas/
+reserves,2026-04,COP,65789900000,"Banco de la República: brüt rezerv − altın − FLAR payı (aylık bilanço, TRM)",https://suameca.banrep.gov.co/estadisticas-economicas/
+reserves,2026-05,COP,65943000000,"Banco de la República: brüt rezerv − altın − FLAR payı (aylık bilanço, TRM)",https://suameca.banrep.gov.co/estadisticas-economicas/
+reserves,2026-06,COP,65686700000,"Banco de la República: brüt rezerv − altın − FLAR payı (aylık bilanço, TRM)",https://suameca.banrep.gov.co/estadisticas-economicas/
+reserves,2026-07,COP,65755500000,"Banco de la República: brüt rezerv − altın − FLAR payı (aylık bilanço, TRM)",https://suameca.banrep.gov.co/estadisticas-economicas/
+reserves,2026-08,COP,66444400000,"Banco de la República: brüt rezerv − altın − FLAR payı (aylık bilanço, TRM)",https://suameca.banrep.gov.co/estadisticas-economicas/
+reserves,2026-09,COP,65941600000,"Banco de la República: brüt rezerv − altın − FLAR payı (aylık bilanço, TRM)",https://suameca.banrep.gov.co/estadisticas-economicas/
+reserves,2026-10,COP,67107100000,"Banco de la República: brüt rezerv − altın − FLAR payı (aylık bilanço, TRM)",https://suameca.banrep.gov.co/estadisticas-economicas/
+reserves,2026-11,COP,68730900000,"Banco de la República: brüt rezerv − altın − FLAR payı (aylık bilanço, TRM)",https://suameca.banrep.gov.co/estadisticas-economicas/
+reserves,2025-12,RUB,428317000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+reserves,2026-01,RUB,430867000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+reserves,2026-02,RUB,425283000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+reserves,2026-03,RUB,415015000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+reserves,2026-04,RUB,421157000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+reserves,2026-05,RUB,421524000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+reserves,2026-06,RUB,421457000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+reserves,2026-07,RUB,427493000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+reserves,2026-08,RUB,435539000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+reserves,2026-09,RUB,430153000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+reserves,2026-10,RUB,428954000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+reserves,2026-11,RUB,428076000000,"Rusya Merkez Bankası, döviz rezervi (altın hariç)",https://www.cbr.ru/eng/hd_base/mrrf/mrrf_m/
+rgdpq,2026-Q3,ARS,-1.3,"OECD, zincirleme hacim, arındırılmamış, yıllık değişim %",https://data-explorer.oecd.org/?df[id]=DSD_NAMAIN1@DF_QNA
+rgdpq,2026-Q3,HUF,1.46,"OECD, zincirleme hacim, arındırılmamış, yıllık değişim %",https://data-explorer.oecd.org/?df[id]=DSD_NAMAIN1@DF_QNA
+rgdpq,2026-Q3,PLN,3.71,"OECD, zincirleme hacim, arındırılmamış, yıllık değişim %",https://data-explorer.oecd.org/?df[id]=DSD_NAMAIN1@DF_QNA
+rgdpq,2026-Q3,RUB,1.0,"Rosstat, yıllık değişim %",https://www.rbc.ru/rbcfreenews/6b1c2047781dca84e0503eca
+rgdpq,2026-Q3,TRY,2.95,"OECD, zincirleme hacim, arındırılmamış, yıllık değişim %",https://data-explorer.oecd.org/?df[id]=DSD_NAMAIN1@DF_QNA
+rgdpq,2026-Q3,UYU,1.5,"BCU ulusal hesaplar (Ámbito), yıllık değişim %",https://www.ambito.com/uruguay/economia/la-inversion-sostiene-la-recuperacion-economica-la-perdida-dinamismo-las-exportaciones-n6358815
+fx,2002-01-11,ARS,1.6,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-14,ARS,1.6,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-15,ARS,1.7,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-16,ARS,1.9,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-17,ARS,1.9,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-18,ARS,1.95,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-21,ARS,1.95,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-22,ARS,1.95,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-23,ARS,1.95,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-24,ARS,1.95,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-25,ARS,1.95,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-28,ARS,2.07,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-29,ARS,2.05,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-30,ARS,2.05,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-01-31,ARS,2.05,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-02-01,ARS,2.05,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
+fx,2002-02-11,ARS,1.95,BCRA Cotizaciones serbest piyasa,https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?fechaDesde=2002-01-01&fechaHasta=2002-02-28
